@@ -1,0 +1,23 @@
+// Leave a LocalMP battle from the respawn or spectator screen to the debriefing (quitMission in starthud.nut).
+// Why the client: quitMission calls leave_mp_session for every multiplayer session, and the native
+// leave_mp_session (0x17909a0) returns at once on a host.
+// Without it: "Return to hangar" on the respawn or spectator screen does nothing.
+{
+  "id": "battle/quit-local-host-spectator-to-debriefing",
+  "title": "Quit a LocalMP battle from the respawn screen to the debriefing",
+  "features": [
+    "L-Debriefing"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/hud/starthud.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

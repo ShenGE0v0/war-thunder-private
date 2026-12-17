@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "paths": {
+    "upstream": "upstream/WT-Offline-official",
+    "patches": "compat/patches-263",
+    "stockGame": "E:\\SteamLibrary\\steamapps\\common\\War Thunder",
+    "gameCopy": "<GAME_COPY>",
+    "dataDir": "runtime/data",
+    "backupsDir": "runtime/backups",
+    "stateDir": "runtime/state",
+    "logsDir": "runtime/logs",
+    "tmpDir": "runtime/tmp",
+    "nativeDir": "upstream/WT-Offline-official/build/native",
+    "nodeExecutable": "node"
+  },
+  "upstream": {
+    "expectedCommit": "891f36b37f104fcc4713a1d85710b34dfb14ed1c",
+    "minimumNodeMajor": 24,
+    "expectedPatchCounts": {
+      "exe": 14,
+      "gui": 50,
+      "native": 23
+    }
+  },
+  "client": {
+    "expectedVersion": "2.63.0.15",
+    "coreSha256": {
+      "win64/aces.exe": "a9e6be91cc98a023a19be1107563fd08abfbc0aef27ed71bf545b6052747028b",
+      "gui.vromfs.bin": "ccb5fc904c1a5fb17bd3303655346542ddd19efbf50c63d0bd72a2f3a52054af",
+      "char.vromfs.bin": "e9704b153893b25f56e7ec67ce37d2b3eb074602150a60b7eb63e35193370e28",
+      "aces.vromfs.bin": "09608825e8a1837efb1c10a1c31b1279cdf730297a691df234b9a67cc6071ded"
+    }
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 27015,
+    "startupTimeoutSeconds": 120,
+    "stopTimeoutSeconds": 15,
+    "healthTimeoutMilliseconds": 1500
+  },
+  "build": {
+    "copyMode": "hardlink",
+    "minimumFreeSpaceGiB": 4,
+    "copyReserveMiB": 256
+  },
+  "backup": {
+    "exclude": [
+      "cache",
+      "logs"
+    ],
+    "compression": "Optimal"
+  }
+}

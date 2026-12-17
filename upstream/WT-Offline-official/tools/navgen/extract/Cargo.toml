@@ -1,0 +1,18 @@
+[package]
+name = "wto-navgen-extract"
+version = "0.1.0"
+edition = "2021"
+description = "Offline Dagor level geometry and collision extractor for WTOffline tank navigation"
+
+[dependencies]
+anyhow = "1"
+lztans = "0.1.1"
+ruzstd = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wt-formats = "0.1.0"
+wt-unpack = { git = "https://github.com/patodois/wt-unpack", rev = "01d5b7603ae35e261a676d9b7b644c521dd303a0" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"

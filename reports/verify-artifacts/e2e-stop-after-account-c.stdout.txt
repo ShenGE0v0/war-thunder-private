@@ -1,0 +1,12 @@
+{
+  "command": "stop",
+  "ok": true,
+  "exitCode": 0,
+  "stopped": true,
+  "alreadyStopped": false,
+  "pid": 31220,
+  "port": 55714,
+  "stateFileRemoved": true,
+  "message": "�ܹܱ��ط�����ֹͣ��PID 31220 ���˳����˿� 55714 ���ͷţ�״̬�ļ���������"
+}
+

@@ -1,0 +1,8 @@
+{
+  "source": "https://git.wto-project.net/Jiabailisan/WT-Offline",
+  "pr": "https://git.wto-project.net/Sh3ll_in_Sh3ll/WT-Offline/pulls/8",
+  "branch": "feat/war-thunder-2.63",
+  "commit": "891f36b37f104fcc4713a1d85710b34dfb14ed1c",
+  "base": "755f9844f44ca561da462b5686e417d11bcf597f",
+  "note": "Official PR adding War Thunder 2.63.0.11/2.63.0.13/2.63.0.15 support"
+}

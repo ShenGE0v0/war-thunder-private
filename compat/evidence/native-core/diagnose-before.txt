@@ -1,0 +1,204 @@
+MODULE local_mp_core
+  OK       disabled_slots_mask @ 0x749eb0 captures=[["multiplayer",134344928],["app",134515128],["local_mplayer",134335472],["mplayer_broken_slots",1232]]
+  MISSING  do_respawn_player: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       get_player_country @ 0x13b6a70 captures=[["mp_is_local_mp",97],["player_count",134335504],["player_table",134335488]]
+  OK       sq_local_country @ 0x191cfe0 captures=[["mission_settings",134553624]]
+  OK       refl_dtor @ 0x5c44c0 captures=[]
+  MISSING  aircraft_change_result: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       set_player_gui_state @ 0x16c9a50 captures=[]
+  OK       get_unit_by_eid @ 0x1246860 captures=[]
+  OK       set_owning_mplayer @ 0x11059d0 captures=[["mp_pid",8]]
+  MISSING  iground_on_dead: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       datablock_get_str @ 0x2ee35e0 captures=[]
+  OK       datablock_set_from @ 0x2ee2150 captures=[["dagmem_alloc",112475580]]
+  MISSING  mp_construct_local: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  gui_state_update: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  app_econ_state: site "gui_state_update" that this one is searched in is unavailable
+  OK       mplayer_matching @ 0x61b44f captures=[["match_team",4],["mp_team",552],["mp_user_id",184]]
+  MISSING  unit_change_aircraft: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  unit_type: site "unit_change_aircraft" that this one is searched in is unavailable
+  MISSING  unit_info_name: site "unit_change_aircraft" that this one is searched in is unavailable
+  OK       unit_mplayer @ 0x1105cd8 captures=[["unit_mplayer",3856]]
+  OK       refl_stdmem @ 0x5c454b captures=[["stdmem",135744352]]
+  OK       mission_settings_load @ 0x13a4ad0 captures=[]
+  OK       mission_custom_bots @ 0x13ae3ed captures=[["custom_bots",1864]]
+  OK       scoreboard_rows @ 0x13d84c0 captures=[]
+  OK       mplayer_unit_eid @ 0x13d86cb captures=[["controlled_eid",2176],["unit_eid",2128]]
+  OK       unit_on_event @ 0x1178500 captures=[]
+MODULE local_mp_actions
+  OK       mp_init_chat @ 0x639ed0 captures=[]
+  OK       mp_chat @ 0x639f62 captures=[["mp_chat",496]]
+  OK       bot_system_setup @ 0x12eda60 captures=[]
+  OK       mp_team_countries @ 0x12ee40f captures=[["team1_countries",336],["team2_countries",368]]
+MODULE local_mp_air_ai_sync
+  OK       air_ai_add_unsorted_plane @ 0x8ac360 captures=[]
+MODULE local_mp_awards
+  OK       add_score_message @ 0x1a205d0 captures=[]
+  OK       score_msg_blk_ctor @ 0x1a2168c captures=[["call",49160000]]
+  OK       score_msg_blk_set_str @ 0x1a21724 captures=[["call",49167152]]
+  OK       score_msg_blk_to_owned @ 0x1a2173f captures=[["call",49190592]]
+  OK       score_msg_blk_set_int @ 0x1a21758 captures=[["call",49169168]]
+  OK       score_msg_hud_queue @ 0x1a21b2b captures=[["queue",2856],["call",26762656]]
+  OK       score_msg_blk_dtor @ 0x1a21b80 captures=[["call",49163040]]
+  OK       score_msg_exp_class @ 0x1a21809 captures=[["unit_info",3992],["exp_class",56]]
+  MISSING  game_save_data: site "iground_on_dead" that this one is searched in is unavailable
+MODULE local_mp_scores
+  OK       datablock_get_real @ 0x52a5c50 captures=[]
+  MISSING  mission_score_params: site "mission_settings_load" that this one is searched in is unavailable
+MODULE local_mp_kills
+  OK       mplayer_add_score @ 0x61bdc0 captures=[]
+  OK       mplayer_score @ 0x61bdfd captures=[["score",2296]]
+  OK       mplayer_stat_sync @ 0x61c0e8 captures=[["dirty",2592],["payload",2624]]
+  OK       net_mark_dirty @ 0x2f4fbf0 captures=[]
+  MISSING  on_unit_dead_once: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  unit_severe: site "on_unit_dead_once" that this one is searched in is unavailable
+  MISSING  ground_death_flags: site "iground_on_dead" that this one is searched in is unavailable
+  MISSING  ground_bailout: site "iground_on_dead" that this one is searched in is unavailable
+  MISSING  ground_offenders: site "iground_on_dead" that this one is searched in is unavailable
+  OK       iground_award_assists @ 0x4cfdf0 captures=[["choose_offender",1176]]
+  OK       offender_fields @ 0x4d00e2 captures=[["unit_army",3976],["army",28],["uid",88],["pid",32]]
+  MISSING  stat_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_ground_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_human_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_naval_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_team_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_ai_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_ai_ground_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_ai_naval_kills: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_assists: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_deaths: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_capture_zone: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_score: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  stat_award_damage: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       stat_air_severe @ 0x13d8f6c captures=[["field",2582]]
+  OK       stat_ship_severe @ 0x13d8f98 captures=[["field",2584]]
+MODULE local_mp_air_events
+  OK       mission_mode_name @ 0x13a5ab8 captures=[["mode_name",72]]
+  OK       prepare_local_mission @ 0x13ff320 captures=[]
+  OK       prepare_local_mission_clear @ 0x13ff3b6 captures=[["use_kill_streaks",134554135]]
+  OK       kill_streak_revert @ 0x3a1bf0 captures=[]
+  OK       kill_streak_rules @ 0x3a1c92 captures=[["gameplay",134523136],["rule_count",14464],["rules",14448],["rule_tag",60],["name_map",134522944]]
+  OK       add_kill_streak_points @ 0x61a680 captures=[]
+  OK       mplayer_streak_progress @ 0x61a76e captures=[["progress",1928]]
+  OK       kill_streak_ai_mults @ 0xfd9a9d captures=[["air_ai_mult",40],["ground_ai_mult",44]]
+  OK       air_event_initiate @ 0x13c2670 captures=[]
+  OK       air_event_spawn_table @ 0x13c2865 captures=[["battle_center",20720544],["spawn_pos_count",96],["max_rank",134554060],["spawn_pos",80],["spawn_pos_stride",100]]
+  OK       air_event_terrain @ 0x13c29f5 captures=[["app_terrain",984],["terrain_height",17622096]]
+  OK       air_event_switch_unit @ 0x13c5a40 captures=[]
+  OK       air_event_orientation @ 0x13c5d29 captures=[["call",2997936]]
+  OK       send_unit_respawn @ 0x11246a0 captures=[]
+  OK       send_unit_respawn_broadcast @ 0x1124aa1 captures=[["mpi_sendto",49153408]]
+MODULE local_mp_players
+  MISSING  mplayer_init_matching: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       is_slot_ready_at_host @ 0x1920eb0 captures=[]
+  MISSING  mplayer_gui_state: site "set_player_gui_state" that this one is searched in is unavailable
+  MISSING  mplayer_clear_before_lobby: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  mplayer_used_spares: site "mplayer_clear_before_lobby" that this one is searched in is unavailable
+  MISSING  mission_allies_country: site "get_player_country" that this one is searched in is unavailable
+  MISSING  mission_axis_country: site "get_player_country" that this one is searched in is unavailable
+  MISSING  mission_arcade_country: site "get_player_country" that this one is searched in is unavailable
+MODULE local_mp_ground_ai
+  MISSING  ground_ai_mission_binding: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       ground_ai_as_ground_model @ 0xae5c40 captures=[]
+  OK       ground_ai_move_properties @ 0x48b844 captures=[["move_system",8544]]
+  MISSING  ground_ai_move_annotation: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       ground_ai_drive_to_pos_update @ 0x907940 captures=[["unit_mgr",134515128],["agent_unit_idx",8],["unit_count",864],["unit_array",848]]
+  MISSING  ground_ai_set_lock_on: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  ground_ai_set_lock_on_toggle: site "ground_ai_set_lock_on" that this one is searched in is unavailable
+MODULE local_mp_atgm_launch
+  MISSING  atgm_weapon_update_binding: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       atgm_ground_fire_flags @ 0x536987 captures=[["flags",12576]]
+MODULE local_mp_captures
+  OK       capture_cta_logic @ 0x12fb4e0 captures=[]
+  OK       capture_set_owner @ 0x12f6fd0 captures=[["owner",112]]
+  OK       capture_complete_call @ 0x1301d5b captures=[["set_owner",19886032]]
+  OK       capture_team_power @ 0x12f8170 captures=[]
+  OK       capture_unit_power_call @ 0x12f82dc captures=[["function",19890144]]
+MODULE local_mp_damage_notifications
+  OK       barrel_damage @ 0x3fec50 captures=[["unit",24]]
+  OK       barrel_damage_notice @ 0x3fee7a captures=[["id",482],["deliver",28564064]]
+  MISSING  breech_fire_update: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  breech_damage_notice: site "breech_fire_update" that this one is searched in is unavailable
+  OK       mplayer_controlled_unit @ 0x6155f0 captures=[]
+  OK       hud_damage_deliver @ 0x1b3d550 captures=[]
+  MISSING  avionics_damage: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  avionics_exit_optic: site "avionics_damage" that this one is searched in is unavailable
+  MISSING  hit_event_offender: site "unit_on_event" that this one is searched in is unavailable
+  MISSING  hit_watched_hero: site "unit_on_event" that this one is searched in is unavailable
+  OK       respawn_spectator @ 0x1bde6d0 captures=[["active",134573726]]
+  MISSING  hit_parts_feedback: site "unit_on_event" that this one is searched in is unavailable
+  OK       local_mpi_dispatch @ 0xdc5270 captures=[]
+  OK       mpi_msg_id @ 0x2ee0656 captures=[["id_offset",32]]
+  OK       enemy_part_damage_mpi @ 0xf4179b captures=[["msg_id",61700]]
+  OK       enemy_part_hit_mpi @ 0xf95cef captures=[["msg_id",61720]]
+  OK       map_mark_send @ 0x11155c0 captures=[]
+  OK       map_mark_mpi @ 0x111592c captures=[["msg_id",61655]]
+  OK       mpi_msg_applicable @ 0x640940 captures=[["vtf",48]]
+MODULE local_mp_loadout
+  OK       sem_change_aircraft_send @ 0xdf4590 captures=[]
+  OK       refl_ctor @ 0xdf5930 captures=[]
+  OK       datablock_dtor @ 0x2ee2b20 captures=[]
+  OK       bullet_vec_assign @ 0x55fa60 captures=[]
+  OK       get_decals_blk @ 0x3400e0 captures=[]
+  OK       get_attachables_blk @ 0x340f60 captures=[]
+  OK       str_hash_fnv1 @ 0x275600 captures=[]
+  OK       namemap_add_name_id @ 0xed000 captures=[]
+  OK       crew_skills_init @ 0x116a960 captures=[]
+  MISSING  refl_objects: site "refl_dtor" that this one is searched in is unavailable
+  MISSING  refl_names: site "refl_dtor" that this one is searched in is unavailable
+  MISSING  refl_flags: site "unit_change_aircraft" that this one is searched in is unavailable
+  MISSING  refl_targeting: site "unit_change_aircraft" that this one is searched in is unavailable
+  MISSING  refl_vertical_targeting: site "unit_change_aircraft" that this one is searched in is unavailable
+  MISSING  refl_bomb_fuse: site "unit_change_aircraft" that this one is searched in is unavailable
+  MISSING  respawn_spawn: site "do_respawn_player" that this one is searched in is unavailable
+  OK       unit_spawn_state @ 0x117dc49 captures=[["unit_mplayer",3856],["resp_base_id",3048],["spawn_delay_a",3076],["spawn_delay_b",3080]]
+  MISSING  change_req_slot: site "aircraft_change_result" that this one is searched in is unavailable
+  OK       econ_clear @ 0x33d8a0 captures=[]
+  MISSING  change_req_bullets: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       unit_crew_skills @ 0x4f1880 captures=[["crew_skills",4128]]
+MODULE local_mp_decal_slots
+  MISSING  decal_slot_rule: site not found: this game build differs from the verified ones, or the executable is already patched
+MODULE local_mp_events
+  OK       dispatch_assist @ 0x3c1580 captures=[]
+  OK       caller_hit_crit @ 0x113071a captures=[["call",3937008]]
+  OK       caller_severe_damage @ 0x600143 captures=[["call",3938784]]
+  OK       caller_naval_damage @ 0xe2ea7a captures=[["call",3931328]]
+  MISSING  offender_assist: site "iground_award_assists" that this one is searched in is unavailable
+MODULE local_mp_ground_aim
+  OK       ground_aim_drive @ 0x15d9e69 captures=[["app",134523136],["yaw_speed",292],["default_speed",7840],["pitch_speed",296],["yaw_accel",300],["default_accel",119719544],["pitch_accel",304],["zero_point",120322848],["step",22885136]]
+  OK       ground_aim_turret_count @ 0x15d7de8 captures=[["count",496],["stride",672]]
+  OK       ground_aim_turret_items @ 0x15d7e63 captures=[["items",480]]
+MODULE local_mp_ground_part_feedback
+  OK       apply_part_damage @ 0xd38000 captures=[]
+  OK       show_ground_part_damage @ 0x17cb540 captures=[]
+  OK       send_ground_part_damage @ 0x493870 captures=[]
+  OK       ground_part_damage_source @ 0x4938d9 captures=[["pid",32]]
+  OK       ground_part_damage_packet @ 0x493a80 captures=[]
+  OK       ground_part_damage_mpi @ 0x493ae4 captures=[["msg_id",61754]]
+MODULE local_mp_hit_feedback
+  MISSING  hit_mark_send: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  hit_shell_hint_call: site "unit_on_event" that this one is searched in is unavailable
+MODULE local_mp_human_navmesh
+  OK       navmesh_chunk_handler @ 0x3678a30 captures=[]
+  OK       mission_use_human_bots @ 0x13aa2dd captures=[["use_human_bots",579]]
+MODULE local_mp_nav_boundary
+  MISSING  nav_boundary_binding: site not found: this game build differs from the verified ones, or the executable is already patched
+MODULE local_mp_nuke
+  OK       shell_launch @ 0x3521ac0 captures=[]
+  MISSING  shell_instant_win: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  shell_explode: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       cta_logic_action @ 0x12fb4e0 captures=[]
+  OK       mission_vars_data @ 0x12fb5d6 captures=[["data",64]]
+  OK       mission_vars_walk @ 0x12fc234 captures=[["count",80],["entry_bias",8]]
+  OK       mission_vars_step @ 0x12fc260 captures=[["name",-8],["stride",32]]
+  MISSING  mission_vars_value: site not found: this game build differs from the verified ones, or the executable is already patched
+MODULE local_mp_support
+  OK       set_controlled_unit @ 0x6154a0 captures=[]
+  OK       mplayer_update @ 0x619d60 captures=[]
+  OK       mplayer_support_unit @ 0x61a52c captures=[["eid",2920],["unit",2912]]
+MODULE local_mp_zones
+  OK       apply_zone_damage @ 0x12ebb40 captures=[]
+  OK       zone_damage_health @ 0x12ebb9a captures=[["health",188],["max_health",192]]
+  OK       zone_damage_team @ 0x12ebbfb captures=[["team",112]]
+  OK       zone_damage_airfield @ 0x12ebc37 captures=[["flags",152],["airfield_mask",4]]
+SUMMARY sites=180 ok=115 missing=65

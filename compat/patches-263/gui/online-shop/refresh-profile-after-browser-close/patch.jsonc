@@ -1,0 +1,23 @@
+// Request a profile update whenever the embedded commerce browser closes.
+// Why the client: the service cannot observe the browser closing, and the stock update has a 20 s cooldown.
+// Without it: the hangar can show stale purchases after the local store closes.
+{
+  "id": "online-shop/refresh-profile-after-browser-close",
+  "title": "Refresh the current profile when the embedded commerce browser closes",
+  "features": [
+    "G-Store",
+    "G-Marketplace"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/onlineshop/browserwnd.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

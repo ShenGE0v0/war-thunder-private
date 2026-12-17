@@ -1,0 +1,23 @@
+// Collect EULT_BUYENTITLEMENT logs that carry persisted grant details.
+// Why the client: the stock resource log view only reads decorator fields.
+// Without it: saved purchases have no receipt when the profile loads.
+{
+  "id": "online-shop/show-entitlement-purchase-rewards",
+  "title": "Read each saved entitlement purchase",
+  "features": [
+    "G-Store",
+    "G-Premium account"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/userlog/userlogdata.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

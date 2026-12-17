@@ -1,0 +1,21 @@
+// Classic item recycling and synthesis.
+// config/items.blk defines each classic item's recycling output in recycleItemResult.
+// Local recipes exchange parts for a random classic item.
+{
+  // Inventory labels keyed by the recycleItemResult part ID from items.blk.
+  "partNames": {
+    "299000": { "zh": "备用载具回收组件", "en": "Spare Supply Fragment" },
+    "299001": { "zh": "加成卡回收组件", "en": "Booster Fragment" },
+    "299002": { "zh": "折扣券回收组件", "en": "Coupon Fragment" },
+    "299003": { "zh": "任务令回收组件", "en": "Order Fragment" },
+    "299004": { "zh": "合同回收组件", "en": "Wager Fragment" }
+  },
+  // Number of parts of the same type required to synthesize one item.
+  "partsPerItem": 2,
+  // Maximum eligible reward types per part. Select permanent items by name.
+  "itemsPerPart": 8,
+  // Number of items awarded per packaging coupon. Unlisted items grant one.
+  "piecesPerItem": { "item_universal_spare": 3 },
+  // Use these fallback rewards if a part has no eligible items, such as a category that contains only time-limited discounts.
+  "fallbackParts": [299000, 299001]
+}

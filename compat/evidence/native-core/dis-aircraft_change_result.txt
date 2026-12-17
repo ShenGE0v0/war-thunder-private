@@ -1,0 +1,152 @@
+func 0xfea0a0 .. 0xfea307
+fea0a0: push     r15                                     
+fea0a2: push     r14                                     
+fea0a4: push     rsi                                     
+fea0a5: push     rdi                                     
+fea0a6: push     rbx                                     
+fea0a7: sub      rsp, 0x50                               
+fea0ab: mov      r8d, edx                                
+fea0ae: mov      rsi, rcx                                
+fea0b1: add      rcx, 0xf5d8                             
+fea0b8: mov      rdx, rsi                                
+fea0bb: call     0xdf3b20                                 ; -> 0xdf3b20
+fea0c0: test     al, al                                  
+fea0c2: je       0xfea2fa                                 ; -> 0xfea2fa
+fea0c8: mov      rbx, qword ptr [rsi + 0xf5d8]           
+fea0cf: test     rbx, rbx                                
+fea0d2: lea      rdi, [rip + 0x6a1d074]                   ; -> 0x7a0714d  [.rdata]
+fea0d9: cmove    rbx, rdi                                
+fea0dd: lea      r14, [rsi + 0xf570]                     
+fea0e4: cmp      byte ptr [rbx], 0                       
+fea0e7: je       0xfea11d                                 ; -> 0xfea11d
+fea0e9: mov      rcx, rbx                                
+fea0ec: call     0x6b27de0                                ; -> 0x6b27de0
+fea0f1: mov      r15, rax                                
+fea0f4: inc      r15d                                    
+fea0f7: mov      edx, dword ptr [rsi + 0xf580]           
+fea0fd: cmp      r15d, edx                               
+fea100: jbe      0xfea15b                                 ; -> 0xfea15b
+fea102: cmp      r15d, dword ptr [rsi + 0xf584]          
+fea109: jbe      0xfea15b                                 ; -> 0xfea15b
+fea10b: test     rdx, rdx                                
+fea10e: je       0xfea138                                 ; -> 0xfea138
+fea110: cmp      edx, 0xfff                              
+fea116: ja       0xfea13f                                 ; -> 0xfea13f
+fea118: add      rdx, rdx                                
+fea11b: jmp      0xfea149                                 ; -> 0xfea149
+fea11d: mov      dword ptr [rsi + 0xf580], 0             
+fea127: cmp      dword ptr [rsi + 0xf584], 0             
+fea12e: je       0xfea174                                 ; -> 0xfea174
+fea130: mov      rax, qword ptr [r14]                    
+fea133: mov      byte ptr [rax], 0                       
+fea136: jmp      0xfea174                                 ; -> 0xfea174
+fea138: mov      edx, 0x10                               
+fea13d: jmp      0xfea149                                 ; -> 0xfea149
+fea13f: lea      rax, [rdx + 1]                          
+fea143: shr      rax, 1                                  
+fea146: add      rdx, rax                                
+fea149: cmp      edx, r15d                               
+fea14c: cmovbe   edx, r15d                               
+fea150: mov      rcx, r14                                
+fea153: mov      r8b, 1                                  
+fea156: call     0x277140                                 ; -> 0x277140
+fea15b: mov      dword ptr [rsi + 0xf580], r15d          
+fea162: mov      rcx, qword ptr [rsi + 0xf570]           
+fea169: movsxd   r8, r15d                                
+fea16c: mov      rdx, rbx                                
+fea16f: call     0x6bb55b0                                ; -> 0x6bb55b0
+fea174: mov      rbx, qword ptr [rsi + 0xf5e0]           
+fea17b: test     rbx, rbx                                
+fea17e: cmove    rbx, rdi                                
+fea182: lea      r14, [rsi + 0xf588]                     
+fea189: cmp      byte ptr [rbx], 0                       
+fea18c: je       0xfea1c2                                 ; -> 0xfea1c2
+fea18e: mov      rcx, rbx                                
+fea191: call     0x6b27de0                                ; -> 0x6b27de0
+fea196: mov      r15, rax                                
+fea199: inc      r15d                                    
+fea19c: mov      edx, dword ptr [rsi + 0xf598]           
+fea1a2: cmp      r15d, edx                               
+fea1a5: jbe      0xfea200                                 ; -> 0xfea200
+fea1a7: cmp      r15d, dword ptr [rsi + 0xf59c]          
+fea1ae: jbe      0xfea200                                 ; -> 0xfea200
+fea1b0: test     rdx, rdx                                
+fea1b3: je       0xfea1dd                                 ; -> 0xfea1dd
+fea1b5: cmp      edx, 0xfff                              
+fea1bb: ja       0xfea1e4                                 ; -> 0xfea1e4
+fea1bd: add      rdx, rdx                                
+fea1c0: jmp      0xfea1ee                                 ; -> 0xfea1ee
+fea1c2: mov      dword ptr [rsi + 0xf598], 0             
+fea1cc: cmp      dword ptr [rsi + 0xf59c], 0             
+fea1d3: je       0xfea219                                 ; -> 0xfea219
+fea1d5: mov      rax, qword ptr [r14]                    
+fea1d8: mov      byte ptr [rax], 0                       
+fea1db: jmp      0xfea219                                 ; -> 0xfea219
+fea1dd: mov      edx, 0x10                               
+fea1e2: jmp      0xfea1ee                                 ; -> 0xfea1ee
+fea1e4: lea      rax, [rdx + 1]                          
+fea1e8: shr      rax, 1                                  
+fea1eb: add      rdx, rax                                
+fea1ee: cmp      edx, r15d                               
+fea1f1: cmovbe   edx, r15d                               
+fea1f5: mov      rcx, r14                                
+fea1f8: mov      r8b, 1                                  
+fea1fb: call     0x277140                                 ; -> 0x277140
+fea200: mov      dword ptr [rsi + 0xf598], r15d          
+fea207: mov      rcx, qword ptr [rsi + 0xf588]           
+fea20e: movsxd   r8, r15d                                
+fea211: mov      rdx, rbx                                
+fea214: call     0x6bb55b0                                ; -> 0x6bb55b0
+fea219: cmp      dword ptr [rsi + 0xf598], 0             
+fea220: mov      r8, rdi                                 
+fea223: je       0xfea22c                                 ; -> 0xfea22c
+fea225: mov      r8, qword ptr [rsi + 0xf588]            
+fea22c: cmp      dword ptr [rsi + 0xf580], 0             
+fea233: je       0xfea23c                                 ; -> 0xfea23c
+fea235: mov      rdi, qword ptr [rsi + 0xf570]           
+fea23c: lea      rcx, [rsi + 0x1a0]                      
+fea243: mov      rdx, rdi                                
+fea246: call     0xa11ab0                                 ; -> 0xa11ab0
+fea24b: test     rax, rax                                
+fea24e: je       0xfea25f                                 ; -> 0xfea25f
+fea250: movzx    ecx, word ptr [rax + 0xe]               
+fea254: movzx    eax, word ptr [rax + 0xc]               
+fea258: add      eax, ecx                                
+fea25a: setne    al                                      
+fea25d: jmp      0xfea261                                 ; -> 0xfea261
+fea25f: xor      eax, eax                                
+fea261: mov      byte ptr [rsi + 0xf5d0], al             
+fea267: mov      r8d, dword ptr [rsi + 0xf6bc]           
+fea26e: mov      dword ptr [rsi + 0x2c4], r8d            
+fea275: cmp      dword ptr [rsi + 0xf580], 0             
+fea27c: lea      rbx, [rip + 0x6a1ceca]                   ; -> 0x7a0714d  [.rdata]
+fea283: mov      rdi, rbx                                
+fea286: je       0xfea28f                                 ; -> 0xfea28f
+fea288: mov      rdi, qword ptr [rsi + 0xf570]           
+fea28f: mov      rcx, rsi                                
+fea292: mov      rdx, rdi                                
+fea295: call     0x9e0d20                                 ; -> 0x9e0d20
+fea29a: mov      dword ptr [rsi + 0x2c0], eax            
+fea2a0: cmp      dword ptr [rsi + 0xf598], 0             
+fea2a7: je       0xfea2b0                                 ; -> 0xfea2b0
+fea2a9: mov      rbx, qword ptr [rsi + 0xf588]           
+fea2b0: lea      rax, [rip + 0x66a6ad4]                   ; -> 0x7690d8b 'GameSaveData::aircraftChangeResultFromHost' [.rdata]
+fea2b7: mov      qword ptr [rsp + 0x28], rax             
+fea2bc: mov      dword ptr [rsp + 0x20], 1               
+fea2c4: mov      qword ptr [rsp + 0x38], rdi             
+fea2c9: mov      dword ptr [rsp + 0x30], 1               
+fea2d1: mov      qword ptr [rsp + 0x48], rbx             
+fea2d6: mov      dword ptr [rsp + 0x40], 1               
+fea2de: lea      rdx, [rip + 0x69f5971]                   ; -> 0x79dfc56 "%s select aircraft: '%s' + '%s'" [.rdata]
+fea2e5: lea      r8, [rsp + 0x20]                        
+fea2ea: mov      ecx, 3                                  
+fea2ef: mov      r9d, 3                                  
+fea2f5: call     0x3dabb10                                ; -> 0x3dabb10
+fea2fa: nop                                              
+fea2fb: add      rsp, 0x50                               
+fea2ff: pop      rbx                                     
+fea300: pop      rdi                                     
+fea301: pop      rsi                                     
+fea302: pop      r14                                     
+fea304: pop      r15                                     
+fea306: ret                                              

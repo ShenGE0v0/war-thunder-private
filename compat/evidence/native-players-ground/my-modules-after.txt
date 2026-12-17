@@ -1,0 +1,78 @@
+MODULE local_mp_players
+  OK       mplayer_init_matching @ 0x61b150 captures=[]
+  OK       is_slot_ready_at_host @ 0x1920eb0 captures=[]
+  OK       mplayer_gui_state @ 0x16c9b51 captures=[["gui_state",1600]]
+  OK       mplayer_clear_before_lobby @ 0x6160b0 captures=[]
+  OK       mplayer_used_spares @ 0x616b39 captures=[["used_spares",1312]]
+  OK       mission_allies_country @ 0x13b6bc0 captures=[["allies_country",208]]
+  OK       mission_axis_country @ 0x13b6bd8 captures=[["axis_country",200]]
+  OK       mission_arcade_country @ 0x13b6b4a captures=[["arcade_country",464]]
+MODULE local_mp_ground_ai
+  OK       ground_ai_mission_binding @ 0xb3c750 captures=[["action",11781824]]
+  OK       ground_ai_as_ground_model @ 0xae5c40 captures=[]
+  OK       ground_ai_move_properties @ 0x48b844 captures=[["move_system",8544]]
+  OK       ground_ai_move_annotation @ 0xae0f63 captures=[["inactive",81]]
+  OK       ground_ai_drive_to_pos_update @ 0x907940 captures=[["unit_mgr",134515128],["agent_unit_idx",8],["unit_count",864],["unit_array",848]]
+  MISSING  ground_ai_set_lock_on: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  ground_ai_set_lock_on_toggle: site "ground_ai_set_lock_on" that this one is searched in is unavailable
+MODULE local_mp_atgm_launch
+  OK       atgm_weapon_update_binding @ 0xc877b0 captures=[["thunk",13137808]]
+  OK       atgm_ground_fire_flags @ 0x536987 captures=[["flags",12576]]
+MODULE local_mp_damage_notifications
+  OK       barrel_damage @ 0x3fec50 captures=[["unit",24]]
+  OK       barrel_damage_notice @ 0x3fee7a captures=[["id",482],["deliver",28564064]]
+  MISSING  breech_fire_update: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  breech_damage_notice: site "breech_fire_update" that this one is searched in is unavailable
+  OK       mplayer_controlled_unit @ 0x6155f0 captures=[]
+  OK       hud_damage_deliver @ 0x1b3d550 captures=[]
+  OK       avionics_damage @ 0x1101d40 captures=[["unit",8]]
+  OK       avionics_exit_optic @ 0x1101f9c captures=[["call",24381024]]
+  OK       hit_event_offender @ 0x117d4ad captures=[["offender",208]]
+  OK       hit_watched_hero @ 0x117d4fb captures=[["watched_hero",134523440]]
+  OK       respawn_spectator @ 0x1bde6d0 captures=[["active",134573726]]
+  OK       hit_parts_feedback @ 0x117ec2e captures=[["enqueue_enemy_parts",27382800],["hit_cam_important",27384080],["naval_hit_state",27379344]]
+  OK       local_mpi_dispatch @ 0xdc5270 captures=[]
+  OK       mpi_msg_id @ 0x2ee0656 captures=[["id_offset",32]]
+  OK       enemy_part_damage_mpi @ 0xf4179b captures=[["msg_id",61700]]
+  OK       enemy_part_hit_mpi @ 0xf95cef captures=[["msg_id",61720]]
+  OK       map_mark_send @ 0x11155c0 captures=[]
+  OK       map_mark_mpi @ 0x111592c captures=[["msg_id",61655]]
+  OK       mpi_msg_applicable @ 0x640940 captures=[["vtf",48]]
+MODULE local_mp_loadout
+  OK       sem_change_aircraft_send @ 0xdf4590 captures=[]
+  OK       refl_ctor @ 0xdf5930 captures=[]
+  OK       datablock_dtor @ 0x2ee2b20 captures=[]
+  OK       bullet_vec_assign @ 0x55fa60 captures=[]
+  OK       get_decals_blk @ 0x3400e0 captures=[]
+  OK       get_attachables_blk @ 0x340f60 captures=[]
+  OK       str_hash_fnv1 @ 0x275600 captures=[]
+  OK       namemap_add_name_id @ 0xed000 captures=[]
+  OK       crew_skills_init @ 0x116a960 captures=[]
+  OK       refl_objects @ 0x5c44e5 captures=[["bullets",400],["disabled_mods",320],["enabled_mods",240],["custom_preset",176],["attachables",144],["decals",112]]
+  OK       refl_names @ 0x5c4542 captures=[["custom_skin",104],["skin",96],["weapon",88],["unit",80]]
+  OK       refl_flags @ 0x112904a captures=[["flags",208]]
+  OK       refl_targeting @ 0x11290bc captures=[["gun_convergence",220]]
+  OK       refl_vertical_targeting @ 0x11290fc captures=[["vertical_targeting",225]]
+  OK       refl_bomb_fuse @ 0x1129131 captures=[["bomb_fuse",228]]
+  OK       respawn_spawn @ 0xd9361a captures=[["resp_base_id",3048],["spawn_delay_a",3076],["spawn_pos_x",3084],["spawn_pos_y",3088],["spawn_pos_z",3092]]
+  OK       unit_spawn_state @ 0x117dc49 captures=[["unit_mplayer",3856],["resp_base_id",3048],["spawn_delay_a",3076],["spawn_delay_b",3080]]
+  OK       change_req_slot @ 0xfea267 captures=[["slot_id",63164]]
+  OK       econ_clear @ 0x33d8a0 captures=[]
+  OK       change_req_bullets @ 0x33d9ff captures=[["bullets_begin",63080],["bullets_end",63088]]
+  OK       unit_crew_skills @ 0x4f1880 captures=[["crew_skills",4128]]
+MODULE local_mp_decal_slots
+  OK       decal_slot_rule @ 0xdf8699 captures=[["settings",134523136],["option",8240],["eligible",10199264]]
+MODULE local_mp_hit_feedback
+  OK       hit_mark_send @ 0x205fe80 captures=[["send",80719216]]
+  OK       hit_shell_hint_call @ 0x117ec29 captures=[["notify",27004528]]
+MODULE local_mp_nav_boundary
+  OK       nav_boundary_binding @ 0xb3fbc0 captures=[["inside",11795296]]
+MODULE local_mp_nuke
+  OK       shell_launch @ 0x3521ac0 captures=[]
+  MISSING  shell_instant_win: site not found: this game build differs from the verified ones, or the executable is already patched
+  MISSING  shell_explode: site not found: this game build differs from the verified ones, or the executable is already patched
+  OK       cta_logic_action @ 0x12fb4e0 captures=[]
+  OK       mission_vars_data @ 0x12fb5d6 captures=[["data",64]]
+  OK       mission_vars_walk @ 0x12fc234 captures=[["count",80],["entry_bias",8]]
+  OK       mission_vars_step @ 0x12fc260 captures=[["name",-8],["stride",32]]
+  OK       mission_vars_value @ 0x12fc286 captures=[["value",8]]

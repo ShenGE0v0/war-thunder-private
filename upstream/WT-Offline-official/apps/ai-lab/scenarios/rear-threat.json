@@ -1,0 +1,18 @@
+{
+  "title": "背后近敌",
+  "description": "A 队 T-34 原地不动，正前方 240 m 有一辆 IV 号 H 和它对射；约 40 秒时另一辆 T-34 从它左后方开到身后 50 m 处并开火。看 A 多久发现身后的车、炮塔多久转过去（计划 3.6、4.3、4.4）。",
+  "level": "avg_poland",
+  "mission": "poland_Dom",
+  "variant": "arcade",
+  "seed": 1,
+  "timeLimit": 90,
+  "teams": [
+    { "army": 1, "vehicles": [
+      { "name": "ussr_t_34_1941", "spawn": [1420, 2060, 90], "control": "hold" }
+    ] },
+    { "army": 2, "vehicles": [
+      { "name": "germ_pzkpfw_IV_ausf_H", "spawn": [1420, 2300, -90], "control": "hold" },
+      { "name": "germ_t_34_747", "spawn": [1350, 1715, 90], "control": "route", "route": [[1365, 1850], [1410, 2010]], "speedMps": 6 }
+    ] }
+  ]
+}

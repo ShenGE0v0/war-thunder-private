@@ -1,0 +1,93 @@
+name: VPS Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'patches-*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to prepare or publish (e.g. v0.1.8 or patches-2026.12.08.2)'
+        required: true
+        type: string
+      action:
+        description: 'draft: build, sign, and upload Gitea draft; publish: sync R2 and publish Gitea release'
+        required: true
+        default: 'publish'
+        type: choice
+        options:
+          - publish
+          - draft
+
+concurrency:
+  group: wto-vps-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Host-mode runner on the Windows release VPS (single capacity, repository-scoped).
+    runs-on: wto-release-win
+    steps:
+      - name: Run VPS release script
+        shell: powershell
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_TAG: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_ACTION: ${{ inputs.action }}
+          RELEASE_DIR: C:\wto-server\WT-Offline-release
+          RELEASE_ENV: C:\wto-server\secrets\release.env
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          if ($env:EVENT_NAME -eq 'push') {
+            $tag = "$($env:PUSH_TAG)".Trim()
+            $action = 'draft'
+          } elseif ($env:EVENT_NAME -eq 'workflow_dispatch') {
+            $tag = "$($env:INPUT_TAG)".Trim()
+            $action = "$($env:INPUT_ACTION)".Trim()
+          } else {
+            throw "Unsupported trigger event: $($env:EVENT_NAME)"
+          }
+
+          if ($tag -notmatch '^(v\d+\.\d+\.\d+|patches-\d{4}\.\d{2}\.\d{2}(\.\d+)?)$') {
+            throw "Unsupported release tag format: $tag"
+          }
+          if ($action -ne 'draft' -and $action -ne 'publish') {
+            throw "Unsupported release action: $action"
+          }
+          if (-not (Test-Path -LiteralPath $env:RELEASE_DIR)) {
+            throw "Release checkout not found: $($env:RELEASE_DIR)"
+          }
+          if (-not (Test-Path -LiteralPath $env:RELEASE_ENV)) {
+            throw "Release env file not found: $($env:RELEASE_ENV)"
+          }
+
+          Set-Location -LiteralPath $env:RELEASE_DIR
+
+          $tmpDir = Join-Path $env:RELEASE_DIR 'build\tmp'
+          New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+          $env:TEMP = $tmpDir
+          $env:TMP = $tmpDir
+
+          $dirty = git status --porcelain
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($dirty) {
+            throw "Release checkout has uncommitted changes in $($env:RELEASE_DIR)."
+          }
+
+          git fetch origin --tags
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          git switch --detach "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $scriptArgs = @("--env-file=$($env:RELEASE_ENV)", 'scripts/release-vps.ts', $tag)
+          if ($action -eq 'publish') {
+            $scriptArgs += '--publish'
+          }
+
+          Write-Host "Running release-vps.ts for $tag (action=$action)..."
+          & node @scriptArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

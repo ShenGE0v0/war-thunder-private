@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "newProfile": {
+    "startingBalance": {
+      "silverLions": 424242,
+      "goldenEagles": 777,
+      "gjnCents": 0
+    }
+  },
+  "battle": {
+    "playerCount": null
+  }
+}
+

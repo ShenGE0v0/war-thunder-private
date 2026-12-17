@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-17T11:18:57.797Z",
+  "ok": true,
+  "game": "E:\\WarThunder\\win64\\aces.exe",
+  "gameVersion": "2.63.0.13",
+  "expectedVersion": "2.63.0.13",
+  "versionMatches": true,
+  "executableSha256": "8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd",
+  "guiPackSha256": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+  "patches": "<REPO_ROOT>\\compat\\patches-263",
+  "upstream": "<REPO_ROOT>\\upstream\\WT-Offline-official",
+  "counts": {
+    "exe": {
+      "ready": 14,
+      "total": 14,
+      "missing": 0
+    },
+    "gui": {
+      "ready": 50,
+      "total": 50,
+      "missing": 0
+    },
+    "native": {
+      "ready": 23,
+      "total": 23,
+      "missing": 0
+    }
+  },
+  "unavailableCount": 0,
+  "unavailable": [],
+  "essentialUnavailable": [],
+  "record": {
+    "path": "<REPO_ROOT>\\compat\\patches-263\\versions\\2.63.0.13.jsonc",
+    "present": true,
+    "matches": true,
+    "differences": []
+  }
+}

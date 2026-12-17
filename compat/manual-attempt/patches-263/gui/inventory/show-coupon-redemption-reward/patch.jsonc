@@ -1,0 +1,23 @@
+// Open the existing native reward window after a manual coupon redemption succeeds.
+// Why the client: the stock success handler never opens a reward window, whatever the service answers.
+// Without it: a redeemed coupon updates the inventory without any receipt.
+{
+  "id": "inventory/show-coupon-redemption-reward",
+  "title": "Show the granted reward after manual coupon redemption",
+  "features": [
+    "G-Marketplace",
+    "H-Coupons"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/items/itemsclasses/itemexternal.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

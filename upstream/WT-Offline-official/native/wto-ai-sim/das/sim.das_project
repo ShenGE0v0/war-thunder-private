@@ -1,0 +1,58 @@
+// Module map of the ground AI simulator (daslang -v1syntax -project sim.das_project <script>):
+//   require %appGame.wtoai.wto_ai_config_common -> build/wto-ai-sim/wto_ai_config_common.das
+//                                                  (scripts/build-sim-config.ts)
+//   require %appGame.wtoai.<name>               -> replace/<name>.das when the simulator has its own
+//                                                  version, else game-ai/ground/<name>.das
+//   require %wtosim.<name>                      -> sim/<name>.das, the simulator's world and runner
+//   require %game.<path>                        -> engine/game/<path>.das
+//   require <EngineModule>                      -> engine/<EngineModule>.das when there is a stand-in
+// Everything else (math, strings, daslib, the native module wto_sim) resolves as usual.
+options gen2
+require strings
+require daslib/fio
+
+typedef module_info = tuple<string; string; string> const
+
+// Set by daslang to the folder of this file, with a trailing slash.
+var DAS_PAK_ROOT = "./"
+
+def last_part(req : string) : string {
+    var rest = req
+    var dot = find(rest, ".")
+    while (dot >= 0) {
+        rest = slice(rest, dot + 1)
+        dot = find(rest, ".")
+    }
+    return rest
+}
+
+def exists(path : string) : bool {
+    return stat(path).is_valid
+}
+
+[export]
+def module_get(req, from : string) : module_info {
+    let here = DAS_PAK_ROOT
+    let repo = "{here}../../.."
+    if (starts_with(req, "%appGame.wtoai.")) {
+        let name = last_part(req)
+        if (name == "wto_ai_config_common") {
+            return (name, "{repo}/build/wto-ai-sim/{name}.das", name)
+        }
+        let own = "{here}replace/{name}.das"
+        return (name, exists(own) ? own : "{repo}/game-ai/ground/{name}.das", name)
+    }
+    if (starts_with(req, "%wtosim.")) {
+        let name = last_part(req)
+        return (name, "{here}sim/{name}.das", name)
+    }
+    if (starts_with(req, "%game.")) {
+        let path = replace(slice(req, 6), ".", "/")
+        return (last_part(req), "{here}engine/game/{path}.das", last_part(req))
+    }
+    let stub = "{here}engine/{req}.das"
+    if (exists(stub)) {
+        return (req, stub, req)
+    }
+    return ("", "", "")
+}

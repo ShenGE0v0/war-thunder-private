@@ -1,0 +1,5 @@
+EXE plan: 14/14 ready; complete=True; sourceProblems=0
+GUI raw official errors: 6; outside known parser false positives: 0
+GUI corrected parser: 37 modified .nut file(s) compiled; errors=0
+PYTHON EXE/GUI CHECK: PASS
+

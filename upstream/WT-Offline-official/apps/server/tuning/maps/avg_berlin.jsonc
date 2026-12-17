@@ -1,0 +1,24 @@
+{
+  "level": "avg_berlin",
+  "version": 1,
+  "bake": {
+    // The original arterial and ring roads use this LMp2 material.
+    "roadMaterials": ["concrete"],
+    "walkableRendinst": ["fountain_base_b_body"],
+    "downhillLinks": [
+      // Dry endpoints verified on the two meshes at the eastern canal bank.
+      {
+        "from": { "x": 2476.0, "y": 43.34, "z": 1124.0 },
+        "to": { "x": 2460.0, "y": 36.61, "z": 1124.0 },
+        "radiusM": 0.75,
+        "widthTiers": [0]
+      },
+      {
+        "from": { "x": 2476.0, "y": 43.12, "z": 1135.5 },
+        "to": { "x": 2458.0, "y": 36.59, "z": 1135.5 },
+        "radiusM": 0.75,
+        "widthTiers": [1]
+      }
+    ]
+  }
+}

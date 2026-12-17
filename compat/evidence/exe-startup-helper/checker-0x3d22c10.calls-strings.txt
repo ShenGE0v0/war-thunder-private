@@ -1,0 +1,62 @@
+FUNC 0x3d22c10..0x3d23679
+3d22c43: call     qword ptr [rax + 0x18]                    
+3d22c9d: call     0x3d21ea0                                  ; -> 0x3d21ea0 func=0x3d21ea0..0x3d2203d
+3d22dcc: call     0x6b27de0                                  ; -> 0x6b27de0 func=0x6b27de0..0x6b27e88
+3d22dfb: call     0x4fea670                                  ; -> 0x4fea670 func=0x4fea670..0x4fea766
+3d22ea1: call     0x4fea670                                  ; -> 0x4fea670 func=0x4fea670..0x4fea766
+3d22f1a: call     0x6b2d850                                  ; -> 0x6b2d850 func=0x6b2d850..0x6b2d8b7
+3d22f2e: call     0x3d23680                                  ; -> 0x3d23680 func=0x3d23680..0x3d23738
+3d22f82: lea      r12, [rip + 0x395df47]                     ; -> 0x7680ed0 [.rdata] '%02x'
+3d22f99: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d22fb0: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d22fc7: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d22fde: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d22ff5: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2300c: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23023: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2303a: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23051: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23068: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2307f: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23096: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d230ad: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d230c4: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d230db: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d230f2: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23109: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23120: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23137: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2314e: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23165: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2317c: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23193: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d231aa: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d231c4: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d231de: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d231f8: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23212: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2322c: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23246: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d23260: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2327a: call     0x1a6040                                   ; -> 0x1a6040 func=0x1a6040..0x1a609d
+3d2328a: call     0x6b27de0                                  ; -> 0x6b27de0 func=0x6b27de0..0x6b27e88
+3d232a9: call     0x3d23680                                  ; -> 0x3d23680 func=0x3d23680..0x3d23738
+3d23348: call     0x3d224b0                                  ; -> 0x3d224b0 func=0x3d224b0..0x3d22bab
+3d2339b: call     rsi                                       
+3d23420: call     0x3d224b0                                  ; -> 0x3d224b0 func=0x3d224b0..0x3d22bab
+3d2345a: call     0x6b2d850                                  ; -> 0x6b2d850 func=0x6b2d850..0x6b2d8b7
+3d23471: call     0x6b31278                                  ; -> 0x6b31278 func=None
+3d23485: call     0x6b31278                                  ; -> 0x6b31278 func=None
+3d23499: call     0x6b31278                                  ; -> 0x6b31278 func=None
+3d234aa: lea      rdx, [rip + 0x3a79f7c]                     ; -> 0x779d42d [.rdata] '.blk'
+3d234b1: call     0x6b2d850                                  ; -> 0x6b2d850 func=0x6b2d850..0x6b2d8b7
+3d23513: call     rsi                                       
+3d2358b: call     0x4fea670                                  ; -> 0x4fea670 func=0x4fea670..0x4fea766
+3d235be: call     rsi                                       
+3d235d1: call     rsi                                       
+3d2360c: call     0x546a5f0                                  ; -> 0x546a5f0 func=0x546a5f0..0x546a7a1
+3d23629: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d23631: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d2364b: call     qword ptr [rax + 0x40]                    
+3d23667: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d2366f: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59

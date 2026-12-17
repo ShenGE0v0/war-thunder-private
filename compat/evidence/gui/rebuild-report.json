@@ -1,0 +1,86 @@
+{
+  "target": "E:/WarThunder/gui.vromfs.bin",
+  "version": "2.63.0.13",
+  "officialUpstream": "upstream/WT-Offline-official",
+  "stockSha256": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+  "rebuiltSha256": "3d3662c1c25e79901120e6c903a5554051b3baff7a44df95778a084ab1376f3b",
+  "appliedCount": 50,
+  "failures": [],
+  "six": [
+    {
+      "id": "battle/open-replay-from-battle-log",
+      "written_for": "2.63.0.13",
+      "file": "scripts/userlog/userlog.nut",
+      "edits": 4
+    },
+    {
+      "id": "battle/pass-spawn-modifications-blk",
+      "written_for": "2.63.0.13",
+      "file": "scripts/respawn/respawn.nut",
+      "edits": 5
+    },
+    {
+      "id": "battle/quit-local-host-to-debriefing",
+      "written_for": "2.63.0.13",
+      "file": "scripts/flightmenu/flightmenulogic.nut",
+      "edits": 1
+    },
+    {
+      "id": "battle/report-local-battle-settlement",
+      "written_for": "2.63.0.13",
+      "file": "scripts/debriefing/debriefingmodal.nut",
+      "edits": 3
+    },
+    {
+      "id": "battle/scoreboard-team-country-flags",
+      "written_for": "2.63.0.13",
+      "file": "scripts/statistics/mpstatisticsmodel.nut",
+      "edits": 1
+    },
+    {
+      "id": "battle/stabilize-respawn-countdown-button",
+      "written_for": "2.63.0.13",
+      "file": "scripts/respawn/respawn.nut",
+      "edits": 1
+    }
+  ],
+  "changedFiles": [
+    "scripts/crew/crewwndhandler.nut",
+    "scripts/debriefing/debriefingfull.nut",
+    "scripts/debriefing/debriefingmodal.nut",
+    "scripts/eulawnd.nut",
+    "scripts/events/secondgamemodesutils.nut",
+    "scripts/flightmenu/flightmenulogic.nut",
+    "scripts/guitutorial.nut",
+    "scripts/hud/hudrewardmessage.nut",
+    "scripts/hud/starthud.nut",
+    "scripts/inventory/inventorycontentsign.nut",
+    "scripts/items/itemsclasses/itemexternal.nut",
+    "scripts/login/loginpseudothreadsconfig.nut",
+    "scripts/mainmenu/instantactionhandler.nut",
+    "scripts/matching/servicenotifications/match.nut",
+    "scripts/miscustomrules/rulebase.nut",
+    "scripts/onlineshop/browserwnd.nut",
+    "scripts/onlineshop/buypremiumhandler.nut",
+    "scripts/onlineshop/entitlementrewardwnd.nut",
+    "scripts/onlineshop/entitlements.nut",
+    "scripts/onlineshop/entitlementview.nut",
+    "scripts/onlineshop/onlinepurchase.nut",
+    "scripts/onlineshop/onlineshop.nut",
+    "scripts/onlineshop/url.nut",
+    "scripts/replays/replaymetadata.nut",
+    "scripts/replays/replayscreen.nut",
+    "scripts/respawn/misloadingstate.nut",
+    "scripts/respawn/respawn.nut",
+    "scripts/respawn/respawnbases.nut",
+    "scripts/respawn/respawnstate.nut",
+    "scripts/slotbar/crewslist.nut",
+    "scripts/statistics/mpstatisticsmodel.nut",
+    "scripts/tutorials/nexttutorialhandler.nut",
+    "scripts/userlog/userlog.nut",
+    "scripts/userlog/userlogdata.nut",
+    "scripts/userlog/userlogutils.nut",
+    "scripts/userlog/userlogviewdata.nut",
+    "scripts/weaponry/weaponryinfo.nut"
+  ]
+}

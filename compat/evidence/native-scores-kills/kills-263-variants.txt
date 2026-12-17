@@ -1,0 +1,70 @@
+MODULE local_mp_kills
+  SITE mplayer_add_score variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x61bdc0 captures=[]
+  SITE mplayer_score variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x61bdfd captures=[["score",2296]]
+  SITE mplayer_stat_sync variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x61c0e8 captures=[["dirty",2592],["payload",2624]]
+  SITE net_mark_dirty variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x2f4fbf0 captures=[]
+  SITE on_unit_dead_once variants=2 matched=1
+    MATCH 2.63.0.13 @ 0xf87740 captures=[["skip_kill",12488]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE unit_severe variants=1 matched=1
+    MATCH 2.61.0.37 @ 0xf87807 captures=[["severe_idx",1616],["severe_uid",1704],["severe_pid",1648]]
+  SITE ground_death_flags variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x48e9f4 captures=[["already_dead",8565],["dead_silent",7305]]
+  SITE ground_bailout variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x48efde captures=[["bailout_dead",14548]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE ground_offenders variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x48f022 captures=[["unit_type",140],["offenders_count",6072],["offenders",6056],["offender_size",352],["killer_uid",6720],["killer",6632],["killer_pid",6664]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE iground_award_assists variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x4cfdf0 captures=[["choose_offender",1176]]
+  SITE offender_fields variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x4d00e2 captures=[["unit_army",3976],["army",28],["uid",88],["pid",32]]
+  SITE stat_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ade0 captures=[["field",2536]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_ground_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125adf7 captures=[["field",2542]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_human_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ae0e captures=[["field",2544]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_naval_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ae25 captures=[["field",2546]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_team_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ae3c captures=[["field",2538]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_ai_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ae53 captures=[["field",2548]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_ai_ground_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ae6a captures=[["field",2550]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_ai_naval_kills variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ae81 captures=[["field",2552]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_assists variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125ae98 captures=[["field",2556]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_deaths variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125aeaf captures=[["field",2540]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_capture_zone variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125aec6 captures=[["field",2558]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_score variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125aef3 captures=[["fallback",728],["score",2296]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_award_damage variants=2 matched=1
+    MATCH 2.63.0.13 @ 0x125af17 captures=[["field",2576]]
+    NOMATCH 2.61.0.37: site not found: this game build differs from the verified ones, or the executable is already patched
+  SITE stat_air_severe variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x13d8f6c captures=[["field",2582]]
+  SITE stat_ship_severe variants=1 matched=1
+    MATCH 2.61.0.37 @ 0x13d8f98 captures=[["field",2584]]
+SUMMARY module=local_mp_kills sites_checked=26 bad_sites=0

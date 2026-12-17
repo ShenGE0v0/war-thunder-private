@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-17T10:02:29.641344+00:00",
+  "ok": true,
+  "game": "E:\\WarThunder",
+  "executableSha256": "8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd",
+  "guiPackSha256": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+  "patches": "<REPO_ROOT>\\upstream\\WT-Offline-official\\patches",
+  "upstream": "<REPO_ROOT>\\upstream\\WT-Offline-official",
+  "sq": "<REPO_ROOT>\\build\\quirrel-cli\\bin\\Release\\sq.exe",
+  "sqSha256": "c54bf6628bade0ab1ae54154059dc9668fa828673928a566b15495c63c173dc1",
+  "exe": {
+    "definitions": 14,
+    "ready": 14,
+    "complete": true,
+    "failures": [],
+    "sourceProblems": []
+  },
+  "gui": {
+    "patches": 50,
+    "filesChecked": 37,
+    "errors": [],
+    "ok": true,
+    "rawOfficialErrors": [
+      "Quirrel compiler did not confirm bytecode compilation for every modified script",
+      "COMPILE_ERROR scripts/respawn/respawn.nut: ERROR: Unknown variable [getMpKickCountdown]",
+      "COMPILE_ERROR scripts/flightmenu/flightmenulogic.nut: ERROR: Unknown variable [setFlightMenuDefaultButton]",
+      "COMPILE_ERROR scripts/debriefing/debriefingmodal.nut: ERROR: Unknown variable [AwardGroupId]",
+      "COMPILE_ERROR scripts/respawn/respawnbases.nut: ERROR: Unknown variable [getCaptureZoneName]",
+      "COMPILE_ERROR scripts/userlog/userlogviewdata.nut: ERROR: Unknown variable [getPrizeImageByConfig]"
+    ],
+    "rawErrorsOutsideKnownFalsePositives": [],
+    "falsePositiveErrors": [
+      "Quirrel compiler did not confirm bytecode compilation for every modified script",
+      "COMPILE_ERROR scripts/respawn/respawn.nut: ERROR: Unknown variable [getMpKickCountdown]",
+      "COMPILE_ERROR scripts/flightmenu/flightmenulogic.nut: ERROR: Unknown variable [setFlightMenuDefaultButton]",
+      "COMPILE_ERROR scripts/debriefing/debriefingmodal.nut: ERROR: Unknown variable [AwardGroupId]",
+      "COMPILE_ERROR scripts/respawn/respawnbases.nut: ERROR: Unknown variable [getCaptureZoneName]",
+      "COMPILE_ERROR scripts/userlog/userlogviewdata.nut: ERROR: Unknown variable [getPrizeImageByConfig]"
+    ]
+  },
+  "guiToolingNote": "Raw official gui_check false positives use the stock 2.63 trailing-comma import continuation; corrected parser is applied only to import binding extraction before the same official rebuild/compile flow."
+}

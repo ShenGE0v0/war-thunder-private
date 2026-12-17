@@ -1,0 +1,8 @@
+official patcher check against E:\WarThunder\win64\aces.exe
+game version: 2.63.0.13 (expected 2.63.0.13)
+patches: <REPO_ROOT>\compat\patches-263
+EXE: 14/14 ready; GUI: 50/50 ready; native: 23/23 ready
+unavailable: 0; essential unavailable: 0
+record <REPO_ROOT>\compat\patches-263\versions\2.63.0.13.jsonc: present=true matches=true
+PATCHSET CHECK: PASS
+

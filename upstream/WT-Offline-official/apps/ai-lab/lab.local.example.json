@@ -1,0 +1,9 @@
+{
+  "mapsDir": "J:/GAME/WTOfflineProject-tank-ai/build/nav-stage2-fix/maps",
+  "geoDir": "J:/GAME/WTOfflineProject-tank-ai/build/nav-stage2-fix/work",
+  "logsDir": "J:/GAME/WTLab/client-2.61.0.58/.game_logs",
+  "simDir": "J:/GAME/WTOfflineProject-tank-ai/build/sim-runs",
+  "simData": "J:/GAME/WTOfflineProject-tank-ai/build/sim-data",
+  "serverData": "J:/GAME/WTLab/wto-data",
+  "python": "J:/GAME/WTOfflineProject/.venv/Scripts/python.exe"
+}

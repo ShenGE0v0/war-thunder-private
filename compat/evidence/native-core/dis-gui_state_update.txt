@@ -1,0 +1,89 @@
+func 0x16c98f0 .. 0x16c9a4b
+16c98f0: push     rsi                                     
+16c98f1: push     rdi                                     
+16c98f2: sub      rsp, 0x48                               
+16c98f6: mov      rsi, rcx                                
+16c98f9: movss    xmm0, dword ptr [rcx + 8]               
+16c98fe: addss    xmm0, xmm1                              
+16c9902: movss    dword ptr [rcx + 8], xmm0               
+16c9907: movss    xmm2, dword ptr [rcx + 0x10]            
+16c990c: xorps    xmm0, xmm0                              
+16c990f: ucomiss  xmm0, xmm2                              
+16c9912: jae      0x16c991d                                ; -> 0x16c991d
+16c9914: subss    xmm2, xmm1                              
+16c9918: movss    dword ptr [rsi + 0x10], xmm2            
+16c991d: mov      rcx, qword ptr [rip + 0x697f094]         ; -> 0x80489b8  [.data]
+16c9924: mov      al, 1                                   
+16c9926: ucomiss  xmm0, dword ptr [rcx + 0x704]           
+16c992d: jbe      0x16c999a                                ; -> 0x16c999a
+16c992f: cmp      byte ptr [rsi + 0xc], 1                 
+16c9933: jne      0x16c999d                                ; -> 0x16c999d
+16c9935: mov      edx, dword ptr [rsi + 4]                
+16c9938: movsxd   rax, dword ptr [rsi]                    
+16c993b: test     edx, edx                                
+16c993d: mov      ecx, eax                                
+16c993f: cmovns   ecx, edx                                
+16c9942: cmp      ecx, 0xd                                
+16c9945: ja       0x16c9998                                ; -> 0x16c9998
+16c9947: mov      dword ptr [rsi + 8], 0                  
+16c994e: mov      dword ptr [rsi + 4], ecx                
+16c9951: mov      ecx, ecx                                
+16c9953: lea      rdx, [rip + 0x5ba16b6]                   ; -> 0x726b010 'ep.G.' [.rdata]
+16c995a: mov      rax, qword ptr [rdx + rax*8]            
+16c995e: mov      rcx, qword ptr [rdx + rcx*8]            
+16c9962: mov      qword ptr [rsp + 0x28], rax             
+16c9967: mov      dword ptr [rsp + 0x20], 1               
+16c996f: mov      qword ptr [rsp + 0x38], rcx             
+16c9974: mov      dword ptr [rsp + 0x30], 1               
+16c997c: lea      rdx, [rip + 0x604f9b3]                   ; -> 0x7719336 '[GUISTATE] applyStateWhenPossible %s -> %s' [.rdata]
+16c9983: lea      r8, [rsp + 0x20]                        
+16c9988: mov      ecx, 0x49554744                         
+16c998d: mov      r9d, 2                                  
+16c9993: call     0x3dabb10                                ; -> 0x3dabb10
+16c9998: xor      eax, eax                                
+16c999a: mov      byte ptr [rsi + 0xc], al                
+16c999d: mov      edi, dword ptr [rsi + 4]                
+16c99a0: test     edi, edi                                
+16c99a2: je       0x16c9a44                                ; -> 0x16c9a44
+16c99a8: cmp      edi, 1                                  
+16c99ab: jne      0x16c99b8                                ; -> 0x16c99b8
+16c99ad: mov      dword ptr [rsi], 1                      
+16c99b3: jmp      0x16c9a44                                ; -> 0x16c9a44
+16c99b8: mov      rcx, qword ptr [rip + 0x698bb59]         ; -> 0x8055518  [.data]
+16c99bf: call     0x16b9bb0                                ; -> 0x16b9bb0
+16c99c4: test     al, al                                  
+16c99c6: jne      0x16c9a44                                ; -> 0x16c9a44
+16c99c8: mov      rax, qword ptr [rip + 0x697efe9]         ; -> 0x80489b8  [.data]
+16c99cf: movzx    eax, byte ptr [rax + 0xf3]              
+16c99d6: test     al, 1                                   
+16c99d8: je       0x16c9a44                                ; -> 0x16c9a44
+16c99da: mov      rax, qword ptr [rip + 0x697efd7]         ; -> 0x80489b8  [.data]
+16c99e1: xorps    xmm0, xmm0                              
+16c99e4: ucomiss  xmm0, dword ptr [rax + 0x704]           
+16c99eb: jbe      0x16c9a44                                ; -> 0x16c9a44
+16c99ed: ucomiss  xmm0, dword ptr [rax + 0x708]           
+16c99f4: jbe      0x16c9a44                                ; -> 0x16c9a44
+16c99f6: cmp      edi, 6                                  
+16c99f9: je       0x16c9a17                                ; -> 0x16c9a17
+16c99fb: cmp      edi, 3                                  
+16c99fe: jne      0x16c9a2e                                ; -> 0x16c9a2e
+16c9a00: mov      rax, qword ptr [rip + 0x69c5729]         ; -> 0x808f130  [.data]
+16c9a07: test     rax, rax                                
+16c9a0a: je       0x16c9a2e                                ; -> 0x16c9a2e
+16c9a0c: cmp      dword ptr [rax + 0xbc], 0               
+16c9a13: jne      0x16c9a44                                ; -> 0x16c9a44
+16c9a15: jmp      0x16c9a2e                                ; -> 0x16c9a2e
+16c9a17: mov      rax, qword ptr [rax + 0x3f0]            
+16c9a1e: mov      rax, qword ptr [rax + 0x960]            
+16c9a25: cmp      dword ptr [rax + 0x103e8], -1           
+16c9a2c: jne      0x16c9a44                                ; -> 0x16c9a44
+16c9a2e: mov      rcx, rsi                                
+16c9a31: mov      edx, edi                                
+16c9a33: call     0x16c9140                                ; -> 0x16c9140
+16c9a38: cmp      edi, dword ptr [rsi + 4]                
+16c9a3b: jne      0x16c9a44                                ; -> 0x16c9a44
+16c9a3d: mov      dword ptr [rsi + 4], 0                  
+16c9a44: add      rsp, 0x48                               
+16c9a48: pop      rdi                                     
+16c9a49: pop      rsi                                     
+16c9a4a: ret                                              

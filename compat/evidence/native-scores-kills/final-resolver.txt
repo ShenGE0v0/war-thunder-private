@@ -1,0 +1,157 @@
+AVAILABLE local_mp_core, local_mp_actions, local_mp_air_ai_sync, local_mp_awards, local_mp_scores, local_mp_kills, local_mp_air_events, local_mp_players, local_mp_captures, local_mp_loadout, local_mp_decal_slots, local_mp_events, local_mp_human_navmesh, local_mp_support, local_mp_zones
+MODULE local_mp_core: 26/26 sites
+  OK disabled_slots_mask variant=2.61.0.37 rva=0x749eb0
+  OK do_respawn_player variant=2.63.0.13 rva=0xd931a0
+  OK get_player_country variant=2.61.0.37 rva=0x13b6a70
+  OK sq_local_country variant=2.61.0.37 rva=0x191cfe0
+  OK refl_dtor variant=2.61.0.37 rva=0x5c44c0
+  OK aircraft_change_result variant=2.63.0.13 rva=0xfea0a0
+  OK set_player_gui_state variant=2.61.0.37 rva=0x16c9a50
+  OK get_unit_by_eid variant=2.61.0.37 rva=0x1246860
+  OK set_owning_mplayer variant=2.61.0.37 rva=0x11059d0
+  OK iground_on_dead variant=2.63.0.13 rva=0x48e960
+  OK datablock_get_str variant=2.61.0.37 rva=0x2ee35e0
+  OK datablock_set_from variant=2.61.0.37 rva=0x2ee2150
+  OK mp_construct_local variant=2.63.0.13 rva=0x63a190
+  OK gui_state_update variant=2.63.0.13 rva=0x16c98f0
+  OK app_econ_state variant=2.63.0.13 rva=0x16c9a17
+  OK mplayer_matching variant=2.61.0.37 rva=0x61b44f
+  OK unit_change_aircraft variant=2.63.0.13 rva=0x1128cd0
+  OK unit_type variant=2.61.0.37 rva=0x1128ebf
+  OK unit_info_name variant=2.63.0.13 rva=0x1128f55
+  OK unit_mplayer variant=2.61.0.37 rva=0x1105cd8
+  OK refl_stdmem variant=2.61.0.37 rva=0x5c454b
+  OK mission_settings_load variant=2.61.0.37 rva=0x13a4ad0
+  OK mission_custom_bots variant=2.61.0.37 rva=0x13ae3ed
+  OK scoreboard_rows variant=2.61.0.37 rva=0x13d84c0
+  OK mplayer_unit_eid variant=2.61.0.37 rva=0x13d86cb
+  OK unit_on_event variant=2.61.0.37 rva=0x1178500
+MODULE local_mp_actions: 4/4 sites
+  OK mp_init_chat variant=2.61.0.37 rva=0x639ed0
+  OK mp_chat variant=2.61.0.37 rva=0x639f62
+  OK bot_system_setup variant=2.61.0.37 rva=0x12eda60
+  OK mp_team_countries variant=2.61.0.37 rva=0x12ee40f
+MODULE local_mp_air_ai_sync: 1/1 sites
+  OK air_ai_add_unsorted_plane variant=2.61.0.37 rva=0x8ac360
+MODULE local_mp_awards: 9/9 sites
+  OK add_score_message variant=2.61.0.37 rva=0x1a205d0
+  OK score_msg_blk_ctor variant=2.61.0.37 rva=0x1a2168c
+  OK score_msg_blk_set_str variant=2.61.0.37 rva=0x1a21724
+  OK score_msg_blk_to_owned variant=2.61.0.37 rva=0x1a2173f
+  OK score_msg_blk_set_int variant=2.61.0.37 rva=0x1a21758
+  OK score_msg_hud_queue variant=2.61.0.37 rva=0x1a21b2b
+  OK score_msg_blk_dtor variant=2.61.0.37 rva=0x1a21b80
+  OK score_msg_exp_class variant=2.61.0.37 rva=0x1a21809
+  OK game_save_data variant=2.61.0.37 rva=0x48f39e
+MODULE local_mp_scores: 2/2 sites
+  OK datablock_get_real variant=2.63.0.13 rva=0x52a5c50
+  OK mission_score_params variant=2.61.0.37 rva=0x13acbc2
+MODULE local_mp_kills: 26/26 sites
+  OK mplayer_add_score variant=2.61.0.37 rva=0x61bdc0
+  OK mplayer_score variant=2.61.0.37 rva=0x61bdfd
+  OK mplayer_stat_sync variant=2.61.0.37 rva=0x61c0e8
+  OK net_mark_dirty variant=2.61.0.37 rva=0x2f4fbf0
+  OK on_unit_dead_once variant=2.63.0.13 rva=0xf87740
+  OK unit_severe variant=2.61.0.37 rva=0xf87807
+  OK ground_death_flags variant=2.61.0.37 rva=0x48e9f4
+  OK ground_bailout variant=2.63.0.13 rva=0x48efde
+  OK ground_offenders variant=2.63.0.13 rva=0x48f022
+  OK iground_award_assists variant=2.61.0.37 rva=0x4cfdf0
+  OK offender_fields variant=2.61.0.37 rva=0x4d00e2
+  OK stat_kills variant=2.63.0.13 rva=0x125ade0
+  OK stat_ground_kills variant=2.63.0.13 rva=0x125adf7
+  OK stat_human_kills variant=2.63.0.13 rva=0x125ae0e
+  OK stat_naval_kills variant=2.63.0.13 rva=0x125ae25
+  OK stat_team_kills variant=2.63.0.13 rva=0x125ae3c
+  OK stat_ai_kills variant=2.63.0.13 rva=0x125ae53
+  OK stat_ai_ground_kills variant=2.63.0.13 rva=0x125ae6a
+  OK stat_ai_naval_kills variant=2.63.0.13 rva=0x125ae81
+  OK stat_assists variant=2.63.0.13 rva=0x125ae98
+  OK stat_deaths variant=2.63.0.13 rva=0x125aeaf
+  OK stat_capture_zone variant=2.63.0.13 rva=0x125aec6
+  OK stat_score variant=2.63.0.13 rva=0x125aef3
+  OK stat_award_damage variant=2.63.0.13 rva=0x125af17
+  OK stat_air_severe variant=2.61.0.37 rva=0x13d8f6c
+  OK stat_ship_severe variant=2.61.0.37 rva=0x13d8f98
+MODULE local_mp_air_events: 15/15 sites
+  OK mission_mode_name variant=2.61.0.58 rva=0x13a5ab8
+  OK prepare_local_mission variant=2.61.0.58 rva=0x13ff320
+  OK prepare_local_mission_clear variant=2.61.0.58 rva=0x13ff3b6
+  OK kill_streak_revert variant=2.61.0.58 rva=0x3a1bf0
+  OK kill_streak_rules variant=2.61.0.58 rva=0x3a1c92
+  OK add_kill_streak_points variant=2.61.0.58 rva=0x61a680
+  OK mplayer_streak_progress variant=2.61.0.58 rva=0x61a76e
+  OK kill_streak_ai_mults variant=2.61.0.58 rva=0xfd9a9d
+  OK air_event_initiate variant=2.61.0.58 rva=0x13c2670
+  OK air_event_spawn_table variant=2.61.0.58 rva=0x13c2865
+  OK air_event_terrain variant=2.61.0.58 rva=0x13c29f5
+  OK air_event_switch_unit variant=2.61.0.58 rva=0x13c5a40
+  OK air_event_orientation variant=2.61.0.58 rva=0x13c5d29
+  OK send_unit_respawn variant=2.61.0.58 rva=0x11246a0
+  OK send_unit_respawn_broadcast variant=2.61.0.58 rva=0x1124aa1
+MODULE local_mp_players: 8/8 sites
+  OK mplayer_init_matching variant=2.63.0.13 rva=0x61b150
+  OK is_slot_ready_at_host variant=2.61.0.37 rva=0x1920eb0
+  OK mplayer_gui_state variant=2.61.0.37 rva=0x16c9b51
+  OK mplayer_clear_before_lobby variant=2.63.0.13 rva=0x6160b0
+  OK mplayer_used_spares variant=2.61.0.37 rva=0x616b39
+  OK mission_allies_country variant=2.61.0.37 rva=0x13b6bc0
+  OK mission_axis_country variant=2.61.0.37 rva=0x13b6bd8
+  OK mission_arcade_country variant=2.61.0.37 rva=0x13b6b4a
+MODULE local_mp_captures: 5/5 sites
+  OK capture_cta_logic variant=2.61.0.37 rva=0x12fb4e0
+  OK capture_set_owner variant=2.61.0.37 rva=0x12f6fd0
+  OK capture_complete_call variant=2.63.0.13 rva=0x1301d5b
+  OK capture_team_power variant=2.61.0.37 rva=0x12f8170
+  OK capture_unit_power_call variant=2.61.0.37 rva=0x12f82dc
+MODULE local_mp_loadout: 21/21 sites
+  OK sem_change_aircraft_send variant=2.61.0.37 rva=0xdf4590
+  OK refl_ctor variant=2.61.0.37 rva=0xdf5930
+  OK datablock_dtor variant=2.61.0.37 rva=0x2ee2b20
+  OK bullet_vec_assign variant=2.61.0.37 rva=0x55fa60
+  OK get_decals_blk variant=2.61.0.37 rva=0x3400e0
+  OK get_attachables_blk variant=2.61.0.37 rva=0x340f60
+  OK str_hash_fnv1 variant=2.61.0.37 rva=0x275600
+  OK namemap_add_name_id variant=2.61.0.37 rva=0xed000
+  OK crew_skills_init variant=2.61.0.37 rva=0x116a960
+  OK refl_objects variant=2.61.0.37 rva=0x5c44e5
+  OK refl_names variant=2.61.0.37 rva=0x5c4542
+  OK refl_flags variant=2.61.0.37 rva=0x112904a
+  OK refl_targeting variant=2.63.0.13 rva=0x11290bc
+  OK refl_vertical_targeting variant=2.63.0.13 rva=0x11290fc
+  OK refl_bomb_fuse variant=2.63.0.13 rva=0x1129131
+  OK respawn_spawn variant=2.61.0.37 rva=0xd9361a
+  OK unit_spawn_state variant=2.61.0.37 rva=0x117dc49
+  OK change_req_slot variant=2.61.0.37 rva=0xfea267
+  OK econ_clear variant=2.61.0.37 rva=0x33d8a0
+  OK change_req_bullets variant=2.63.0.13 rva=0x33d9ff
+  OK unit_crew_skills variant=2.61.0.37 rva=0x4f1880
+MODULE local_mp_decal_slots: 1/1 sites
+  OK decal_slot_rule variant=2.63.0.13 rva=0xdf8699
+MODULE local_mp_events: 5/5 sites
+  OK dispatch_assist variant=2.61.0.37 rva=0x3c1580
+  OK caller_hit_crit variant=2.63.0.13 rva=0x113071a
+  OK caller_severe_damage variant=2.63.0.13 rva=0x600143
+  OK caller_naval_damage variant=2.63.0.13 rva=0xe2ea7a
+  OK offender_assist variant=2.61.0.37 rva=0x4d0146
+MODULE local_mp_human_navmesh: 2/2 sites
+  OK navmesh_chunk_handler variant=2.61.0.71 rva=0x3678a30
+  OK mission_use_human_bots variant=2.61.0.67 rva=0x13aa2dd
+MODULE local_mp_support: 3/3 sites
+  OK set_controlled_unit variant=2.61.0.37 rva=0x6154a0
+  OK mplayer_update variant=2.61.0.37 rva=0x619d60
+  OK mplayer_support_unit variant=2.61.0.37 rva=0x61a52c
+MODULE local_mp_zones: 4/4 sites
+  OK apply_zone_damage variant=2.61.0.37 rva=0x12ebb40
+  OK zone_damage_health variant=2.61.0.37 rva=0x12ebb9a
+  OK zone_damage_team variant=2.61.0.37 rva=0x12ebbfb
+  OK zone_damage_airfield variant=2.61.0.37 rva=0x12ebc37
+FAILURES 8
+  FAIL native/local_mp_ground_ai: site ground_ai_set_lock_on: site not found: this game build differs from the verified ones, or the executable is already patched
+  FAIL native/local_mp_atgm_launch: depends on unavailable native module(s): local_mp_ground_ai
+  FAIL native/local_mp_damage_notifications: site breech_fire_update: site not found: this game build differs from the verified ones, or the executable is already patched
+  FAIL native/local_mp_ground_aim: depends on unavailable native module(s): local_mp_ground_ai
+  FAIL native/local_mp_ground_part_feedback: depends on unavailable native module(s): local_mp_damage_notifications
+  FAIL native/local_mp_hit_feedback: depends on unavailable native module(s): local_mp_damage_notifications
+  FAIL native/local_mp_nav_boundary: depends on unavailable native module(s): local_mp_ground_ai
+  FAIL native/local_mp_nuke: site shell_instant_win: site not found: this game build differs from the verified ones, or the executable is already patched

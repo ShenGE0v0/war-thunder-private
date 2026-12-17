@@ -1,0 +1,317 @@
+func 0xd931a0 .. 0xd937f3
+d931a0: push     rsi                                     
+d931a1: push     rdi                                     
+d931a2: push     rbx                                     
+d931a3: sub      rsp, 0x140                              
+d931aa: movaps   xmmword ptr [rsp + 0x130], xmm8         
+d931b3: movaps   xmmword ptr [rsp + 0x120], xmm7         
+d931bb: movaps   xmmword ptr [rsp + 0x110], xmm6         
+d931c3: mov      rdx, qword ptr [rcx + 0x3e0]            
+d931ca: mov      rax, 0xffffffffffffffff                 
+d931d1: test     rdx, rdx                                
+d931d4: je       0xd9329a                                 ; -> 0xd9329a
+d931da: mov      edx, dword ptr [rdx + 0xf0]             
+d931e0: cmp      edx, 1                                  
+d931e3: jne      0xd9327d                                 ; -> 0xd9327d
+d931e9: movss    xmm0, dword ptr [rcx + 0x704]           
+d931f1: xorps    xmm1, xmm1                              
+d931f4: ucomiss  xmm0, xmm1                              
+d931f7: jae      0xd9327d                                 ; -> 0xd9327d
+d931fd: mov      r8, qword ptr [rip + 0x728bedc]          ; -> 0x801f0e0  [.data]
+d93204: mov      sil, 1                                  
+d93207: test     r8, r8                                  
+d9320a: je       0xd93302                                 ; -> 0xd93302
+d93210: test     byte ptr [rip + 0x72bee0d], 4            ; -> 0x8052024  [.data]
+d93217: je       0xd93302                                 ; -> 0xd93302
+d9321d: mov      rdx, qword ptr [rip + 0x72b7804]         ; -> 0x804aa28  [.data]
+d93224: test     rdx, rdx                                
+d93227: je       0xd93644                                 ; -> 0xd93644
+d9322d: mov      r9, qword ptr [rdx + 0x1010]            
+d93234: mov      r10d, dword ptr [rdx + 0x90]            
+d9323b: movzx    eax, byte ptr [rdx + 0x1458]            
+d93242: test     r10b, 0x10                              
+d93246: jne      0xd93256                                 ; -> 0xd93256
+d93248: test     rax, rax                                
+d9324b: mov      eax, 1                                  
+d93250: je       0xd93735                                 ; -> 0xd93735
+d93256: movzx    ecx, byte ptr [rdx + 0x1459]            
+d9325d: test     r9, r9                                  
+d93260: je       0xd936b2                                 ; -> 0xd936b2
+d93266: mov      r9, qword ptr [r9 + 0xd8]               
+d9326d: xor      r8d, r8d                                
+d93270: cmp      qword ptr [r9], 0                       
+d93274: setne    r8b                                     
+d93278: jmp      0xd936b5                                 ; -> 0xd936b5
+d9327d: mov      rdx, qword ptr [rcx + 0x3e0]            
+d93284: test     rdx, rdx                                
+d93287: je       0xd9329a                                 ; -> 0xd9329a
+d93289: mov      eax, dword ptr [rdx + 0xf0]             
+d9328f: cdqe                                             
+d93291: mov      rdx, qword ptr [rcx + 0x3e0]            
+d93298: jmp      0xd9329c                                 ; -> 0xd9329c
+d9329a: xor      edx, edx                                
+d9329c: movss    xmm0, dword ptr [rcx + 0x704]           
+d932a4: lea      rcx, [rip + 0x69ca153]                   ; -> 0x775d3fe 'AcesApp::canRespawnHero' [.rdata]
+d932ab: mov      qword ptr [rsp + 0x28], rcx             
+d932b0: mov      dword ptr [rsp + 0x20], 1               
+d932b8: mov      qword ptr [rsp + 0x38], rdx             
+d932bd: mov      dword ptr [rsp + 0x30], 6               
+d932c5: mov      qword ptr [rsp + 0x48], rax             
+d932ca: mov      dword ptr [rsp + 0x40], 3               
+d932d2: cvtss2sd xmm0, xmm0                              
+d932d6: movsd    qword ptr [rsp + 0x58], xmm0            
+d932dc: mov      dword ptr [rsp + 0x50], 4               
+d932e4: lea      rdx, [rip + 0x6a2eb75]                   ; -> 0x77c1e60 '%s() return false; mission %p, status %d, timeToEx' [.rdata]
+d932eb: lea      r8, [rsp + 0x20]                        
+d932f0: mov      ecx, 0x20505041                         
+d932f5: mov      r9d, 4                                  
+d932fb: call     0x3dabb10                                ; -> 0x3dabb10
+d93300: xor      esi, esi                                
+d93302: lea      rdi, [rip + 0x69d042b]                   ; -> 0x7763734 'AcesApp::tryRespawn' [.rdata]
+d93309: mov      qword ptr [rsp + 0x28], rdi             
+d9330e: mov      dword ptr [rsp + 0x20], 1               
+d93316: movzx    esi, sil                                
+d9331a: mov      qword ptr [rsp + 0x38], rsi             
+d9331f: mov      dword ptr [rsp + 0x30], 3               
+d93327: lea      rdx, [rip + 0x6ad138f]                   ; -> 0x78646bd '%s(), canRespawnHero() = %d' [.rdata]
+d9332e: lea      r8, [rsp + 0x20]                        
+d93333: mov      ecx, 0x20505041                         
+d93338: mov      r9d, 2                                  
+d9333e: call     0x3dabb10                                ; -> 0x3dabb10
+d93343: test     sil, sil                                
+d93346: je       0xd9368c                                 ; -> 0xd9368c
+d9334c: mov      rax, qword ptr [rip + 0x72b76d5]         ; -> 0x804aa28  [.data]
+d93353: test     rax, rax                                
+d93356: je       0xd9368c                                 ; -> 0xd9368c
+d9335c: cmp      qword ptr [rip + 0x728bd7c], 0           ; -> 0x801f0e0  [.data]
+d93364: je       0xd933e4                                 ; -> 0xd933e4
+d93366: mov      qword ptr [rsp + 0x28], rdi             
+d9336b: mov      dword ptr [rsp + 0x20], 1               
+d93373: mov      qword ptr [rsp + 0x38], 0x715           
+d9337c: mov      dword ptr [rsp + 0x30], 3               
+d93384: lea      rdx, [rip + 0x6c360c0]                   ; -> 0x79c944b 'calling respawn from %s, (%d)' [.rdata]
+d9338b: lea      r8, [rsp + 0x20]                        
+d93390: mov      ecx, 0x20505041                         
+d93395: mov      r9d, 2                                  
+d9339b: call     0x3dabb10                                ; -> 0x3dabb10
+d933a0: mov      rax, qword ptr [rip + 0x728bd39]         ; -> 0x801f0e0  [.data]
+d933a7: xorps    xmm6, xmm6                              
+d933aa: mov      esi, 0xffffffff                         
+d933af: test     rax, rax                                
+d933b2: je       0xd933c1                                 ; -> 0xd933c1
+d933b4: cmp      dword ptr [rax + 0x404], 0              
+d933bb: je       0xd935fe                                 ; -> 0xd935fe
+d933c1: xorps    xmm7, xmm7                              
+d933c4: xorps    xmm8, xmm8                              
+d933c8: mov      edi, 0xffffffff                         
+d933cd: call     0x30fc90                                 ; -> 0x30fc90
+d933d2: mov      rax, qword ptr [rip + 0x7289817]         ; -> 0x801cbf0  [.data]
+d933d9: test     rax, rax                                
+d933dc: je       0xd93409                                 ; -> 0xd93409
+d933de: movzx    eax, byte ptr [rax + 8]                 
+d933e2: jmp      0xd93410                                 ; -> 0xd93410
+d933e4: mov      eax, dword ptr [rip + 0x72bf08e]         ; -> 0x8052478  [.data]
+d933ea: cmp      eax, 2                                  
+d933ed: je       0xd93366                                 ; -> 0xd93366
+d933f3: cmp      eax, 1                                  
+d933f6: je       0xd93650                                 ; -> 0xd93650
+d933fc: test     eax, eax                                
+d933fe: je       0xd93366                                 ; -> 0xd93366
+d93404: jmp      0xd9368c                                 ; -> 0xd9368c
+d93409: mov      rax, 0xffffffffffffffff                 
+d93410: mov      qword ptr [rsp + 0x28], rax             
+d93415: mov      dword ptr [rsp + 0x20], 3               
+d9341d: movsxd   rax, esi                                
+d93420: mov      qword ptr [rsp + 0x38], rax             
+d93425: mov      dword ptr [rsp + 0x30], 3               
+d9342d: movsxd   rax, edi                                
+d93430: mov      qword ptr [rsp + 0x48], rax             
+d93435: mov      dword ptr [rsp + 0x40], 3               
+d9343d: xorps    xmm0, xmm0                              
+d93440: cvtss2sd xmm0, xmm6                              
+d93444: movsd    qword ptr [rsp + 0x58], xmm0            
+d9344a: mov      dword ptr [rsp + 0x50], 4               
+d93452: xorps    xmm0, xmm0                              
+d93455: cvtss2sd xmm0, xmm7                              
+d93459: movsd    qword ptr [rsp + 0x68], xmm0            
+d9345f: mov      dword ptr [rsp + 0x60], 4               
+d93467: xorps    xmm0, xmm0                              
+d9346a: cvtss2sd xmm0, xmm8                              
+d9346f: movsd    qword ptr [rsp + 0x78], xmm0            
+d93475: mov      dword ptr [rsp + 0x70], 4               
+d9347d: lea      rdx, [rip + 0x6c2f7c2]                   ; -> 0x79c2c46 '[SPSQUAD] client: respawn player=%d onPlayer=%d ba' [.rdata]
+d93484: lea      r8, [rsp + 0x20]                        
+d93489: mov      ecx, 0x20505041                         
+d9348e: mov      r9d, 6                                  
+d93494: call     0x3dabb10                                ; -> 0x3dabb10
+d93499: mov      rbx, qword ptr [rip + 0x72b7588]         ; -> 0x804aa28  [.data]
+d934a0: mov      eax, dword ptr [rip + 0x725811e]         ; -> 0x7feb5c4  [.data]
+d934a6: mov      rcx, qword ptr gs:[0x58]                
+d934af: mov      rax, qword ptr [rcx + rax*8]            
+d934b3: cmp      byte ptr [rax + 8], 0                   
+d934ba: jne      0xd934c1                                 ; -> 0xd934c1
+d934bc: call     0x6b2d638                                ; -> 0x6b2d638
+d934c1: mov      eax, dword ptr [rip + 0x72580fd]         ; -> 0x7feb5c4  [.data]
+d934c7: mov      rcx, qword ptr gs:[0x58]                
+d934d0: mov      rax, qword ptr [rcx + rax*8]            
+d934d4: mov      rax, qword ptr [rax + 0x180]            
+d934db: mov      qword ptr [rsp + 0x28], rbx             
+d934e0: mov      dword ptr [rsp + 0x30], 0xffffffff      
+d934e8: mov      qword ptr [rsp + 0x38], rax             
+d934ed: mov      word ptr [rsp + 0x40], 0xf02f           
+d934f4: mov      qword ptr [rsp + 0x48], 0               
+d934fd: mov      dword ptr [rsp + 0x50], 0               
+d93505: mov      qword ptr [rsp + 0x58], 0               
+d9350e: mov      qword ptr [rsp + 0x60], rax             
+d93513: xorps    xmm0, xmm0                              
+d93516: movups   xmmword ptr [rsp + 0x68], xmm0          
+d9351b: movups   xmmword ptr [rsp + 0x78], xmm0          
+d93520: movups   xmmword ptr [rsp + 0x88], xmm0          
+d93528: movups   xmmword ptr [rsp + 0x98], xmm0          
+d93530: movups   xmmword ptr [rsp + 0xa8], xmm0          
+d93538: movups   xmmword ptr [rsp + 0xb8], xmm0          
+d93540: movups   xmmword ptr [rsp + 0xc8], xmm0          
+d93548: movups   xmmword ptr [rsp + 0xd8], xmm0          
+d93550: mov      word ptr [rsp + 0xe8], 0                
+d9355a: mov      rcx, qword ptr [rip + 0x728bb7f]         ; -> 0x801f0e0  [.data]
+d93561: mov      al, 0xff                                
+d93563: test     rcx, rcx                                
+d93566: je       0xd93582                                 ; -> 0xd93582
+d93568: mov      al, 0xfa                                
+d9356a: cmp      byte ptr [rcx + 0x60], 0                
+d9356e: jne      0xd93582                                 ; -> 0xd93582
+d93570: mov      rcx, qword ptr [rip + 0x7289679]         ; -> 0x801cbf0  [.data]
+d93577: mov      al, 0xff                                
+d93579: test     rcx, rcx                                
+d9357c: je       0xd93582                                 ; -> 0xd93582
+d9357e: movzx    eax, byte ptr [rcx + 8]                 
+d93582: mov      byte ptr [rsp + 0x42], al               
+d93586: lea      rax, [rip + 0x606bfbb]                   ; -> 0x6dff548 ".p'@." [.rdata]
+d9358d: mov      qword ptr [rsp + 0x20], rax             
+d93592: mov      byte ptr [rsp + 0xf0], dil              
+d9359a: mov      dword ptr [rsp + 0xf4], esi             
+d935a1: movss    dword ptr [rsp + 0xf8], xmm6            
+d935aa: movss    dword ptr [rsp + 0xfc], xmm7            
+d935b3: movss    dword ptr [rsp + 0x100], xmm8           
+d935bd: lea      rsi, [rsp + 0x20]                       
+d935c2: mov      rcx, rsi                                
+d935c5: call     0xdc5d10                                 ; -> 0xdc5d10
+d935ca: mov      rcx, rsi                                
+d935cd: mov      dl, 0xff                                
+d935cf: call     0x2ee0580                                ; -> 0x2ee0580
+d935d4: lea      rax, [rip + 0x606d61d]                   ; -> 0x6e00bf8 ".p'@." [.rdata]
+d935db: mov      qword ptr [rsp + 0x20], rax             
+d935e0: cmp      dword ptr [rsp + 0x48], 0               
+d935e5: jns      0xd935f7                                 ; -> 0xd935f7
+d935e7: mov      rdx, qword ptr [rsp + 0x58]             
+d935ec: mov      rcx, qword ptr [rsp + 0x60]             
+d935f1: mov      rax, qword ptr [rcx]                    
+d935f4: call     qword ptr [rax + 0x40]                  
+d935f7: mov      al, 1                                   
+d935f9: jmp      0xd9368e                                 ; -> 0xd9368e
+d935fe: mov      rax, qword ptr [rip + 0x72895eb]         ; -> 0x801cbf0  [.data]
+d93605: xorps    xmm7, xmm7                              
+d93608: xorps    xmm8, xmm8                              
+d9360c: mov      edi, 0xffffffff                         
+d93611: test     rax, rax                                
+d93614: je       0xd933cd                                 ; -> 0xd933cd
+d9361a: mov      edi, dword ptr [rax + 0xbe8]            
+d93620: mov      esi, dword ptr [rax + 0xc04]            
+d93626: movss    xmm6, dword ptr [rax + 0xc0c]           
+d9362e: movss    xmm7, dword ptr [rax + 0xc10]           
+d93636: movss    xmm8, dword ptr [rax + 0xc14]           
+d9363f: jmp      0xd933cd                                 ; -> 0xd933cd
+d93644: xor      r8d, r8d                                
+d93647: xor      ecx, ecx                                
+d93649: xor      eax, eax                                
+d9364b: xor      r9d, r9d                                
+d9364e: jmp      0xd936c4                                 ; -> 0xd936c4
+d93650: call     0x30fc90                                 ; -> 0x30fc90
+d93655: mov      rax, qword ptr [rip + 0x7289594]         ; -> 0x801cbf0  [.data]
+d9365c: movzx    ecx, byte ptr [rax + 8]                 
+d93660: mov      edx, 0xc                                
+d93665: call     0x16c9a50                                ; -> 0x16c9a50
+d9366a: mov      rcx, qword ptr [rip + 0x72ffca7]         ; -> 0x8093318  [.data]
+d93671: test     rcx, rcx                                
+d93674: je       0xd9368c                                 ; -> 0xd9368c
+d93676: call     0x1b44320                                ; -> 0x1b44320
+d9367b: mov      rcx, qword ptr [rip + 0x72ffc96]         ; -> 0x8093318  [.data]
+d93682: call     0x1b443a0                                ; -> 0x1b443a0
+d93687: jmp      0xd935f7                                 ; -> 0xd935f7
+d9368c: xor      eax, eax                                
+d9368e: movaps   xmm6, xmmword ptr [rsp + 0x110]         
+d93696: movaps   xmm7, xmmword ptr [rsp + 0x120]         
+d9369e: movaps   xmm8, xmmword ptr [rsp + 0x130]         
+d936a7: add      rsp, 0x140                              
+d936ae: pop      rbx                                     
+d936af: pop      rdi                                     
+d936b0: pop      rsi                                     
+d936b1: ret                                              
+d936b2: xor      r8d, r8d                                
+d936b5: mov      r9d, dword ptr [rdx + 0x90]             
+d936bc: shr      r9d, 4                                  
+d936c0: and      r9d, 1                                  
+d936c4: lea      r10, [rip + 0x69c9d33]                   ; -> 0x775d3fe 'AcesApp::canRespawnHero' [.rdata]
+d936cb: mov      qword ptr [rsp + 0x28], r10             
+d936d0: mov      dword ptr [rsp + 0x20], 1               
+d936d8: mov      qword ptr [rsp + 0x38], rdx             
+d936dd: mov      dword ptr [rsp + 0x30], 6               
+d936e5: mov      qword ptr [rsp + 0x48], r9              
+d936ea: mov      dword ptr [rsp + 0x40], 3               
+d936f2: mov      qword ptr [rsp + 0x58], r8              
+d936f7: mov      dword ptr [rsp + 0x50], 3               
+d936ff: mov      qword ptr [rsp + 0x68], rax             
+d93704: mov      dword ptr [rsp + 0x60], 3               
+d9370c: mov      qword ptr [rsp + 0x78], rcx             
+d93711: mov      dword ptr [rsp + 0x70], 3               
+d93719: lea      rdx, [rip + 0x6ace727]                   ; -> 0x7861e47 '%s() return false; hero %p, loading %d, visual %d,' [.rdata]
+d93720: lea      r8, [rsp + 0x20]                        
+d93725: mov      ecx, 0x20505041                         
+d9372a: mov      r9d, 6                                  
+d93730: jmp      0xd932fb                                 ; -> 0xd932fb
+d93735: mov      rax, qword ptr [rcx + 0x3e0]            
+d9373c: cmp      byte ptr [r8 + 0x60], 1                 
+d93741: jne      0xd9374a                                 ; -> 0xd9374a
+d93743: cmp      byte ptr [r8 + 0x61], 0                 
+d93748: je       0xd93767                                 ; -> 0xd93767
+d9374a: mov      r8, qword ptr [rip + 0x728949f]          ; -> 0x801cbf0  [.data]
+d93751: mov      rdi, rcx                                
+d93754: test     r8, r8                                  
+d93757: je       0xd93763                                 ; -> 0xd93763
+d93759: movzx    ecx, byte ptr [r8 + 0x228]              
+d93761: jmp      0xd93772                                 ; -> 0xd93772
+d93763: xor      ecx, ecx                                
+d93765: jmp      0xd93772                                 ; -> 0xd93772
+d93767: mov      rdi, rcx                                
+d9376a: movzx    ecx, byte ptr [r8 + 0x430]              
+d93772: mov      rbx, qword ptr [rdx + 0xf10]            
+d93779: movzx    edx, cl                                 
+d9377c: mov      rcx, rax                                
+d9377f: call     0x1255af0                                ; -> 0x1255af0
+d93784: test     rax, rax                                
+d93787: jne      0xd93302                                 ; -> 0xd93302
+d9378d: test     rbx, rbx                                
+d93790: je       0xd9379f                                 ; -> 0xd9379f
+d93792: cmp      byte ptr [rbx + 0x5f0], 0               
+d93799: jne      0xd93302                                 ; -> 0xd93302
+d9379f: mov      rcx, qword ptr [rdi + 0x3e0]            
+d937a6: mov      rax, qword ptr [rip + 0x728b933]         ; -> 0x801f0e0  [.data]
+d937ad: test     rax, rax                                
+d937b0: je       0xd937be                                 ; -> 0xd937be
+d937b2: cmp      byte ptr [rax + 0x60], 1                
+d937b6: jne      0xd937be                                 ; -> 0xd937be
+d937b8: cmp      byte ptr [rax + 0x61], 0                
+d937bc: je       0xd937d7                                 ; -> 0xd937d7
+d937be: mov      rax, qword ptr [rip + 0x728942b]         ; -> 0x801cbf0  [.data]
+d937c5: test     rax, rax                                
+d937c8: je       0xd937d3                                 ; -> 0xd937d3
+d937ca: movzx    eax, byte ptr [rax + 0x228]             
+d937d1: jmp      0xd937de                                 ; -> 0xd937de
+d937d3: xor      eax, eax                                
+d937d5: jmp      0xd937de                                 ; -> 0xd937de
+d937d7: movzx    eax, byte ptr [rax + 0x430]             
+d937de: movzx    edx, al                                 
+d937e1: call     0x1255af0                                ; -> 0x1255af0
+d937e6: mov      rcx, rax                                
+d937e9: call     0xd93140                                 ; -> 0xd93140
+d937ee: jmp      0xd93300                                 ; -> 0xd93300

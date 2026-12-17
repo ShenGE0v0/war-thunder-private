@@ -1,0 +1,8 @@
+{
+  "level": "avg_poland",
+  "version": 1,
+  "bake": {
+    // The town streets and squares use this LMp2 material.
+    "roadMaterials": ["concrete"]
+  }
+}

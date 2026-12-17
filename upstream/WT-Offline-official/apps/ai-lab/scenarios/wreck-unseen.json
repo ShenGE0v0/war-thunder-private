@@ -1,0 +1,17 @@
+{
+  "title": "隔障听声寻敌（Q2）",
+  "description": "两辆中坦在镇内占领点旁隔着建筑相距约 32 m，初始无视线。看是否听引擎声预瞄炮口，并主动绕出射界打破僵持（讨论稿 5.3、计划 4.9）。",
+  "level": "avg_poland",
+  "mission": "poland_Dom",
+  "variant": "arcade",
+  "seed": 1,
+  "timeLimit": 90,
+  "teams": [
+    { "army": 1, "vehicles": [
+      { "name": "ussr_t_34_85_zis_53", "spawn": [1960, 1998, 0] }
+    ] },
+    { "army": 2, "vehicles": [
+      { "name": "germ_pzkpfw_IV_ausf_H", "spawn": [1988, 2014, 180] }
+    ] }
+  ]
+}

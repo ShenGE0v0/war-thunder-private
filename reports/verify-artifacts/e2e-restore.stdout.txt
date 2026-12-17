@@ -1,0 +1,12 @@
+{
+  "command": "restore",
+  "ok": true,
+  "exitCode": 0,
+  "backupPath": "<VERIFY_TMP>\\verify-backup.zip",
+  "dataDir": "<VERIFY_TMP>\\data",
+  "restoredFileCount": 5,
+  "safetyBackupPath": "<VERIFY_TMP>\\backups\\pre-restore-20261217-192036.zip",
+  "restoredAt": "2026-12-17T19:20:36.8269422+08:00",
+  "message": "���ݻָ���ɣ�ԭ�������滻��������ȫ����"
+}
+

@@ -1,0 +1,17 @@
+MODULE local_mp_kills: 26/26 sites
+  OK on_unit_dead_once variant=2.63.0.13 rva=0xf87740
+  OK ground_bailout variant=2.63.0.13 rva=0x48efde
+  OK ground_offenders variant=2.63.0.13 rva=0x48f022
+  OK stat_kills variant=2.63.0.13 rva=0x125ade0
+  OK stat_ground_kills variant=2.63.0.13 rva=0x125adf7
+  OK stat_human_kills variant=2.63.0.13 rva=0x125ae0e
+  OK stat_naval_kills variant=2.63.0.13 rva=0x125ae25
+  OK stat_team_kills variant=2.63.0.13 rva=0x125ae3c
+  OK stat_ai_kills variant=2.63.0.13 rva=0x125ae53
+  OK stat_ai_ground_kills variant=2.63.0.13 rva=0x125ae6a
+  OK stat_ai_naval_kills variant=2.63.0.13 rva=0x125ae81
+  OK stat_assists variant=2.63.0.13 rva=0x125ae98
+  OK stat_deaths variant=2.63.0.13 rva=0x125aeaf
+  OK stat_capture_zone variant=2.63.0.13 rva=0x125aec6
+  OK stat_score variant=2.63.0.13 rva=0x125aef3
+  OK stat_award_damage variant=2.63.0.13 rva=0x125af17

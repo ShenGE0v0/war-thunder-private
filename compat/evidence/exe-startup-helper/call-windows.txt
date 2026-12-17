@@ -1,0 +1,121 @@
+=== 0x42ad750..0x42ad880 (call #1 context) ===
+42ad750: mov      qword ptr [rsp + 0xc0], 0               
+42ad75c: mov      edx, 1                                  
+42ad761: call     0x9b1750                                 ; -> 0x9b1750
+42ad766: mov      esi, 2                                  
+42ad76b: jmp      0x42ad1f5                                ; -> 0x42ad1f5
+42ad770: mov      rdx, qword ptr [rsp + 0xc0]             
+42ad778: mov      qword ptr [rsp + 0x28], rdx             
+42ad77d: cmp      dword ptr [rsp + 0x90], 0x78465256      
+42ad788: jne      0x42ad943                                ; -> 0x42ad943
+42ad78e: cmp      ebx, 8                                  
+42ad791: jb       0x42ad6d4                                ; -> 0x42ad6d4
+42ad797: mov      r13, rax                                
+42ad79a: cmp      dword ptr [rsp + 0x9c], 0               
+42ad7a2: jns      0x42ad954                                ; -> 0x42ad954
+42ad7a8: test     byte ptr [r14 + 0x11], 1                
+42ad7ad: je       0x42adaa1                                ; -> 0x42adaa1
+42ad7b3: lea      rdx, [rsp + 0x30]                       
+42ad7b8: lea      r8, [rsp + 0xd0]                        
+42ad7c0: mov      rcx, qword ptr [rsp + 0x28]             
+42ad7c5: call     0x3d22c10                                ; -> 0x3d22c10
+42ad7ca: test     al, al                                  
+42ad7cc: mov      ecx, dword ptr [rsp + 0x24]             
+42ad7d0: je       0x42ad6d4                                ; -> 0x42ad6d4
+42ad7d6: mov      r8d, dword ptr [rsp + 0x78]             
+42ad7db: mov      rdx, qword ptr [rsp + 0x70]             
+42ad7e0: mov      rcx, qword ptr [rsp + 0x28]             
+42ad7e5: jmp      0x42adae9                                ; -> 0x42adae9
+42ad7ea: lea      r12, [rip + 0x375995c]                   ; -> 0x7a0714d  [.rdata]
+42ad7f1: xor      r8d, r8d                                
+42ad7f4: mov      ecx, dword ptr [rsp + 0x24]             
+42ad7f8: mov      qword ptr [rsp + 0xc0], r12             
+42ad800: mov      qword ptr [rsp + 0xc8], r8              
+42ad808: cmp      dword ptr [rsp + 0xb4], r13d            
+42ad810: jne      0x42ad8d1                                ; -> 0x42ad8d1
+42ad816: cmp      ecx, 2                                  
+42ad819: jne      0x42ad885                                ; -> 0x42ad885
+42ad81b: lea      rax, [rip + 0x353856b]                   ; -> 0x77e5d8d 'VromfsCompression::getDataType' [.rdata]
+42ad822: mov      qword ptr [rsp + 0xf8], rax             
+42ad82a: mov      dword ptr [rsp + 0xf0], 1               
+42ad835: mov      qword ptr [rsp + 0x108], 0xb0           
+42ad841: mov      dword ptr [rsp + 0x100], 3              
+42ad84c: lea      rax, [rip + 0x3712a33]                   ; -> 0x79c0286 '!check_vromfs_dump_signature(*checker, sections, &' [.rdata]
+42ad853: mov      qword ptr [rsp + 0x118], rax            
+42ad85b: mov      dword ptr [rsp + 0x110], 1              
+42ad866: lea      rdx, [rip + 0x346fa84]                   ; -> 0x771d2f1 '%s(%d): condition triggered: %s' [.rdata]
+42ad86d: lea      r8, [rsp + 0xf0]                        
+42ad875: mov      ecx, 2                                  
+42ad87a: mov      r9d, 3                                  
+=== 0x42ad8d1..0x42ad945 (call #2 context) ===
+42ad8d1: mov      r13, qword ptr [rsp + 0xb8]             
+42ad8d9: cmp      dword ptr [rsp + 0x90], 0x78465256      
+42ad8e4: jne      0x42ad9ea                                ; -> 0x42ad9ea
+42ad8ea: cmp      ebx, 8                                  
+42ad8ed: jb       0x42ad816                                ; -> 0x42ad816
+42ad8f3: cmp      dword ptr [rsp + 0x9c], 0               
+42ad8fb: jns      0x42ad9f8                                ; -> 0x42ad9f8
+42ad901: mov      rax, qword ptr [rsp + 0x28]             
+42ad906: test     byte ptr [rax + 0x11], 1                
+42ad90a: je       0x42adb24                                ; -> 0x42adb24
+42ad910: lea      rdx, [rsp + 0x30]                       
+42ad915: lea      r8, [rsp + 0xc0]                        
+42ad91d: mov      rcx, r13                                
+42ad920: call     0x3d22c10                                ; -> 0x3d22c10
+42ad925: mov      ecx, dword ptr [rsp + 0x24]             
+42ad929: test     al, al                                  
+42ad92b: je       0x42ad816                                ; -> 0x42ad816
+42ad931: mov      r8d, dword ptr [rsp + 0x78]             
+42ad936: mov      rdx, qword ptr [rsp + 0x70]             
+42ad93b: mov      rcx, r13                                
+42ad93e: jmp      0x42adb74                                ; -> 0x42adb74
+=== 0x3d24030..0x3d240b0 (load_vromfs_dump call context) ===
+3d24030: loopne   0x3d24032                               
+3d24032: add      byte ptr [rax], al                      
+3d24034: mov      qword ptr [rsp + 0xe8], r9              
+3d2403c: cmp      ecx, 0x78465256                         
+3d24042: jne      0x3d24088                                ; -> 0x3d24088
+3d24044: cmp      r13d, 8                                 
+3d24048: jb       0x3d23c92                                ; -> 0x3d23c92
+3d2404e: test     r11d, r11d                              
+3d24051: jns      0x3d24091                                ; -> 0x3d24091
+3d24053: cmp      qword ptr [rsp + 0x48], 0               
+3d24059: je       0x3d24139                                ; -> 0x3d24139
+3d2405f: mov      rax, qword ptr [rsp + 0x48]             
+3d24064: test     byte ptr [rax + 2], 1                   
+3d24068: je       0x3d24139                                ; -> 0x3d24139
+3d2406e: lea      rdx, [rsp + 0xa0]                       
+3d24076: mov      rcx, qword ptr [rsp + 0x20]             
+3d2407b: mov      r8, r15                                 
+3d2407e: call     0x3d22c10                                ; -> 0x3d22c10
+3d24083: jmp      0x3d24166                                ; -> 0x3d24166
+3d24088: test     r11d, r11d                              
+3d2408b: js       0x3d24139                                ; -> 0x3d24139
+3d24091: lea      rdx, [rsp + 0x30]                       
+3d24096: mov      rcx, qword ptr [rsp + 0x20]             
+3d2409b: mov      r8d, 0x10                               
+3d240a1: call     0x9b1820                                 ; -> 0x9b1820
+3d240a6: mov      r8d, dword ptr [rsp + 0x2c]             
+3d240ab: test     al, al                                  
+=== 0x3d24139..0x3d24192 (al use) ===
+3d24139: mov      rcx, qword ptr [rsp + 0x20]             
+3d2413e: call     0x9b1820                                 ; -> 0x9b1820
+3d24143: test     al, al                                  
+3d24145: je       0x3d23c92                                ; -> 0x3d23c92
+3d2414b: test     r15, r15                                
+3d2414e: je       0x3d2416e                                ; -> 0x3d2416e
+3d24150: mov      rdx, qword ptr [r15]                    
+3d24153: test     rdx, rdx                                
+3d24156: je       0x3d2416e                                ; -> 0x3d2416e
+3d24158: mov      r8d, dword ptr [r15 + 8]                
+3d2415c: mov      rcx, qword ptr [rsp + 0x20]             
+3d24161: call     0x9b1820                                 ; -> 0x9b1820
+3d24166: test     al, al                                  
+3d24168: je       0x3d23c92                                ; -> 0x3d23c92
+3d2416e: lea      rdx, [rsp + 0x150]                      
+3d24176: mov      rcx, qword ptr [rsp + 0x20]             
+3d2417b: mov      r8d, dword ptr [rsp + 0x5c]             
+3d24180: call     0x9b18a0                                 ; -> 0x9b18a0
+3d24185: test     al, al                                  
+3d24187: je       0x3d23c92                                ; -> 0x3d23c92
+3d2418d: jmp      0x3d23f14                                ; -> 0x3d23f14

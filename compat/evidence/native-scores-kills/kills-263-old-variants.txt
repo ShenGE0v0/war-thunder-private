@@ -1,0 +1,4 @@
+site keys equal: true count 26
+old variants preserved: true
+sites with added 2.63.0.13 variant: 16
+on_unit_dead_once(2), ground_bailout(2), ground_offenders(2), stat_kills(2), stat_ground_kills(2), stat_human_kills(2), stat_naval_kills(2), stat_team_kills(2), stat_ai_kills(2), stat_ai_ground_kills(2), stat_ai_naval_kills(2), stat_assists(2), stat_deaths(2), stat_capture_zone(2), stat_score(2), stat_award_damage(2)

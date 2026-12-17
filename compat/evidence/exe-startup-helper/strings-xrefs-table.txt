@@ -1,0 +1,35 @@
+string @ 0x773455e in .rdata ctx=b'Vromfs signature checker'
+=== xrefs to string 0x773455e ===
+== xrefs to 0x773455e
+0x3d24f50 lea rax, [rip + 0x3a0f607] func=None
+=== xrefs to descriptor base 0x6c2f9d0 ===
+== xrefs to 0x6c2f9d0
+0x3d22d38 lea rax, [rip + 0x2f0cc91] func=0x3d22c10..0x3d23679
+0x3d232cc lea rax, [rip + 0x2f0c6fd] func=0x3d22c10..0x3d23679
+=== data table around descriptor (0x6c2f9c0..0x6c2fa28) ===
+--- around 0x6c2f9c0
+0x6c2f9c0: 0000000143d1cdd0 VA->rva 0x3d1cdd0 func_start size=0x6a
+0x6c2f9c8: 0000000000000000 
+0x6c2f9d0: 00000001401a30c0 VA->rva 0x1a30c0 func_start size=0x1d
+0x6c2f9d8: 0000000143d24ec0 VA->rva 0x3d24ec0 func_start size=0x8f
+0x6c2f9e0: 00000001402c84d0 VA->rva 0x2c84d0 func_start size=0x16
+0x6c2f9e8: 00000001400ec570 VA->rva 0xec570
+0x6c2f9f0: 00000001401a3d80 VA->rva 0x1a3d80
+0x6c2f9f8: 00000001401a3d80 VA->rva 0x1a3d80
+0x6c2fa00: 0000000143d24f50 VA->rva 0x3d24f50
+0x6c2fa08: 00000001401a3d80 VA->rva 0x1a3d80
+0x6c2fa10: 00000001401a3d80 VA->rva 0x1a3d80
+0x6c2fa18: 00000001400ec570 VA->rva 0xec570
+0x6c2fa20: 00000001401a3d80 VA->rva 0x1a3d80
+0x6c2fa28: 0000000000000000 
+0x6c2fa30: 0000000143d376b0 VA->rva 0x3d376b0 func_start size=0xf8
+0x6c2fa38: 00000001401a3d80 VA->rva 0x1a3d80
+0x6c2fa40: 0000000142c654d0 VA->rva 0x2c654d0
+0x6c2fa48: 0000000143656ae0 VA->rva 0x3656ae0
+0x6c2fa50: 00000001400ec570 VA->rva 0xec570
+0x6c2fa58: 0000000000000000 
+=== direct callers of 0x3d22c10 ===
+0x3d2407e call 0x3d22c10 func=0x3d23740..0x3d24192
+0x42ad7c5 call 0x3d22c10 func=0x42ace50..0x42adbb2
+0x42ad920 call 0x3d22c10 func=0x42ace50..0x42adbb2
+total 3

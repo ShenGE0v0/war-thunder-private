@@ -1,0 +1,23 @@
+// Decide the extra game modes (night battles and the like) by the lineup's battle rating, also out of a squad.
+// Why the client: 2.61.0.37 scripts/events/secondGameModesUtils.nut uses the matching server's
+// battle rating only in a squad and the selected vehicle otherwise; the live game uses the lineup.
+// Without it: the extra modes follow whichever vehicle is selected.
+{
+  "id": "battle/lineup-br-for-submodes",
+  "title": "Decide extra game modes by the matching server's lineup battle rating",
+  "features": [
+    "J-Sub-modes"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/events/secondgamemodesutils.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+{
+  "generatedAt": "2026-12-17T19:22:05.0556330+08:00",
+  "repoRoot": "<REPO_ROOT>",
+  "gameDir": "E:\\WarThunder",
+  "workRoot": "<VERIFY_TMP>",
+  "controlScript": "<REPO_ROOT>\\scripts\\wt.ps1",
+  "baseConfig": "<REPO_ROOT>\\config\\wt-private.json",
+  "testConfig": "<VERIFY_TMP>\\verify-config.json",
+  "overridePort": 55714,
+  "configDefaultPort": 55713,
+  "exitCode": 0,
+  "ok": true,
+  "fatal": null,
+  "failedCount": 0,
+  "checkCount": 44,
+  "checks": [
+    {
+      "id": "P0-0",
+      "name": "控制面与验证工具文件存在",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "missing="
+    },
+    {
+      "id": "P0-7",
+      "name": "README.md 与 docs/ 存在",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "README=True; docs=True"
+    },
+    {
+      "id": "P0-1",
+      "name": "官方上游锁",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "commit=bb0d4852fb5482810baa11847ada00836844697b; expected=bb0d4852fb5482810baa11847ada00836844697b; info=Official PR adding War Thunder 2.63.0.11/2.63.0.13 support; source=https://git.wto-project.net/Jiabailisan/WT-Offline"
+    },
+    {
+      "id": "P0-4",
+      "name": "补丁集结构与 2.63.0.13 版本记录存在",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exe=14/14; gui=50/50; native=23/23; record=True; patchSet=<REPO_ROOT>\\compat\\patches-263"
+    },
+    {
+      "id": "P1-1",
+      "name": "官方 Node checkGameBuild 全量命中且记录一致",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; version=2.63.0.13; exe=14/14; gui=50/50; native=23/23; unavailable=0; recordMatches=True"
+    },
+    {
+      "id": "P1-2/3",
+      "name": "Python wtotools 独立 EXE/GUI 复核",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; exe=14/14; guiFiles=37; guiErrors=0; sourceProblems=0"
+    },
+    {
+      "id": "P0-1b",
+      "name": "原版核心文件哈希未变化 (after patch checks)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "aces=8D611A766DAED57562F81C5EC3FEBBD5A83C1B87229B78008B9D17654D7C74DD; gui=E9AC449F51CAA75E4D2E308491E19F0BE512B33D50B73F75013411874C27B0A1"
+    },
+    {
+      "id": "P1-4",
+      "name": "控制面 doctor 预检就绪并识别 2.63.0.13",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; ready=True; version=2.63.0.13; unavailable=0"
+    },
+    {
+      "id": "P2-1/2",
+      "name": "控制面隔离构建成功且产物完整",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; ok=True; outputFiles=True; stderrLen=0"
+    },
+    {
+      "id": "P0-1b",
+      "name": "原版核心文件哈希未变化 (after build)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "aces=8D611A766DAED57562F81C5EC3FEBBD5A83C1B87229B78008B9D17654D7C74DD; gui=E9AC449F51CAA75E4D2E308491E19F0BE512B33D50B73F75013411874C27B0A1"
+    },
+    {
+      "id": "P2-4",
+      "name": "副本 aces.exe 已打补丁（与原件哈希不同）",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "copyAces=C1DF559D77E7A37EA7589C94440695D2C062D4F425A16EDE4342A602E4D736FA"
+    },
+    {
+      "id": "P5-2",
+      "name": "tuning/new-profile.jsonc 覆盖被官方加载器接受",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; silverLions=424242"
+    },
+    {
+      "id": "P3-1",
+      "name": "控制面启动成功",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; {\"command\":\"start\",\"ok\":true,\"exitCode\":0,\"alreadyRunning\":false,\"state\":\"running\",\"healthy\":true,\"pid\":14764,\"port\":55714,\"healthUrl\":\"http://127.0.0.1:55714/_wto/health\",\"health\":{\"url\":\"http://127.0.0.1:55714/_wto/health\",\"app\":\"wto-server\",\"error\":null,\"healthy\":true,\"statusCode\":200,\"pid\":14764},\"listeners\":[\"127.0.0.1:55714\"],\"loopbackOnly\":true,\"stdoutLog\":\"<VERIFY_TMP>\\\\logs\\\\server-20261217-191944-909.out.log\",\"stderrLog\":\"<VERIFY_TMP>\\\\logs\\\\server-20261217-191944-909.err.log\",\"stateFile\":\"<VERIFY_TMP>\\\\state\\\\server.json\",\"message\":\"�ܹܱ��ط�����������ͨ��������飬PID 14764\"}"
+    },
+    {
+      "id": "P3-2a",
+      "name": "控制面 status 为 running/healthy",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; state=running; healthy=True; port=55714"
+    },
+    {
+      "id": "P3-2b",
+      "name": "独立 TCP 表确认仅 127.0.0.1 监听且单一 PID",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "listeners=127.0.0.1:55714/pid=14764"
+    },
+    {
+      "id": "P3-3",
+      "name": "两次 /_wto/health 均 200 且 pid 对齐监听进程",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status1=200; status2=200; body={\"app\":\"wto-server\",\"pid\":14764}; listenerPid=14764"
+    },
+    {
+      "id": "P5-1",
+      "name": "自定义配置生效：端口覆盖、数据目录与副本路径",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "stateFile=<VERIFY_TMP>\\state\\server.json; pid=14764; port=55714; dataDir=<VERIFY_TMP>\\data; gameCopy=<VERIFY_TMP>\\game-copy; configDefaultPort=55713; override=55714"
+    },
+    {
+      "id": "P3-5",
+      "name": "已运行时再次 start 幂等且 PID 不变",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; pidBefore=14764; pidAfter=14764"
+    },
+    {
+      "id": "P4-2a",
+      "name": "注册拒绝非法 Origin (403)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status=403; body={\"error\":\"origin\"}"
+    },
+    {
+      "id": "P4-2b",
+      "name": "注册拒绝错误 Content-Type (400)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status=400; body={\"error\":\"invalid-input\"}"
+    },
+    {
+      "id": "P4-2c",
+      "name": "注册拒绝缺字段 (400)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status=400; body={\"error\":\"invalid-input\"}"
+    },
+    {
+      "id": "P4-1",
+      "name": "本地注册成功 (201)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status=201; body={\"userId\":\"100000001\",\"nick\":\"Verifier\"}"
+    },
+    {
+      "id": "P4-2d",
+      "name": "重复注册被拒绝 (409)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status=409; body={\"error\":\"already-registered\"}"
+    },
+    {
+      "id": "P4-3",
+      "name": "登录成功返回 OK/token/jwt/user_id",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status=200; bodyStatus=OK; user_id=100000001; tokenLen=32; jwtParts=3"
+    },
+    {
+      "id": "P4-4",
+      "name": "错误口令/未知账号/空登录均返回 LOGINERROR 且无 token",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "wrong=LOGINERROR; unknown=LOGINERROR; empty=LOGINERROR"
+    },
+    {
+      "id": "P4-5",
+      "name": "accounts.json 已持久化且不含明文口令",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "file=<VERIFY_TMP>\\data\\accounts.json; plaintextPresent=False; entryFound=True; hashPresent=True"
+    },
+    {
+      "id": "P6-1",
+      "name": "停止成功、端口释放、服务进程退出",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; listenerGone=True; pidGone=True; pid=14764"
+    },
+    {
+      "id": "P6-1b",
+      "name": "已停止时再次 stop 幂等返回 0",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0"
+    },
+    {
+      "id": "P7-1",
+      "name": "备份命令成功并生成含 manifest.json 与 accounts.json 的 zip",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; entries=6; names=accounts.json, clans.json, manifest.json, tls/server.crt, tls/server.key, tuning/new-profile.jsonc"
+    },
+    {
+      "id": "P7-1b",
+      "name": "备份后重启服务以写入状态变更",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0"
+    },
+    {
+      "id": "P4-5b",
+      "name": "备份后新增账号 C 成功 (201)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "status=201; body={\"userId\":\"100000002\",\"nick\":\"VerifierC\"}"
+    },
+    {
+      "id": "P7-1c",
+      "name": "写入 C 后停止服务以便 restore",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0"
+    },
+    {
+      "id": "P7-2a",
+      "name": "restore -Force 成功",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; stdout={\r\n  \"command\": \"restore\",\r\n  \"ok\": true,\r\n  \"exitCode\": 0,\r\n  \"backupPath\": \"<VERIFY_TMP>\\\\verify-backup.zip\",\r\n  \"dataDir\": \"<VERIFY_TMP>\\\\data\",\r\n  \"restoredFileCount\": 5,\r\n  \"safetyBackupPath\": \"<VERIFY_TMP>\\\\backups\\\\pre-restore-20261217-192036.zip\",\r\n  \"restoredAt\": \"2026-12-17T19:20:36.8269422+08:00\",\r\n  \"message\": \"���ݻָ���ɣ�ԭ�������滻��������ȫ����\"\r\n}"
+    },
+    {
+      "id": "P7-2b",
+      "name": "恢复后健康、A 可登录、备份后新增的 C 已被移除",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "startExit=0; health=200; A=OK; C=LOGINERROR"
+    },
+    {
+      "id": "P6-2",
+      "name": "停止→重启后原账号 A 仍可登录",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "A=OK"
+    },
+    {
+      "id": "P7-3a",
+      "name": "reset 缺少 -Force 被拒绝 (exit 2)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=2; stdout={\r\n  \"command\": \"reset\",\r\n  \"ok\": false,\r\n  \"exitCode\": 2,\r\n  \"message\": \"reset ���������Ŀ¼��������ʽ�ṩ -Force\",\r\n  \"error\": \"reset ���������Ŀ¼��������ʽ�ṩ -Force\"\r\n}"
+    },
+    {
+      "id": "P7-3b",
+      "name": "reset -Force 成功清理数据目录",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0; accountsExists=False"
+    },
+    {
+      "id": "P7-3c",
+      "name": "reset 后服务可启动，原账号 A 不再存在",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "startExit=0; health=200; A=LOGINERROR"
+    },
+    {
+      "id": "P7-4",
+      "name": "回滚（reset 前备份 restore）后服务健康且 A 可再次登录",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "restoreExit=0; startExit=0; health=200; A=OK"
+    },
+    {
+      "id": "P7-5",
+      "name": "restore/reset 自动安全备份存在",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "backups=pre-reset-20261217-192108.zip, pre-restore-20261217-192036.zip, pre-restore-20261217-192136.zip"
+    },
+    {
+      "id": "P5-3a",
+      "name": "非法端口配置快速失败 (exit 2)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=2; stdout={\r\n  \"command\": \"status\",\r\n  \"ok\": false,\r\n  \"exitCode\": 2,\r\n  \"message\": \"�˿ڱ����� 1..65535 ��Χ: 70000\",\r\n  \"error\": \"�˿ڱ����� 1..65535 ��Χ: 70000\"\r\n}"
+    },
+    {
+      "id": "P5-3b",
+      "name": "官方 tuning 校验拒绝非法字段",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=1; stderr={\"ok\":false,\"error\":\"tuning file new-profile.jsonc: silverLions must be at least 0 (found -1)\"}"
+    },
+    {
+      "id": "P6-FINAL",
+      "name": "最终停止成功且无残留进程",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "exit=0"
+    },
+    {
+      "id": "P0-1b",
+      "name": "原版核心文件哈希未变化 (after full run)",
+      "passed": true,
+      "status": "PASS",
+      "evidence": "aces=8D611A766DAED57562F81C5EC3FEBBD5A83C1B87229B78008B9D17654D7C74DD; gui=E9AC449F51CAA75E4D2E308491E19F0BE512B33D50B73F75013411874C27B0A1"
+    }
+  ],
+  "stockBefore": {
+    "win64\\aces.exe": "8D611A766DAED57562F81C5EC3FEBBD5A83C1B87229B78008B9D17654D7C74DD",
+    "gui.vromfs.bin": "E9AC449F51CAA75E4D2E308491E19F0BE512B33D50B73F75013411874C27B0A1",
+    "aces.vromfs.bin": "89287767ED723F46ED9285C110ACBB5235F5E8B643A27D5BA5CE7F0EFFD95BEE",
+    "char.vromfs.bin": "DBFE796F86C80016E38F8994431AA1B847BDD22612061EB23963F9911814F2EF"
+  },
+  "stockAfter": {
+    "win64\\aces.exe": "8D611A766DAED57562F81C5EC3FEBBD5A83C1B87229B78008B9D17654D7C74DD",
+    "gui.vromfs.bin": "E9AC449F51CAA75E4D2E308491E19F0BE512B33D50B73F75013411874C27B0A1",
+    "aces.vromfs.bin": "89287767ED723F46ED9285C110ACBB5235F5E8B643A27D5BA5CE7F0EFFD95BEE",
+    "char.vromfs.bin": "DBFE796F86C80016E38F8994431AA1B847BDD22612061EB23963F9911814F2EF"
+  },
+  "backup": {
+    "sha256": "E011706CC7183385576F4285EBB23C4C71B2F25E19F4061A77C22E04EE6081DA",
+    "path": "<VERIFY_TMP>\\verify-backup.zip",
+    "entries": [
+      "accounts.json",
+      "clans.json",
+      "manifest.json",
+      "tls/server.crt",
+      "tls/server.key",
+      "tuning/new-profile.jsonc"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "command": "reset",
+  "ok": true,
+  "exitCode": 0,
+  "dataDir": "<VERIFY_TMP>\\data",
+  "preResetBackupPath": "<VERIFY_TMP>\\backups\\pre-reset-20261217-192108.zip",
+  "resetAt": "2026-12-17T19:21:08.9557871+08:00",
+  "message": "����Ŀ¼������Ϊ�գ����� start ʱ���³�ʼ����������"
+}
+

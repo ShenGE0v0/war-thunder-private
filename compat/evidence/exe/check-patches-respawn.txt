@@ -1,0 +1,18 @@
+14 patch definition(s) in compat\patches-263\exe
+  every variant's source (assembly or data text) encodes to its bytes (variants naming captures: where they apply on this build)
+13 patch(es) ready, 1 unavailable
+  ready   battle/allow-local-host-bot-spawns at 0x12f12da (variant 2.61.0.37)
+  ready   battle/allow-local-host-player-respawn at 0x117db24 (variant 2.63.0.13)
+  ready   battle/allow-local-host-ucav-launch at 0x1155563 (variant 2.61.0.37)
+  ready   battle/count-bots-as-active-players at 0x12f8c58 (variant 2.61.0.37)
+  ready   battle/load-local-host-player-crew at 0x113a94d (variant 2.61.0.37)
+  ready   isolation/never-launch-official-launcher at 0x101c827 (variant 2.61.0.37)
+  ready   isolation/never-load-battleye at 0x2f1486c (variant 2.61.0.37)
+  ready   isolation/never-upload-crash-reports at 0x3daeeea (variant 2.61.0.37)
+  ready   isolation/registry-key at 0x7a0749a (variant 2.61.0.37)
+  ready   isolation/user-data-folder-name at 0x77390c6 (variant 2.61.0.37)
+  ready   online/accept-local-tls-certificate at 0x5498932 (variant 2.61.0.37)
+  ready   online/matching-server-public-key at 0x72dcdf0 (variant 2.61.0.37)
+  ready   online/network-hook-library at 0x7a1890e (variant 2.61.0.37)
+  FAILED  startup/skip-resource-archive-signature-check: site not found; this game build differs from the verified ones, or the executable is already patched
+  features affected: A-Offline startup

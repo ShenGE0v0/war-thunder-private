@@ -1,0 +1,28 @@
+{
+  "command": "start",
+  "ok": true,
+  "exitCode": 0,
+  "alreadyRunning": false,
+  "state": "running",
+  "healthy": true,
+  "pid": 2588,
+  "port": 55714,
+  "healthUrl": "http://127.0.0.1:55714/_wto/health",
+  "health": {
+    "pid": 2588,
+    "statusCode": 200,
+    "error": null,
+    "url": "http://127.0.0.1:55714/_wto/health",
+    "healthy": true,
+    "app": "wto-server"
+  },
+  "listeners": [
+    "127.0.0.1:55714"
+  ],
+  "loopbackOnly": true,
+  "stdoutLog": "<VERIFY_TMP>\\logs\\server-20261217-192141-203.out.log",
+  "stderrLog": "<VERIFY_TMP>\\logs\\server-20261217-192141-203.err.log",
+  "stateFile": "<VERIFY_TMP>\\state\\server.json",
+  "message": "�ܹܱ��ط�����������ͨ��������飬PID 2588"
+}
+

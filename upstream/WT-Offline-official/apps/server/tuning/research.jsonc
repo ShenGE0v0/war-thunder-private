@@ -1,0 +1,13 @@
+// Offline research target selection.
+{
+  // When the target is completed or purchased, prefer an eligible same-line successor whose reqAir references it.
+  "preferLineSuccessor": true,
+
+  // When no direct successor is eligible, choose among the branch's researchable vehicles.
+  // The client reads the default target from the server through shop_get_countries_list_with_autoset_units.
+  // The offline service selects the default. Players can select another vehicle in the tech tree.
+  //   highestRank starts with the highest eligible rank, matching the default next-target dialog. Break ties by required RP, then tree order.
+  //   lowestRank starts with the lowest eligible rank. Break ties by required RP, then tree order.
+  //   treeOrder selects the first eligible vehicle in tech tree order.
+  "autoTargetPick": "highestRank"
+}

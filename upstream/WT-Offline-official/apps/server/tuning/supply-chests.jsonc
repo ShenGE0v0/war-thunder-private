@@ -1,0 +1,54 @@
+// External inventory supply chests cost Silver Lions and award coupons or classic items.
+// The offline service defines these chest prices and rewards.
+//
+// Use one entry format per reward group. weightEach applies to each selected item.
+//   classicItems selects permanent item coupons by recyclePart, then takes the first pick items by name. See recycling.jsonc for part IDs.
+//   coupons selects cosmetic coupons by kind, then applies skip and pick in item ID order.
+//   marketVehicles selects vehicle coupons within the rank range, rotating by nation and ordering by rank and name.
+{
+  // Maximum number of chests per purchase in the in-game item shop.
+  "maxPerPurchase": 10,
+  "chests": [
+    {
+      "id": 910001,
+      "openerId": 910101,
+      "silverLions": 60000,
+      "quality": 2,
+      "icon": "!#ui/images/chests/items_box2.avif",
+      "title": { "zh": "战术物资补给箱", "en": "Tactical Supply Chest" },
+      "description": {
+        "zh": "银狮物资补给箱：内含加成卡、通用备用载具、涂装/贴花/挂件券及 I～IV 级交易所载具兑换券（点击可查看各项掉率）。",
+        "en": "Silver Lion supply chest with boosters, universal backups, decoration coupons and Rank I-IV marketplace vehicle coupons."
+      },
+      "prizes": [
+        { "classicItems": { "recyclePart": 299000, "pick": 3 }, "weightEach": 80 },
+        { "classicItems": { "recyclePart": 299001, "pick": 5 }, "weightEach": 80 },
+        { "classicItems": { "recyclePart": 299003, "pick": 2 }, "weightEach": 80 },
+        { "coupons": { "kind": "skin", "skip": 0, "pick": 3 }, "weightEach": 18 },
+        { "coupons": { "kind": "decal", "skip": 0, "pick": 2 }, "weightEach": 18 },
+        { "coupons": { "kind": "attachable", "skip": 0, "pick": 3 }, "weightEach": 18 },
+        { "marketVehicles": { "minRank": 1, "maxRank": 4, "pick": 6 }, "weightEach": 4 }
+      ]
+    },
+    {
+      "id": 910002,
+      "openerId": 910102,
+      "silverLions": 250000,
+      "quality": 4,
+      "icon": "!#ui/images/chests/items_box3.avif",
+      "title": { "zh": "典藏收藏家补给箱", "en": "Collector's Supply Chest" },
+      "description": {
+        "zh": "高阶银狮补给箱：V 级以上交易所载具券和挂件、涂装券的掉率更高。",
+        "en": "High-tier Silver Lion supply chest with better odds for Rank V+ marketplace vehicle and decoration coupons."
+      },
+      "prizes": [
+        { "classicItems": { "recyclePart": 299000, "pick": 3 }, "weightEach": 45 },
+        { "classicItems": { "recyclePart": 299001, "pick": 2 }, "weightEach": 45 },
+        { "coupons": { "kind": "skin", "skip": 3, "pick": 5 }, "weightEach": 22 },
+        { "coupons": { "kind": "decal", "skip": 2, "pick": 2 }, "weightEach": 22 },
+        { "coupons": { "kind": "attachable", "skip": 3, "pick": 5 }, "weightEach": 22 },
+        { "marketVehicles": { "minRank": 5, "maxRank": 99, "pick": 10 }, "weightEach": 12 }
+      ]
+    }
+  ]
+}

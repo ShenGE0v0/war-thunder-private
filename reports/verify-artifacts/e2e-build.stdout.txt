@@ -1,0 +1,62 @@
+{
+  "command": "build",
+  "ok": true,
+  "blocked": false,
+  "exitCode": 0,
+  "timestamp": "2026-12-17T19:19:38.4980870+08:00",
+  "message": "������ɣ�ԭ����Ĺ�ϣ���ֲ���",
+  "gameCopy": "<VERIFY_TMP>\\game-copy",
+  "dataDir": "<VERIFY_TMP>\\data",
+  "port": 55714,
+  "copyMode": "hardlink",
+  "reusedCopy": false,
+  "copy": {
+    "ok": true,
+    "mode": "hardlink",
+    "source": "E:\\WarThunder",
+    "out": "<VERIFY_TMP>\\game-copy.staging-20261217-191918-375",
+    "totalFiles": 4120,
+    "totalBytes": 28518515294,
+    "copiedFiles": 719,
+    "copiedBytes": 8087168318,
+    "linkedFiles": 3401,
+    "linkedBytes": 20431346976,
+    "skippedTopLevel": [
+      ".game_logs",
+      "cache",
+      "replays",
+      "screenshots",
+      "usermissions",
+      "userskins",
+      "usersights",
+      ".gaijin_updater_logs",
+      ".launcher_log",
+      ".obsolete",
+      ".start_app_logs",
+      "warthundercdk",
+      "wtoffline"
+    ],
+    "doneFiles": 4120
+  },
+  "sourceHashes": {
+    "aces.vromfs.bin": "89287767ed723f46ed9285c110acbb5235f5e8b643a27d5ba5ce7f0effd95bee",
+    "win64/aces.exe": "8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd",
+    "gui.vromfs.bin": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+    "char.vromfs.bin": "dbfe796f86c80016e38f8994431aa1b847bdd22612061eb23963f9911814f2ef"
+  },
+  "buildLog": "<VERIFY_TMP>\\logs\\build-20261217-191918-375.log",
+  "buildState": "<VERIFY_TMP>\\state\\build.json",
+  "markerPath": "<VERIFY_TMP>\\game-copy\\.wt-private-copy.json",
+  "upstreamCommit": "bb0d4852fb5482810baa11847ada00836844697b",
+  "applied": {
+    "exe": 14,
+    "gui": 50,
+    "native": 23
+  },
+  "patchTotals": {
+    "exe": 14,
+    "gui": 50,
+    "native": 23
+  }
+}
+

@@ -1,0 +1,78 @@
+FUNC 0x42ace50..0x42adbb2
+42ace78: lea      rax, [rip + 0x3538f0e]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ace9d: lea      rax, [rip + 0x35f65ff]                     ; -> 0x78a34a3 [.rdata] 'size < VROM_HEADER_SIZE'
+42acf45: lea      rax, [rip + 0x3538e41]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42acf6a: lea      rax, [rip + 0x37124dc]                     ; -> 0x79bf44d [.rdata] 'size < VROM_HEADER_SIZE + sizeof(VirtualRomFsExtHdr)'
+42acf85: lea      rax, [rip + 0x3538e01]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42acfaa: lea      rax, [rip + 0x3603f07]                     ; -> 0x78b0eb8 [.rdata] 'vrfs4C != VRFS_4C && vrfs4C != VRFX_4C'
+42acfc5: lea      rax, [rip + 0x3538dc1]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42acfea: lea      rax, [rip + 0x372a980]                     ; -> 0x79d7971 [.rdata] "header->target != _MAKE4C('PC') && header->target != _MAKE4C('iOS') &&"
+42ad011: lea      rax, [rip + 0x3538d75]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad036: lea      rax, [rip + 0x3518884]                     ; -> 0x77c58c1 [.rdata] 'size < VROM_HEADER_SIZE + extHeaderSize'
+42ad061: lea      rax, [rip + 0x3538d25]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad086: lea      rax, [rip + 0x35f651e]                     ; -> 0x78a35ab [.rdata] 'plainSize > Compression::MAX_PLAIN_DATA_SIZE'
+42ad0c9: lea      rax, [rip + 0x3538cbd]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad0ee: lea      rax, [rip + 0x3413d02]                     ; -> 0x76c0df7 [.rdata] 'size < signatureOffset'
+42ad11b: lea      rax, [rip + 0x3538c6b]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad140: lea      rax, [rip + 0x36e8f37]                     ; -> 0x799607e [.rdata] 'signatureSize == 0'
+42ad163: lea      rax, [rip + 0x3538c23]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad188: lea      rax, [rip + 0x35f63a7]                     ; -> 0x78a3536 [.rdata] 'signatureSize > REASONABLE_SIGNATURE_SIZE'
+42ad1a0: lea      rax, [rip + 0x3538be6]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad1c5: lea      rax, [rip + 0x3726988]                     ; -> 0x79d3b54 [.rdata] '!header->signedContents()'
+42ad1d9: lea      rdx, [rip + 0x3470111]                     ; -> 0x771d2f1 [.rdata] '%s(%d): condition triggered: %s'
+42ad1f0: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+42ad26b: call     0x2bde60                                   ; -> 0x2bde60 func=0x2bde60..0x2bdeb4
+42ad2a7: lea      r8, [rip + 0x350d6a1]                      ; -> 0x77ba94f [.rdata] '1.2.11.zlib-ng'
+42ad2c1: call     0x4aca770                                  ; -> 0x4aca770 func=0x4aca770..0x4aca94a
+42ad309: call     0x4aca950                                  ; -> 0x4aca950 func=0x4aca950..0x4acce2f
+42ad318: call     0x4acd460                                  ; -> 0x4acd460 func=0x4acd460..0x4acd556
+42ad3e0: call     r10                                       
+42ad3f4: call     0x6b27de0                                  ; -> 0x6b27de0 func=0x6b27de0..0x6b27e88
+42ad415: call     0x3d21be0                                  ; -> 0x3d21be0 func=None
+42ad42b: call     0x4285ff0                                  ; -> 0x4285ff0 func=0x4285ff0..0x4286071
+42ad44f: call     0x3d21be0                                  ; -> 0x3d21be0 func=None
+42ad4ea: call     rax                                       
+42ad4fd: call     0x6b27de0                                  ; -> 0x6b27de0 func=0x6b27de0..0x6b27e88
+42ad515: lea      rax, [rip + 0x3538871]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad546: lea      rax, [rip + 0x36e92d5]                     ; -> 0x7996822 [.rdata] 'r != Z_STREAM_END || availOutAfterInflate != 0'
+42ad560: lea      rdx, [rip + 0x346fd8a]                     ; -> 0x771d2f1 [.rdata] '%s(%d): condition triggered: %s'
+42ad57a: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+42ad594: lea      rax, [rip + 0x35387f2]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad5b9: lea      rax, [rip + 0x33b4dfd]                     ; -> 0x76623bd [.rdata] 'sz != header->fullSz'
+42ad5cd: call     0x42adbc0                                  ; -> 0x42adbc0 func=0x42adbc0..0x42adc4c
+42ad5ec: lea      rax, [rip + 0x353879a]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad611: lea      rax, [rip + 0x3714573]                     ; -> 0x79c1b8b [.rdata] '!check_md5_hash(dataToCheck, plainSize, storedMd5Hash)'
+42ad62d: call     0x42adbc0                                  ; -> 0x42adbc0 func=0x42adbc0..0x42adc4c
+42ad64f: lea      rax, [rip + 0x3538737]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad674: lea      rax, [rip + 0x371e229]                     ; -> 0x79cb8a4 [.rdata] '!check_md5_hash(plainData.data(), plainSize, &data[totalHeaderSize + p'
+42ad688: lea      rdx, [rip + 0x346fc62]                     ; -> 0x771d2f1 [.rdata] '%s(%d): condition triggered: %s'
+42ad69f: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+42ad6d9: lea      rax, [rip + 0x35386ad]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad70a: lea      rax, [rip + 0x3712b75]                     ; -> 0x79c0286 [.rdata] '!check_vromfs_dump_signature(*checker, sections, &fileNameSpan)'
+42ad724: lea      rdx, [rip + 0x346fbc6]                     ; -> 0x771d2f1 [.rdata] '%s(%d): condition triggered: %s'
+42ad73e: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+42ad761: call     0x9b1750                                   ; -> 0x9b1750 func=0x9b1750..0x9b181c
+42ad7c5: call     0x3d22c10                                  ; -> 0x3d22c10 func=0x3d22c10..0x3d23679
+42ad81b: lea      rax, [rip + 0x353856b]                     ; -> 0x77e5d8d [.rdata] 'VromfsCompression::getDataType'
+42ad84c: lea      rax, [rip + 0x3712a33]                     ; -> 0x79c0286 [.rdata] '!check_vromfs_dump_signature(*checker, sections, &fileNameSpan)'
+42ad866: lea      rdx, [rip + 0x346fa84]                     ; -> 0x771d2f1 [.rdata] '%s(%d): condition triggered: %s'
+42ad880: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+42ad8a3: call     0x9b1750                                   ; -> 0x9b1750 func=0x9b1750..0x9b181c
+42ad8c9: call     qword ptr [rax + 0x40]                    
+42ad920: call     0x3d22c10                                  ; -> 0x3d22c10 func=0x3d22c10..0x3d23679
+42ad967: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42ad98c: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42ad9ac: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42ad9cb: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42ada0e: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42ada2c: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42ada60: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42ada7d: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42adaac: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42adac8: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42adae9: call     0x9b18a0                                   ; -> 0x9b18a0 func=0x9b18a0..0x9b1935
+42adb18: call     0x9b1750                                   ; -> 0x9b1750 func=0x9b1750..0x9b181c
+42adb40: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42adb5a: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+42adb74: call     0x9b18a0                                   ; -> 0x9b18a0 func=0x9b18a0..0x9b1935
+42adba3: call     0x9b1750                                   ; -> 0x9b1750 func=0x9b1750..0x9b181c

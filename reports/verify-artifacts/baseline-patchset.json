@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-12-17T09:07:05.513Z",
+  "ok": false,
+  "game": "E:\\WarThunder\\win64\\aces.exe",
+  "gameVersion": "2.63.0.13",
+  "expectedVersion": "2.63.0.13",
+  "versionMatches": true,
+  "executableSha256": "8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd",
+  "guiPackSha256": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+  "patches": "<REPO_ROOT>\\compat\\patches-263",
+  "upstream": "<REPO_ROOT>\\upstream\\WT-Offline-official",
+  "counts": {
+    "exe": {
+      "ready": 12,
+      "total": 14,
+      "missing": 2
+    },
+    "gui": {
+      "ready": 44,
+      "total": 50,
+      "missing": 6
+    },
+    "native": {
+      "ready": 0,
+      "total": 23,
+      "missing": 23
+    }
+  },
+  "unavailableCount": 31,
+  "unavailable": [
+    {
+      "id": "battle/allow-local-host-player-respawn",
+      "reason": "site not found: this game build differs from the verified ones, or the executable is already patched"
+    },
+    {
+      "id": "startup/skip-resource-archive-signature-check",
+      "reason": "site not found: this game build differs from the verified ones, or the executable is already patched"
+    },
+    {
+      "id": "battle/open-replay-from-battle-log",
+      "reason": "edit 2 in scripts/userlog/userlog.nut: stock text appears more than once"
+    },
+    {
+      "id": "battle/pass-spawn-modifications-blk",
+      "reason": "edit 2 in scripts/respawn/respawn.nut: stock text not found"
+    },
+    {
+      "id": "battle/quit-local-host-to-debriefing",
+      "reason": "edit 1 in scripts/flightmenu/flightmenu.nut: stock text not found"
+    },
+    {
+      "id": "battle/report-local-battle-settlement",
+      "reason": "edit 1 in scripts/debriefing/debriefingmodal.nut: stock text not found"
+    },
+    {
+      "id": "battle/scoreboard-team-country-flags",
+      "reason": "edit 1 in scripts/statistics/mpstatistics.nut: stock text not found"
+    },
+    {
+      "id": "battle/stabilize-respawn-countdown-button",
+      "reason": "edit 1 in scripts/respawn/respawn.nut: stock text not found"
+    },
+    {
+      "id": "native/local_mp_core",
+      "reason": "site do_respawn_player: site not found: this game build differs from the verified ones, or the executable is already patched"
+    },
+    {
+      "id": "native/local_mp_actions",
+      "reason": "depends on unavailable native module(s): local_mp_core"
+    },
+    {
+      "id": "native/local_mp_air_ai_sync",
+      "reason": "depends on unavailable native module(s): local_mp_core"
+    },
+    {
+      "id": "native/local_mp_awards",
+      "reason": "depends on unavailable native module(s): local_mp_core"
+    },
+    {
+      "id": "native/local_mp_scores",
+      "reason": "depends on unavailable native module(s): local_mp_core"
+    },
+    {
+      "id": "native/local_mp_kills",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_awards, local_mp_scores"
+    },
+    {
+      "id": "native/local_mp_air_events",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_kills"
+    },
+    {
+      "id": "native/local_mp_players",
+      "reason": "depends on unavailable native module(s): local_mp_core"
+    },
+    {
+      "id": "native/local_mp_ground_ai",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_players, local_mp_awards"
+    },
+    {
+      "id": "native/local_mp_atgm_launch",
+      "reason": "depends on unavailable native module(s): local_mp_ground_ai"
+    },
+    {
+      "id": "native/local_mp_captures",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_kills, local_mp_scores, local_mp_awards"
+    },
+    {
+      "id": "native/local_mp_damage_notifications",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_players, local_mp_kills"
+    },
+    {
+      "id": "native/local_mp_loadout",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_players"
+    },
+    {
+      "id": "native/local_mp_decal_slots",
+      "reason": "depends on unavailable native module(s): local_mp_loadout"
+    },
+    {
+      "id": "native/local_mp_events",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_awards, local_mp_kills"
+    },
+    {
+      "id": "native/local_mp_ground_aim",
+      "reason": "depends on unavailable native module(s): local_mp_ground_ai"
+    },
+    {
+      "id": "native/local_mp_ground_part_feedback",
+      "reason": "depends on unavailable native module(s): local_mp_damage_notifications"
+    },
+    {
+      "id": "native/local_mp_hit_feedback",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_damage_notifications"
+    },
+    {
+      "id": "native/local_mp_human_navmesh",
+      "reason": "depends on unavailable native module(s): local_mp_core"
+    },
+    {
+      "id": "native/local_mp_nav_boundary",
+      "reason": "depends on unavailable native module(s): local_mp_ground_ai"
+    },
+    {
+      "id": "native/local_mp_nuke",
+      "reason": "depends on unavailable native module(s): local_mp_core, local_mp_awards"
+    },
+    {
+      "id": "native/local_mp_support",
+      "reason": "depends on unavailable native module(s): local_mp_core"
+    },
+    {
+      "id": "native/local_mp_zones",
+      "reason": "depends on unavailable native module(s): local_mp_kills, local_mp_players"
+    }
+  ],
+  "essentialUnavailable": [
+    {
+      "tag": "A-Offline startup",
+      "patchIds": [
+        "startup/skip-resource-archive-signature-check"
+      ]
+    }
+  ],
+  "record": {
+    "path": "<REPO_ROOT>\\compat\\patches-263\\versions\\2.63.0.13.jsonc",
+    "present": false,
+    "matches": null,
+    "differences": []
+  }
+}

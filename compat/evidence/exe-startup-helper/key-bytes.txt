@@ -1,0 +1,63 @@
+check_vromfs_dump_signature entry (patch replaces 41 57 41 with b0 01 c3)
+  rva=0x3d22c10 len=32 bytes=41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 48 01 00 00 4c 89 c7 49 89 d6 48 89 ce 48 8b 0d 25
+  first ins: push r15
+entry: call VRFx parser 0x3d21ea0
+  rva=0x3d22c9d len=5 bytes=e8 fe f1 ff ff
+  first ins: call 0x3d21ea0
+entry: test al,al; je fail(0x3d23636)
+  rva=0x3d22ca2 len=8 bytes=84 c0 0f 84 8c 09 00 00
+  first ins: test al, al
+lea r12, [%02x] (hex formatting loop)
+  rva=0x3d22f82 len=7 bytes=4c 8d 25 47 df 95 03
+  first ins: lea r12, [rip + 0x395df47]
+call 0x3d224b0 (verification sub-check #1)
+  rva=0x3d23348 len=5 bytes=e8 63 f1 ff ff
+  first ins: call 0x3d224b0
+mov ebp,eax (result accumulator)
+  rva=0x3d233b9 len=2 bytes=89 c5
+  first ins: mov ebp, eax
+call 0x3d224b0 #2
+  rva=0x3d23420 len=5 bytes=e8 8b f0 ff ff
+  first ins: call 0x3d224b0
+success: mov bpl,1
+  rva=0x3d2352b len=3 bytes=40 b5 01
+  first ins: mov bpl, 1
+failure: xor ebp,ebp
+  rva=0x3d23636 len=2 bytes=31 ed
+  first ins: xor ebp, ebp
+epilogue: mov eax,ebp; add rsp,0x148; pops; ret
+  rva=0x3d2364e len=22 bytes=89 e8 48 81 c4 48 01 00 00 5b 5d 5f 5e 41 5c 41 5d 41 5e 41 5f c3
+  first ins: mov eax, ebp
+lea rax, type descriptor 0x6c2f9d0 (first)
+  rva=0x3d22d38 len=7 bytes=48 8d 05 91 cc f0 02
+  first ins: lea rax, [rip + 0x2f0cc91]
+lea rax, type descriptor 0x6c2f9d0 (second)
+  rva=0x3d232cc len=7 bytes=48 8d 05 fd c6 f0 02
+  first ins: lea rax, [rip + 0x2f0c6fd]
+name getter: lea rax,[rip+...] -> 0x773455e Vromfs signature checker; ret
+  rva=0x3d24f50 len=8 bytes=48 8d 05 07 f6 a0 03 c3
+  first ins: lea rax, [rip + 0x3a0f607]
+caller load_vromfs_dump: call 0x3d22c10
+  rva=0x3d2407e len=5 bytes=e8 8d eb ff ff
+  first ins: call 0x3d22c10
+caller load_vromfs_dump: test al,al; je fail
+  rva=0x3d24166 len=8 bytes=84 c0 0f 84 24 fb ff ff
+  first ins: test al, al
+caller VromfsCompression: call 0x3d22c10 (#1)
+  rva=0x42ad7c5 len=5 bytes=e8 46 54 a7 ff
+  first ins: call 0x3d22c10
+caller #1: test al,al
+  rva=0x42ad7ca len=2 bytes=84 c0
+  first ins: test al, al
+caller VromfsCompression: call 0x3d22c10 (#2)
+  rva=0x42ad920 len=5 bytes=e8 eb 52 a7 ff
+  first ins: call 0x3d22c10
+caller #2: test al,al; je log/assert path
+  rva=0x42ad929 len=8 bytes=84 c0 0f 84 e5 fe ff ff
+  first ins: test al, al
+VRFx magic comparison in caller
+  rva=0x42ad77d len=11 bytes=81 bc 24 90 00 00 00 56 52 46 78
+  first ins: cmp dword ptr [rsp + 0x90], 0x78465256
+VRFx magic comparison in load_vromfs_dump
+  rva=0x3d2403c len=6 bytes=81 f9 56 52 46 78
+  first ins: cmp ecx, 0x78465256

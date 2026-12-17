@@ -1,0 +1,17 @@
+{
+  "title": "街角装填与探头（Q2）",
+  "description": "A 队 IS-2（长装填）在房角探头位面对正前方街道 100 m 外的虎王。看开火后是否退入墙后掩体装填，装填完毕再探出射击（讨论稿 5.2）。",
+  "level": "avg_poland",
+  "mission": "poland_Dom",
+  "variant": "arcade",
+  "seed": 2,
+  "timeLimit": 90,
+  "teams": [
+    { "army": 1, "vehicles": [
+      { "name": "ussr_is_2_1943", "spawn": [1927, 1978, 0] }
+    ] },
+    { "army": 2, "vehicles": [
+      { "name": "germ_pzkpfw_VI_ausf_b_tiger_IIp", "spawn": [2027, 1978, 180], "control": "hold", "fire": false }
+    ] }
+  ]
+}

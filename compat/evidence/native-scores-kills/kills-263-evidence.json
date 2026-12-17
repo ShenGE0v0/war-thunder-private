@@ -1,0 +1,589 @@
+{
+  "exe": "E:\\WarThunder\\win64\\aces.exe",
+  "module": "local_mp_kills",
+  "executableVersion": "2.63.0.13",
+  "totalSites": 26,
+  "okSites": 26,
+  "fixedSites": 16,
+  "allOk": true,
+  "rows": [
+    {
+      "site": "mplayer_add_score",
+      "variant": "2.61.0.37",
+      "rva": 6405568,
+      "rvaHex": "0x61bdc0",
+      "method": "signature",
+      "string": null,
+      "within": null,
+      "lea_at": null,
+      "pattern": "41 57 41 56 56 57 55 53 48 81 ec 88 00 00 00 0f 29 7c 24 70 0f 29 74 24 60 48 89 ce 44 89 c0 f3 0f 2a 84 81 fc 08 00 00 0f 28 f9 f3 0f 58 c1 f3 0f 2c c8 89 8c 86 fc 08 00 00",
+      "patternLength": 58,
+      "rawBytes": "41 57 41 56 56 57 55 53 48 81 ec 88 00 00 00 0f 29 7c 24 70 0f 29 74 24 60 48 89 ce 44 89 c0 f3 0f 2a 84 81 fc 08 00 00 0f 28 f9 f3 0f 58 c1 f3 0f 2c c8 89 8c 86 fc 08 00 00",
+      "captures": []
+    },
+    {
+      "site": "mplayer_score",
+      "variant": "2.61.0.37",
+      "rva": 6405629,
+      "rvaHex": "0x61bdfd",
+      "method": "within",
+      "string": null,
+      "within": "mplayer_add_score",
+      "lea_at": null,
+      "pattern": "f3 0f 2a 86 ?? ?? ?? ?? f3 0f 58 c1",
+      "patternLength": 12,
+      "rawBytes": "f3 0f 2a 86 f8 08 00 00 f3 0f 58 c1",
+      "captures": [
+        {
+          "name": "score",
+          "value": 2296,
+          "hex": "0x8f8"
+        }
+      ]
+    },
+    {
+      "site": "mplayer_stat_sync",
+      "variant": "2.61.0.37",
+      "rva": 6406376,
+      "rvaHex": "0x61c0e8",
+      "method": "within",
+      "string": null,
+      "within": "mplayer_add_score",
+      "lea_at": null,
+      "pattern": "48 8d 8e ?? ?? ?? ?? 4c 8d 86 ?? ?? ?? ?? 48 89 f2 e8 ?? ?? ?? ?? 0f 57 c0",
+      "patternLength": 25,
+      "rawBytes": "48 8d 8e 20 0a 00 00 4c 8d 86 40 0a 00 00 48 89 f2 e8 f2 3a 93 02 0f 57 c0",
+      "captures": [
+        {
+          "name": "dirty",
+          "value": 2592,
+          "hex": "0xa20"
+        },
+        {
+          "name": "payload",
+          "value": 2624,
+          "hex": "0xa40"
+        }
+      ]
+    },
+    {
+      "site": "net_mark_dirty",
+      "variant": "2.61.0.37",
+      "rva": 49609712,
+      "rvaHex": "0x2f4fbf0",
+      "method": "signature",
+      "string": null,
+      "within": null,
+      "lea_at": null,
+      "pattern": "56 57 53 48 83 ec 40 81 7a 20 44 4e 45 54 0f 85 ?? ?? ?? ?? 48 89 ce 0f b7 41 02 a8 02 75 ?? f6 42 48 02 75 ?? a8 01 75 ?? 4c 89 c7 83 c8 01 66 89 46 02",
+      "patternLength": 51,
+      "rawBytes": "56 57 53 48 83 ec 40 81 7a 20 44 4e 45 54 0f 85 ae 00 00 00 48 89 ce 0f b7 41 02 a8 02 75 54 f6 42 48 02 75 4e a8 01 75 7b 4c 89 c7 83 c8 01 66 89 46 02",
+      "captures": []
+    },
+    {
+      "site": "on_unit_dead_once",
+      "variant": "2.63.0.13",
+      "rva": 16283456,
+      "rvaHex": "0xf87740",
+      "method": "signature",
+      "string": null,
+      "within": null,
+      "lea_at": null,
+      "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 98 01 00 00 44 0f 29 84 24 80 01 00 00 0f 29 bc 24 70 01 00 00 0f 29 b4 24 60 01 00 00 80 b9 c8 30 00 00 00 0f 85 ?? ?? ?? ?? 48 89 ce 48 8d 54 24 38 e8 ?? ?? ?? ?? 66 83 7c 24 38 ff",
+      "patternLength": 76,
+      "rawBytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 98 01 00 00 44 0f 29 84 24 80 01 00 00 0f 29 bc 24 70 01 00 00 0f 29 b4 24 60 01 00 00 80 b9 c8 30 00 00 00 0f 85 b8 03 00 00 48 89 ce 48 8d 54 24 38 e8 ea 69 fc ff 66 83 7c 24 38 ff",
+      "captures": [
+        {
+          "name": "skip_kill",
+          "value": 12488,
+          "hex": "0x30c8"
+        }
+      ]
+    },
+    {
+      "site": "unit_severe",
+      "variant": "2.61.0.37",
+      "rva": 16283655,
+      "rvaHex": "0xf87807",
+      "method": "within",
+      "string": null,
+      "within": "on_unit_dead_once",
+      "lea_at": null,
+      "pattern": "44 0f b7 86 ?? ?? ?? ?? 66 41 83 f8 ff 74 ?? 4c 8b 8e ?? ?? ?? ?? 49 83 f9 ff 0f 95 c1 44 0f b6 96 ?? ?? ?? ??",
+      "patternLength": 37,
+      "rawBytes": "44 0f b7 86 50 06 00 00 66 41 83 f8 ff 74 6a 4c 8b 8e a8 06 00 00 49 83 f9 ff 0f 95 c1 44 0f b6 96 70 06 00 00",
+      "captures": [
+        {
+          "name": "severe_idx",
+          "value": 1616,
+          "hex": "0x650"
+        },
+        {
+          "name": "severe_uid",
+          "value": 1704,
+          "hex": "0x6a8"
+        },
+        {
+          "name": "severe_pid",
+          "value": 1648,
+          "hex": "0x670"
+        }
+      ]
+    },
+    {
+      "site": "ground_death_flags",
+      "variant": "2.61.0.37",
+      "rva": 4778484,
+      "rvaHex": "0x48e9f4",
+      "method": "within",
+      "string": null,
+      "within": "iground_on_dead",
+      "lea_at": null,
+      "pattern": "80 be ?? ?? ?? ?? 00 0f 85 ?? ?? ?? ?? 80 be ?? ?? ?? ?? 00",
+      "patternLength": 20,
+      "rawBytes": "80 be 75 21 00 00 00 0f 85 f4 0f 00 00 80 be 89 1c 00 00 00",
+      "captures": [
+        {
+          "name": "already_dead",
+          "value": 8565,
+          "hex": "0x2175"
+        },
+        {
+          "name": "dead_silent",
+          "value": 7305,
+          "hex": "0x1c89"
+        }
+      ]
+    },
+    {
+      "site": "ground_bailout",
+      "variant": "2.63.0.13",
+      "rva": 4779998,
+      "rvaHex": "0x48efde",
+      "method": "within",
+      "string": null,
+      "within": "iground_on_dead",
+      "lea_at": null,
+      "pattern": "80 be ?? ?? ?? ?? 00 0f 85 ?? ?? ?? ?? 48 8d 83 ?? ?? ?? ?? 48 85 db 48 8d 0d",
+      "patternLength": 26,
+      "rawBytes": "80 be d4 38 00 00 00 0f 85 32 03 00 00 48 8d 83 70 0c 00 00 48 85 db 48 8d 0d",
+      "captures": [
+        {
+          "name": "bailout_dead",
+          "value": 14548,
+          "hex": "0x38d4"
+        }
+      ]
+    },
+    {
+      "site": "ground_offenders",
+      "variant": "2.63.0.13",
+      "rva": 4780066,
+      "rvaHex": "0x48f022",
+      "method": "within",
+      "string": null,
+      "within": "iground_on_dead",
+      "lea_at": null,
+      "pattern": "66 83 be ?? ?? ?? ?? 05 48 89 bc 24 50 01 00 00 0f 85 ?? ?? ?? ?? 8b 8e ?? ?? ?? ?? 48 85 c9 0f 84 ?? ?? ?? ?? 48 8b 86 ?? ?? ?? ?? 48 69 c9 ?? ?? ?? ?? 48 8b 96 ?? ?? ?? ?? 48 83 fa ff 41 0f 95 c3 44 0f b7 86 ?? ?? ?? ?? 44 0f b6 8e ?? ?? ?? ??",
+      "patternLength": 82,
+      "rawBytes": "66 83 be 8c 00 00 00 05 48 89 bc 24 50 01 00 00 0f 85 0a 01 00 00 8b 8e b8 17 00 00 48 85 c9 0f 84 0c 01 00 00 48 8b 86 a8 17 00 00 48 69 c9 60 01 00 00 48 8b 96 40 1a 00 00 48 83 fa ff 41 0f 95 c3 44 0f b7 86 e8 19 00 00 44 0f b6 8e 08 1a 00 00",
+      "captures": [
+        {
+          "name": "unit_type",
+          "value": 140,
+          "hex": "0x8c"
+        },
+        {
+          "name": "offenders_count",
+          "value": 6072,
+          "hex": "0x17b8"
+        },
+        {
+          "name": "offenders",
+          "value": 6056,
+          "hex": "0x17a8"
+        },
+        {
+          "name": "offender_size",
+          "value": 352,
+          "hex": "0x160"
+        },
+        {
+          "name": "killer_uid",
+          "value": 6720,
+          "hex": "0x1a40"
+        },
+        {
+          "name": "killer",
+          "value": 6632,
+          "hex": "0x19e8"
+        },
+        {
+          "name": "killer_pid",
+          "value": 6664,
+          "hex": "0x1a08"
+        }
+      ]
+    },
+    {
+      "site": "iground_award_assists",
+      "variant": "2.61.0.37",
+      "rva": 5045744,
+      "rvaHex": "0x4cfdf0",
+      "method": "signature",
+      "string": null,
+      "within": null,
+      "lea_at": null,
+      "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 01 00 00 44 0f 29 94 24 90 01 00 00 44 0f 29 8c 24 80 01 00 00 44 0f 29 84 24 70 01 00 00 0f 29 bc 24 60 01 00 00 0f 29 b4 24 50 01 00 00 48 89 ce 48 8b 01 48 8d 54 24 28 41 b0 01 ff 90 98 04 00 00",
+      "patternLength": 82,
+      "rawBytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec a8 01 00 00 44 0f 29 94 24 90 01 00 00 44 0f 29 8c 24 80 01 00 00 44 0f 29 84 24 70 01 00 00 0f 29 bc 24 60 01 00 00 0f 29 b4 24 50 01 00 00 48 89 ce 48 8b 01 48 8d 54 24 28 41 b0 01 ff 90 98 04 00 00",
+      "captures": [
+        {
+          "name": "choose_offender",
+          "value": 1176,
+          "hex": "0x498"
+        }
+      ]
+    },
+    {
+      "site": "offender_fields",
+      "variant": "2.61.0.37",
+      "rva": 5046498,
+      "rvaHex": "0x4d00e2",
+      "method": "within",
+      "string": null,
+      "within": "iground_award_assists",
+      "lea_at": null,
+      "pattern": "0f b6 86 ?? ?? ?? ?? 41 39 46 ?? 0f 84 ?? ?? ?? ?? 66 66 66 66 2e 0f 1f 84 00 00 00 00 00 49 8b 56 ?? 48 83 fa ff 41 0f 95 c0 41 0f b6 46 ??",
+      "patternLength": 47,
+      "rawBytes": "0f b6 86 88 0f 00 00 41 39 46 1c 0f 84 dd fd ff ff 66 66 66 66 2e 0f 1f 84 00 00 00 00 00 49 8b 56 58 48 83 fa ff 41 0f 95 c0 41 0f b6 46 20",
+      "captures": [
+        {
+          "name": "unit_army",
+          "value": 3976,
+          "hex": "0xf88"
+        },
+        {
+          "name": "army",
+          "value": 28,
+          "hex": "0x1c"
+        },
+        {
+          "name": "uid",
+          "value": 88,
+          "hex": "0x58"
+        },
+        {
+          "name": "pid",
+          "value": 32,
+          "hex": "0x20"
+        }
+      ]
+    },
+    {
+      "site": "stat_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246560,
+      "rvaHex": "0x125ade0",
+      "method": "string_ref",
+      "string": "kills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 e8 09 00 00 48 89 d9 48 8d 15 ac 0e 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2536,
+          "hex": "0x9e8"
+        }
+      ]
+    },
+    {
+      "site": "stat_ground_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246583,
+      "rvaHex": "0x125adf7",
+      "method": "string_ref",
+      "string": "groundKills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 ee 09 00 00 48 89 d9 48 8d 15 59 10 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2542,
+          "hex": "0x9ee"
+        }
+      ]
+    },
+    {
+      "site": "stat_human_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246606,
+      "rvaHex": "0x125ae0e",
+      "method": "string_ref",
+      "string": "humanKills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 f0 09 00 00 48 89 d9 48 8d 15 29 0f 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2544,
+          "hex": "0x9f0"
+        }
+      ]
+    },
+    {
+      "site": "stat_naval_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246629,
+      "rvaHex": "0x125ae25",
+      "method": "string_ref",
+      "string": "navalKills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 f2 09 00 00 48 89 d9 48 8d 15 8a 0f 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2546,
+          "hex": "0x9f2"
+        }
+      ]
+    },
+    {
+      "site": "stat_team_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246652,
+      "rvaHex": "0x125ae3c",
+      "method": "string_ref",
+      "string": "teamKills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 ea 09 00 00 48 89 d9 48 8d 15 50 0f 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2538,
+          "hex": "0x9ea"
+        }
+      ]
+    },
+    {
+      "site": "stat_ai_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246675,
+      "rvaHex": "0x125ae53",
+      "method": "string_ref",
+      "string": "aiKills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 f4 09 00 00 48 89 d9 48 8d 15 d3 0f 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2548,
+          "hex": "0x9f4"
+        }
+      ]
+    },
+    {
+      "site": "stat_ai_ground_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246698,
+      "rvaHex": "0x125ae6a",
+      "method": "string_ref",
+      "string": "aiGroundKills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 f6 09 00 00 48 89 d9 48 8d 15 2d 10 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2550,
+          "hex": "0x9f6"
+        }
+      ]
+    },
+    {
+      "site": "stat_ai_naval_kills",
+      "variant": "2.63.0.13",
+      "rva": 19246721,
+      "rvaHex": "0x125ae81",
+      "method": "string_ref",
+      "string": "aiNavalKills",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 f8 09 00 00 48 89 d9 48 8d 15 70 0f 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2552,
+          "hex": "0x9f8"
+        }
+      ]
+    },
+    {
+      "site": "stat_assists",
+      "variant": "2.63.0.13",
+      "rva": 19246744,
+      "rvaHex": "0x125ae98",
+      "method": "string_ref",
+      "string": "assists",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 fc 09 00 00 48 89 d9 48 8d 15 86 6e 47 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2556,
+          "hex": "0x9fc"
+        }
+      ]
+    },
+    {
+      "site": "stat_deaths",
+      "variant": "2.63.0.13",
+      "rva": 19246767,
+      "rvaHex": "0x125aeaf",
+      "method": "string_ref",
+      "string": "deaths",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 ec 09 00 00 48 89 d9 48 8d 15 98 50 49 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2540,
+          "hex": "0x9ec"
+        }
+      ]
+    },
+    {
+      "site": "stat_capture_zone",
+      "variant": "2.63.0.13",
+      "rva": 19246790,
+      "rvaHex": "0x125aec6",
+      "method": "string_ref",
+      "string": "captureZone",
+      "within": null,
+      "lea_at": 11,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 18,
+      "rawBytes": "44 0f bf 86 fe 09 00 00 48 89 d9 48 8d 15 2c d2 58 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2558,
+          "hex": "0x9fe"
+        }
+      ]
+    },
+    {
+      "site": "stat_score",
+      "variant": "2.63.0.13",
+      "rva": 19246835,
+      "rvaHex": "0x125aef3",
+      "method": "string_ref",
+      "string": "score",
+      "within": null,
+      "lea_at": 24,
+      "pattern": "44 0f bf 86 ?? ?? ?? ?? 8b 86 ?? ?? ?? ?? 44 39 c0 44 0f 4f c0 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 31,
+      "rawBytes": "44 0f bf 86 d8 02 00 00 8b 86 f8 08 00 00 44 39 c0 44 0f 4f c0 48 89 d9 48 8d 15 fa 47 58 06",
+      "captures": [
+        {
+          "name": "fallback",
+          "value": 728,
+          "hex": "0x2d8"
+        },
+        {
+          "name": "score",
+          "value": 2296,
+          "hex": "0x8f8"
+        }
+      ]
+    },
+    {
+      "site": "stat_award_damage",
+      "variant": "2.63.0.13",
+      "rva": 19246871,
+      "rvaHex": "0x125af17",
+      "method": "string_ref",
+      "string": "awardDamage",
+      "within": null,
+      "lea_at": 10,
+      "pattern": "44 8b 86 ?? ?? ?? ?? 48 89 d9 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 17,
+      "rawBytes": "44 8b 86 10 0a 00 00 48 89 d9 48 8d 15 72 e8 5b 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2576,
+          "hex": "0xa10"
+        }
+      ]
+    },
+    {
+      "site": "stat_air_severe",
+      "variant": "2.61.0.37",
+      "rva": 20811628,
+      "rvaHex": "0x13d8f6c",
+      "method": "string_ref",
+      "string": "airSevereDamage",
+      "within": null,
+      "lea_at": 18,
+      "pattern": "48 0f bf 87 ?? ?? ?? ?? 48 89 44 24 30 c6 44 24 20 00 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 25,
+      "rawBytes": "48 0f bf 87 16 0a 00 00 48 89 44 24 30 c6 44 24 20 00 48 8d 15 53 06 44 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2582,
+          "hex": "0xa16"
+        }
+      ]
+    },
+    {
+      "site": "stat_ship_severe",
+      "variant": "2.61.0.37",
+      "rva": 20811672,
+      "rvaHex": "0x13d8f98",
+      "method": "string_ref",
+      "string": "shipSevereDamage",
+      "within": null,
+      "lea_at": 18,
+      "pattern": "48 0f bf 87 ?? ?? ?? ?? 48 89 44 24 30 c6 44 24 20 00 48 8d 15 ?? ?? ?? ??",
+      "patternLength": 25,
+      "rawBytes": "48 0f bf 87 18 0a 00 00 48 89 44 24 30 c6 44 24 20 00 48 8d 15 82 06 44 06",
+      "captures": [
+        {
+          "name": "field",
+          "value": 2584,
+          "hex": "0xa18"
+        }
+      ]
+    }
+  ]
+}

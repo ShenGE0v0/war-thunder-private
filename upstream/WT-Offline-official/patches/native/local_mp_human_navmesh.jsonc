@@ -1,0 +1,50 @@
+// Build the level's human navmesh into PathFinder slot 0 in infantry battles (native/wto-net/src/local_mp_human_navmesh.c).
+// Why the exe: the chunk loader always passes an empty kind list, so the game drops the kind-tagged navmesh block and builds only the kindless one, in the wrong slot; no server message or mission field can change an argument of that call.
+// Without it: the soldiers of an infantry battle have no navmesh, so their AI never receives a path and freezes at its spawn.
+{
+  "module": "local_mp_human_navmesh",
+  "features": [
+    "K-Infantry AI navigation"
+  ],
+  "requires": [
+    "local_mp_core"
+  ],
+  "sites": {
+    // The per-block navmesh handler (2.61.0.67 0x3805e70, 2.61.0.71 0x3806070; every 'Lnvs' navmesh block goes through it):
+    // uniquely identified by the load-failure log string it prints. Only its ninth argument is ever changed.
+    "navmesh_chunk_handler": {
+      "variants": [
+        {
+          "written_for": "2.61.0.71",
+          "locate": {
+            "method": "string_ref",
+            "string": "navigation: nav mesh %d (kind '%s') failed to load, the level runs with no AI navigation",
+            "target": "function"
+          }
+        }
+      ]
+    },
+    // MissionSettings::load stores the mission's own switches, one byte each, as it parses them:
+    // getBool(<name>, <default in .data>) answered into al and stored at [rsi + offset]. The site is the
+    // one such block whose name is "useHumanBots", and the captured displacement is the byte the module
+    // gates on (2.61.0.67 & 2.61.0.71: 0x243). Any other store of the same function has a different name string.
+    // Wildcards: RIP default byte, stack temp offset, RIP string address, call target, MissionSettings offset.
+    // Captures: use_human_bots (u32). 2.61.0.37: 0x126afad; 2.61.0.66: 0x1270dbd (offset 0x243).
+    "mission_use_human_bots": {
+      "variants": [
+        {
+          "written_for": "2.61.0.67",
+          "locate": {
+            "method": "string_ref",
+            "string": "useHumanBots",
+            "pattern": "0f b6 05 ?? ?? ?? ?? 88 44 24 ?? 48 8d 15 ?? ?? ?? ?? 4c 8d 44 24 ?? 4c 89 e9 e8 ?? ?? ?? ?? 88 86 ?? ?? ?? ??",
+            "lea_at": 11,
+            "captures": {
+              "use_human_bots": { "offset": 33, "type": "u32" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

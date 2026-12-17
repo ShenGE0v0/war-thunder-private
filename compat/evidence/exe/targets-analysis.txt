@@ -1,0 +1,229 @@
+== TARGET ==
+E:\WarThunder\win64\aces.exe
+size 138341968 sha256 8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd
+image_base 0x140000000 timestamp 0x6b22bd6f size_of_image 0x874a000
+SECTION .text    rva=0x1000 vsize=0x6bb6116 raw=0x6bb6200 ptr=0x400
+SECTION .rdata   rva=0x6bb8000 vsize=0xead13c raw=0xead200 ptr=0x6bb6600
+SECTION .data    rva=0x7a66000 vsize=0x8dddbc raw=0x585000 ptr=0x7a63800
+SECTION .pdata   rva=0x8344000 vsize=0x19f980 raw=0x19fa00 ptr=0x7fe8800
+SECTION .tls     rva=0x84e4000 vsize=0xc31 raw=0xe00 ptr=0x8188200
+SECTION CPADinfo rva=0x84e5000 vsize=0x38 raw=0x200 ptr=0x8189000
+SECTION _RDATA   rva=0x84e6000 vsize=0x1f4 raw=0x200 ptr=0x8189200
+SECTION .rsrc    rva=0x84e7000 vsize=0x6dcf0 raw=0x6de00 ptr=0x8189400
+SECTION .reloc   rva=0x8555000 vsize=0x1f4d3c raw=0x1f4e00 ptr=0x81f7200
+
+== RESPAWN PATCH ==
+unit_on_event entry 0x1178500 function ('0x1178500', '0x117f9d3')
+respawn branch site 0x117daf3 function ('0x1178500', '0x117f9d3')
+edit instruction 0x117db24 function ('0x1178500', '0x117f9d3')
+0xf02f jump table 0x726098c index 9 disp -0x60e6d85 target 0x1179c07
+-- trace from 0xf02f dispatch target through shared path to branch site
+01179c07: 418b8590000000                 mov      eax, dword ptr [r13 + 0x90]
+01179c0e: a810                           test     al, 0x10
+01179c10: 0f85c81a0000                   jne      0x117b6de
+01179c16: 498b85980f0000                 mov      rax, qword ptr [r13 + 0xf98]
+01179c1d: 488b4810                       mov      rcx, qword ptr [rax + 0x10]
+01179c21: 4885c9                         test     rcx, rcx
+01179c24: 488d0522d58806                 lea      rax, [rip + 0x688d522]
+01179c2b: 480f45c1                       cmovne   rax, rcx
+01179c2f: e9b11a0000                     jmp      0x117b6e5
+01179c34: 4183bd8800000000               cmp      dword ptr [r13 + 0x88], 0
+01179c3c: 750f                           jne      0x1179c4d
+01179c3e: 664183bd8c0000000d             cmp      word ptr [r13 + 0x8c], 0xd
+... shared path entry ...
+0117b6de: 488d05246a8406                 lea      rax, [rip + 0x6846a24]
+0117b6e5: 410fb74d08                     movzx    ecx, word ptr [r13 + 8]
+0117b6ea: 81e1ff070000                   and      ecx, 0x7ff
+0117b6f0: 48898c2408010000               mov      qword ptr [rsp + 0x108], rcx
+0117b6f8: c784240001000003000000         mov      dword ptr [rsp + 0x100], 3
+0117b703: 4889842418010000               mov      qword ptr [rsp + 0x118], rax
+0117b70b: c784241001000001000000         mov      dword ptr [rsp + 0x110], 1
+0117b716: 4c89ac2428010000               mov      qword ptr [rsp + 0x128], r13
+0117b71e: c784242001000006000000         mov      dword ptr [rsp + 0x120], 6
+0117b729: 488d152d025e06                 lea      rdx, [rip + 0x65e022d]
+0117b730: 4c8d842400010000               lea      r8, [rsp + 0x100]
+0117b738: b903000000                     mov      ecx, 3
+0117b73d: 41b903000000                   mov      r9d, 3
+0117b743: e8c803c302                     call     0x3dabb10
+0117b748: 418b8590000000                 mov      eax, dword ptr [r13 + 0x90]
+0117b74f: a810                           test     al, 0x10
+0117b751: 753e                           jne      0x117b791
+0117b753: 498d5d50                       lea      rbx, [r13 + 0x50]
+0117b757: 4983bd100f000000               cmp      qword ptr [r13 + 0xf10], 0
+0117b75f: 0f84f4230000                   je       0x117db59
+0117b765: 4889d9                         mov      rcx, rbx
+0117b768: e873f3f8ff                     call     0x110aae0
+... path reaching the patched respawn branch ...
+0117da52: 498b85100f0000                 mov      rax, qword ptr [r13 + 0xf10]
+0117da59: 80b84006000008                 cmp      byte ptr [rax + 0x640], 8
+0117da60: 0f858a0d0000                   jne      0x117e7f0
+0117da66: 4889d9                         mov      rcx, rbx
+0117da69: e872d0f8ff                     call     0x110aae0
+0117da6e: 488b0d6b16ea06                 mov      rcx, qword ptr [rip + 0x6ea166b]
+0117da75: 4885c9                         test     rcx, rcx
+0117da78: 0f95c2                         setne    dl
+0117da7b: 84d0                           test     al, dl
+0117da7d: 7468                           je       0x117dae7
+0117da7f: f6059e45ed0604                 test     byte ptr [rip + 0x6ed459e], 4
+0117da86: 498b85100f0000                 mov      rax, qword ptr [r13 + 0xf10]
+0117da8d: 745f                           je       0x117daee
+0117da8f: 8b8080070000                   mov      eax, dword ptr [rax + 0x780]
+0117da95: 83f806                         cmp      eax, 6
+0117da98: 7559                           jne      0x117daf3
+0117da9a: 488d05df47ed06                 lea      rax, [rip + 0x6ed47df]
+0117daa1: ba0c020000                     mov      edx, 0x20c
+0117daa6: 48031553ceec06                 add      rdx, qword ptr [rip + 0x6ecce53]
+0117daad: 833dcc47ed0600                 cmp      dword ptr [rip + 0x6ed47cc], 0
+0117dab4: 480f49d0                       cmovns   rdx, rax
+0117dab8: f30f2a02                       cvtsi2ss xmm0, dword ptr [rdx]
+0117dabc: f30f11842400010000             movss    dword ptr [rsp + 0x100], xmm0
+0117dac5: 0f2e81d8000000                 ucomiss  xmm0, dword ptr [rcx + 0xd8]
+0117dacc: 7625                           jbe      0x117daf3
+0117dace: 4881c1d8000000                 add      rcx, 0xd8
+0117dad5: 488d942400010000               lea      rdx, [rsp + 0x100]
+0117dadd: e8fe1e0000                     call     0x117f9e0
+0117dae2: e9f4110000                     jmp      0x117ecdb
+0117dae7: 498b85100f0000                 mov      rax, qword ptr [r13 + 0xf10]
+0117daee: 4885c0                         test     rax, rax
+0117daf1: 7466                           je       0x117db59
+0117daf3: 4889d9                         mov      rcx, rbx
+0117daf6: e8e5cff8ff                     call     0x110aae0
+0117dafb: 84c0                           test     al, al
+0117dafd: 0f84010c0000                   je       0x117e704
+0117db03: 48833dd515ea0600               cmp      qword ptr [rip + 0x6ea15d5], 0
+0117db0b: 0f84f30b0000                   je       0x117e704
+0117db11: 8b050945ed06                   mov      eax, dword ptr [rip + 0x6ed4509]
+0117db17: 83c0fd                         add      eax, -3
+0117db1a: 498b95100f0000                 mov      rdx, qword ptr [r13 + 0xf10]
+0117db21: 83f802                         cmp      eax, 2
+0117db24: 7235                           jb       0x117db5b
+0117db26: 0fb64a08                       movzx    ecx, byte ptr [rdx + 8]
+0117db2a: 83ba080c000000                 cmp      dword ptr [rdx + 0xc08], 0
+-- bytes at branch site (0x60) --
+48 89 d9 e8 e5 cf f8 ff 84 c0 0f 84 01 0c 00 00 48 83 3d d5 15 ea 06 00 0f 84 f3 0b 00 00 8b 05 09 45 ed 06 83 c0 fd 49 8b 95 10 0f 00 00 83 f8 02 72 35 0f b6 4a 08 83 ba 08 0c 00 00 00 79 0d 83 ba 04 0c 00 00 00 0f 88 5c 1d 00 00 ba 06 00 00 00 e8 06 bf 54 00 4c 89 e9 b2 01 e8 dc db a9
+-- bytes at edit 0x117db24 -- 72 35
+2.63 candidate pattern length 0x61 instructions 21 unique hits (rva,file_offset) [('0x117daf3', '0x117cef3')]
+48 89 d9 e8 ?? ?? ?? ?? 84 c0 0f 84 ?? ?? ?? ?? 48 83 3d ?? ?? ?? ?? 00 0f 84 ?? ?? ?? ?? 8b 05 ?? ?? ?? ?? 83 c0 fd 49 8b 95 10 0f 00 00 83 f8 02 72 ?? 0f b6 4a 08 83 ba 08 0c 00 00 00 79 ?? 83 ba 04 0c 00 00 00 0f 88 ?? ?? ?? ?? ba 06 00 00 00 e8 ?? ?? ?? ?? 4c 89 e9 b2 01 e8 ?? ?? ?? ??
+
+== STARTUP/ARCHIVE SIGNATURE CHECK PATCH ==
+checker candidate 0x3d22c10 function ('0x3d22c10', '0x3d23679')
+VRFx header helper 0x3d21ea0 function ('0x3d21ea0', '0x3d2203d')
+caller load_vromfs_dump 0x3d23740 function ('0x3d23740', '0x3d24192')
+caller at 0x42ace50 (dump loader/parser) 0x42ace50 function ('0x42ace50', '0x42adbb2')
+direct call sites to 0x3d22c10: [('0x3d2407e', 'call'), ('0x42ad7c5', 'call'), ('0x42ad920', 'call')]
+-- checker entry (first 0x66 bytes) --
+03d22c10: 4157                           push     r15
+03d22c12: 4156                           push     r14
+03d22c14: 4155                           push     r13
+03d22c16: 4154                           push     r12
+03d22c18: 56                             push     rsi
+03d22c19: 57                             push     rdi
+03d22c1a: 55                             push     rbp
+03d22c1b: 53                             push     rbx
+03d22c1c: 4881ec48010000                 sub      rsp, 0x148
+03d22c23: 4c89c7                         mov      rdi, r8
+03d22c26: 4989d6                         mov      r14, rdx
+03d22c29: 4889ce                         mov      rsi, rcx
+03d22c2c: 488b0d251f4504                 mov      rcx, qword ptr [rip + 0x4451f25]
+03d22c33: 48898c24d0000000               mov      qword ptr [rsp + 0xd0], rcx
+03d22c3b: 488b01                         mov      rax, qword ptr [rcx]
+03d22c3e: ba00400000                     mov      edx, 0x4000
+03d22c43: ff5018                         call     qword ptr [rax + 0x18]
+03d22c46: 4889c3                         mov      rbx, rax
+03d22c49: 48898424c8000000               mov      qword ptr [rsp + 0xc8], rax
+03d22c51: 48b80040000000400000           movabs   rax, 0x400000004000
+03d22c5b: 48898424d8000000               mov      qword ptr [rsp + 0xd8], rax
+03d22c63: 0f57c0                         xorps    xmm0, xmm0
+03d22c66: 0f29842410010000               movaps   xmmword ptr [rsp + 0x110], xmm0
+03d22c6e: 0f29842400010000               movaps   xmmword ptr [rsp + 0x100], xmm0
+-- helper validates VRFx magic and archive header at 0x3d21ea0 --
+03d21ea0: 4156                           push     r14
+03d21ea2: 56                             push     rsi
+03d21ea3: 57                             push     rdi
+03d21ea4: 55                             push     rbp
+03d21ea5: 53                             push     rbx
+03d21ea6: 4531c0                         xor      r8d, r8d
+03d21ea9: 80795000                       cmp      byte ptr [rcx + 0x50], 0
+03d21ead: b800000000                     mov      eax, 0
+03d21eb2: 756a                           jne      0x3d21f1e
+03d21eb4: 488b01                         mov      rax, qword ptr [rcx]
+03d21eb7: 813856524678                   cmp      dword ptr [rax], 0x78465256
+03d21ebd: 7525                           jne      0x3d21ee4
+03d21ebf: 488b4110                       mov      rax, qword ptr [rcx + 0x10]
+03d21ec3: 440fb708                       movzx    r9d, word ptr [rax]
+03d21ec7: 664183f908                     cmp      r9w, 8
+03d21ecc: 7216                           jb       0x3d21ee4
+03d21ece: f6400202                       test     byte ptr [rax + 2], 2
+03d21ed2: 7410                           je       0x3d21ee4
+03d21ed4: 664183f90c                     cmp      r9w, 0xc
+03d21ed9: 7241                           jb       0x3d21f1c
+03d21edb: 448b4008                       mov      r8d, dword ptr [rax + 8]
+03d21edf: 4585c0                         test     r8d, r8d
+03d21ee2: 7e38                           jle      0x3d21f1c
+03d21ee4: 488b4128                       mov      rax, qword ptr [rcx + 0x28]
+03d21ee8: a9e0ffffff                     test     eax, 0xffffffe0
+03d21eed: 742d                           je       0x3d21f1c
+-- caller 0x3d23740 (load_vromfs_dump) calls checker and tests al --
+03d2406e: 488d9424a0000000               lea      rdx, [rsp + 0xa0]
+03d24076: 488b4c2420                     mov      rcx, qword ptr [rsp + 0x20]
+03d2407b: 4d89f8                         mov      r8, r15
+03d2407e: e88debffff                     call     0x3d22c10
+03d24083: e9de000000                     jmp      0x3d24166
+03d24088: 4585db                         test     r11d, r11d
+03d2408b: 0f88a8000000                   js       0x3d24139
+03d24091: 488d542430                     lea      rdx, [rsp + 0x30]
+03d24166: 84c0                           test     al, al
+03d24168: 0f8424fbffff                   je       0x3d23c92
+03d2416e: 488d942450010000               lea      rdx, [rsp + 0x150]
+03d24176: 488b4c2420                     mov      rcx, qword ptr [rsp + 0x20]
+03d2417b: 448b44245c                     mov      r8d, dword ptr [rsp + 0x5c]
+03d24180: e81bd7c8fc                     call     0x9b18a0
+03d24185: 84c0                           test     al, al
+03d24187: 0f8405fbffff                   je       0x3d23c92
+03d2418d: e982fdffff                     jmp      0x3d23f14
+03d24192: cc                             int3     
+-- caller 0x42ace50 calls checker and tests al --
+042ad7b3: 488d542430                     lea      rdx, [rsp + 0x30]
+042ad7b8: 4c8d8424d0000000               lea      r8, [rsp + 0xd0]
+042ad7c0: 488b4c2428                     mov      rcx, qword ptr [rsp + 0x28]
+042ad7c5: e84654a7ff                     call     0x3d22c10
+042ad7ca: 84c0                           test     al, al
+042ad7cc: 8b4c2424                       mov      ecx, dword ptr [rsp + 0x24]
+042ad7d0: 0f84fefeffff                   je       0x42ad6d4
+042ad7d6: 448b442478                     mov      r8d, dword ptr [rsp + 0x78]
+042ad7db: 488b542470                     mov      rdx, qword ptr [rsp + 0x70]
+042ad7e0: 488b4c2428                     mov      rcx, qword ptr [rsp + 0x28]
+042ad7e5: e9ff020000                     jmp      0x42adae9
+042ad7ea: 4c8d255c997503                 lea      r12, [rip + 0x375995c]
+-- success path sets bpl=1; failure path zeroes ebp; epilogue returns eax=ebp --
+03d2351a: 31ed                           xor      ebp, ebp
+03d2351c: 488b5c2430                     mov      rbx, qword ptr [rsp + 0x30]
+03d23521: e912010000                     jmp      0x3d23638
+03d23526: c6441e1001                     mov      byte ptr [rsi + rbx + 0x10], 1
+03d2352b: 40b501                         mov      bpl, 1
+03d2352e: 4d85e4                         test     r12, r12
+03d23531: 7476                           je       0x3d235a9
+03d23533: 4d8b3424                       mov      r14, qword ptr [r12]
+03d23537: 4d85f6                         test     r14, r14
+03d2353a: 746d                           je       0x3d235a9
+03d2353c: 418b5c2408                     mov      ebx, dword ptr [r12 + 8]
+03d23541: 4885db                         test     rbx, rbx
+03d23636: 31ed                           xor      ebp, ebp
+03d23638: 4885db                         test     rbx, rbx
+03d2363b: 7411                           je       0x3d2364e
+03d2363d: 488b8c24d0000000               mov      rcx, qword ptr [rsp + 0xd0]
+03d23645: 488b01                         mov      rax, qword ptr [rcx]
+03d23648: 4889da                         mov      rdx, rbx
+03d2364b: ff5040                         call     qword ptr [rax + 0x40]
+03d2364e: 89e8                           mov      eax, ebp
+03d23650: 4881c448010000                 add      rsp, 0x148
+03d23657: 5b                             pop      rbx
+03d23658: 5d                             pop      rbp
+03d23659: 5f                             pop      rdi
+03d2365a: 5e                             pop      rsi
+03d2365b: 415c                           pop      r12
+03d2365d: 415d                           pop      r13
+03d2365f: 415e                           pop      r14
+-- bytes at checker entry -- 41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 48
+2.63 candidate pattern length 0x66 instructions 24 unique hits (rva,file_offset) [('0x3d22c10', '0x3d22010')]
+41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 48 01 00 00 4c 89 c7 49 89 d6 48 89 ce 48 8b 0d ?? ?? ?? ?? 48 89 8c 24 d0 00 00 00 48 8b 01 ba 00 40 00 00 ff 50 18 48 89 c3 48 89 84 24 c8 00 00 00 48 b8 00 40 00 00 00 40 00 00 48 89 84 24 d8 00 00 00 0f 57 c0 0f 29 84 24 10 01 00 00 0f 29 84 24 00 01 00 00

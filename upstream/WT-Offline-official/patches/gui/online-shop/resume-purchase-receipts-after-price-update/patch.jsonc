@@ -1,0 +1,23 @@
+// Resume the pending receipt scan when a price table update completes.
+// Why the client: the catalogue and the profile arrive through separate native tasks.
+// Without it: a recorded receipt stays unread until an unrelated profile update.
+{
+  "id": "online-shop/resume-purchase-receipts-after-price-update",
+  "title": "Open pending receipts when the price table arrives",
+  "features": [
+    "G-Store",
+    "G-Premium account"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/userlog/userlogdata.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

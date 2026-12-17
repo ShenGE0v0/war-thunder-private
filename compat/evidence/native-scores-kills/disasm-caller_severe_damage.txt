@@ -1,0 +1,36 @@
+00600143  0f b7 47 08                    movzx    eax, word ptr [rdi + 8]
+00600147  25 ff 07 00 00                 and      eax, 0x7ff
+0060014c  89 44 24 44                    mov      dword ptr [rsp + 0x44], eax
+00600150  48 8d 44 24 50                 lea      rax, [rsp + 0x50]
+00600155  48 89 44 24 30                 mov      qword ptr [rsp + 0x30], rax
+0060015a  48 8d 44 24 4c                 lea      rax, [rsp + 0x4c]
+0060015f  48 89 44 24 28                 mov      qword ptr [rsp + 0x28], rax
+00600164  48 8d 44 24 48                 lea      rax, [rsp + 0x48]
+00600169  48 89 44 24 20                 mov      qword ptr [rsp + 0x20], rax
+0060016e  48 8d 4c 24 44                 lea      rcx, [rsp + 0x44]
+00600173  48 8d 54 24 58                 lea      rdx, [rsp + 0x58]
+00600178  48 8d 5c 24 60                 lea      rbx, [rsp + 0x60]
+0060017d  4c 8d 4c 24 54                 lea      r9, [rsp + 0x54]
+00600182  49 89 d8                       mov      r8, rbx
+00600185  e8 a6 00 00 00                 call     0x600230
+0060018a  49 8b 4e 58                    mov      rcx, qword ptr [r14 + 0x58]
+0060018e  48 89 fa                       mov      rdx, rdi
+00600191  4d 89 f0                       mov      r8, r14
+00600194  e8 47 18 dc ff                 call     0x3c19e0
+00600199  48 89 f9                       mov      rcx, rdi
+0060019c  4c 89 f2                       mov      rdx, r14
+0060019f  e8 3c bc b2 00                 call     0x112bde0
+006001a4  0f b6 af 74 06 00 00           movzx    ebp, byte ptr [rdi + 0x674]
+006001ab  48 89 f1                       mov      rcx, rsi
+006001ae  e8 2d e7 d3 ff                 call     0x33e8e0
+006001b3  49 89 c6                       mov      r14, rax
+006001b6  4c 8b 3d a3 49 b7 07           mov      r15, qword ptr [rip + 0x7b749a3]  ; rip->0x8174b60
+006001bd  48 89 f1                       mov      rcx, rsi
+006001c0  31 d2                          xor      edx, edx
+006001c2  e8 29 1a 72 00                 call     0xd21bf0
+006001c7  48 89 d9                       mov      rcx, rbx
+006001ca  48 89 c2                       mov      rdx, rax
+006001cd  4d 89 f8                       mov      r8, r15
+006001d0  e8 5b cc c8 ff                 call     0x28ce30
+006001d5  48 89 f1                       mov      rcx, rsi
+006001d8  e8 a3 1d 72 00                 call     0xd21f80

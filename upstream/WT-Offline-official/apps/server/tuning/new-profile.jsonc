@@ -1,0 +1,6 @@
+// Starting balances for a new save. GJN supports two decimal places.
+{
+  "silverLions": 150000,
+  "goldenEagles": 500,
+  "gjn": 0
+}

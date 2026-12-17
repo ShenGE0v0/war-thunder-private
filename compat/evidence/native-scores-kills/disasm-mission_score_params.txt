@@ -1,0 +1,12 @@
+013acbc2  48 8d 88 08 07 00 00           lea      rcx, [rax + 0x708]
+013acbc9  41 8b 45 10                    mov      eax, dword ptr [r13 + 0x10]
+013acbcd  83 f8 ff                       cmp      eax, -1
+013acbd0  74 5c                          je       0x13acc2e  ; ->0x13acc2e
+013acbd2  45 0f b7 45 0e                 movzx    r8d, word ptr [r13 + 0xe]
+013acbd7  46 8d 0c 00                    lea      r9d, [rax + r8]
+013acbdb  31 d2                          xor      edx, edx
+013acbdd  44 39 c8                       cmp      eax, r9d
+013acbe0  0f 8d b4 00 00 00              jge      0x13acc9a  ; ->0x13acc9a
+013acbe6  ff c7                          inc      edi
+013acbe8  4d 8b 4d 00                    mov      r9, qword ptr [r13]
+013acbec  45 8b 51 5c                    mov      r10d, dword ptr [r9 + 0x5c]

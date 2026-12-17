@@ -1,0 +1,101 @@
+// Advance stock turret mechanics for LocalMP bots whose aim is supplied by the script.
+// The original weapon controller owns turret pose, damage, and linked mounts in the game process.
+// Without the bridge, a stock aiming update may skip a scripted turret command.
+{
+  "module": "local_mp_ground_aim",
+  "features": [
+    "K-AI ground turret control"
+  ],
+  "requires": [
+    "local_mp_ground_ai"
+  ],
+  "sites": {
+    "ground_aim_drive": {
+      "variants": [
+        {
+          "written_for": "2.61.0.66",
+          "locate": {
+            "method": "signature",
+            "pattern": "48 8b 05 ?? ?? ?? ?? f3 0f 10 93 ?? ?? ?? ?? 0f 57 c9 0f 28 c2 f3 0f c2 c1 01 f3 0f 10 98 ?? ?? ?? ?? 66 0f 38 14 d3 f3 0f 10 a3 ?? ?? ?? ?? 66 41 0f 3a 17 d0 00 0f 28 c4 f3 0f c2 c1 01 66 0f 38 14 e3 66 0f 3a 17 e0 00 f3 0f 10 93 ?? ?? ?? ?? 0f 57 c0 f3 0f c2 c2 01 f3 0f 10 1d ?? ?? ?? ?? 0f 28 e3 66 0f 38 14 e2 66 41 0f 3a 17 e1 00 f3 0f 10 93 ?? ?? ?? ?? f3 0f c2 ca 01 0f 28 c1 66 0f 38 14 da 66 0f 3a 17 d9 00 48 c1 e1 20 49 09 c9 48 c1 e0 20 49 09 c0 48 8d 05 ?? ?? ?? ?? 48 89 44 24 40 89 7c 24 28 f3 44 0f 11 7c 24 20 c6 44 24 38 00 c7 44 24 30 00 00 80 3f 48 89 f1 48 89 da e8 ?? ?? ?? ??",
+            "captures": {
+              "app": {
+                "offset": 3,
+                "type": "rel32"
+              },
+              "yaw_speed": {
+                "offset": 11,
+                "type": "u32"
+              },
+              "default_speed": {
+                "offset": 30,
+                "type": "u32"
+              },
+              "pitch_speed": {
+                "offset": 43,
+                "type": "u32"
+              },
+              "yaw_accel": {
+                "offset": 77,
+                "type": "u32"
+              },
+              "default_accel": {
+                "offset": 93,
+                "type": "rel32"
+              },
+              "pitch_accel": {
+                "offset": 116,
+                "type": "u32"
+              },
+              "zero_point": {
+                "offset": 156,
+                "type": "rel32"
+              },
+              "step": {
+                "offset": 196,
+                "type": "rel32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ground_aim_turret_count": {
+      "variants": [
+        {
+          "written_for": "2.61.0.66",
+          "locate": {
+            "method": "signature",
+            "pattern": "48 63 86 ?? ?? ?? ?? 48 85 c0 0f 8e ?? ?? ?? ?? f3 44 0f 10 15 ?? ?? ?? ?? f3 45 0f 5c d1 48 69 c0 ?? ?? ?? ?? 48 89 84 24 ?? ?? ?? ??",
+            "captures": {
+              "count": {
+                "offset": 3,
+                "type": "u32"
+              },
+              "stride": {
+                "offset": 33,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ground_aim_turret_items": {
+      "variants": [
+        {
+          "written_for": "2.61.0.66",
+          "locate": {
+            "method": "signature",
+            "pattern": "49 81 c4 ?? ?? ?? ?? 4c 39 a4 24 ?? ?? ?? ?? 0f 84 ?? ?? ?? ?? 48 8b be ?? ?? ?? ?? f3 42 0f 10 84 27",
+            "captures": {
+              "items": {
+                "offset": 24,
+                "type": "u32"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

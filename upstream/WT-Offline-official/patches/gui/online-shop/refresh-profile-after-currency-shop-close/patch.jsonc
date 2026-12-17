@@ -1,0 +1,23 @@
+// Schedule a full profile update when the native currency shop closes.
+// Why the client: the shop can close without the focus transition that starts the stock refresh.
+// Without it: closing the currency shop does not always refresh the profile.
+{
+  "id": "online-shop/refresh-profile-after-currency-shop-close",
+  "title": "Refresh the current profile after the currency shop closes",
+  "features": [
+    "G-Store",
+    "G-Premium account"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/onlineshop/onlineshop.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

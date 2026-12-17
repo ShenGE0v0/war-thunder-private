@@ -1,0 +1,32 @@
+// Use HKCU\Software\WTOffline instead of Software\Gaijin\WarThunder.
+// Why the executable: the registry path is a constant in the game identity table.
+// Without it: the offline login reads and overwrites the retail client's saved credentials.
+{
+  "id": "isolation/registry-key",
+  "title": "把注册表位置从 Software\\Gaijin\\WarThunder 改成 Software\\WTOffline，不碰在线版保存的登录信息",
+  "features": [
+    "A-Isolation from the official game"
+  ],
+  "requires": [],
+  "variants": [
+    // The wide string L"Software\Gaijin\WarThunder" with its terminating zero, 54 bytes.
+    // 2.61.0.37: unique hit at 0x7a39c4e.
+    {
+      "written_for": "2.61.0.37",
+      "locate": {
+        "method": "signature",
+        "section": ".rdata",
+        "pattern": "53 00 6f 00 66 00 74 00 77 00 61 00 72 00 65 00 5c 00 47 00 61 00 69 00 6a 00 69 00 6e 00 5c 00 57 00 61 00 72 00 54 00 68 00 75 00 6e 00 64 00 65 00 72 00 00 00"
+      },
+      "edit": {
+        "offset": 0,
+        "data": {
+          "encoding": "utf-16-le",
+          "text": "Software\\WTOffline"
+        },
+        "bytes": "53 00 6f 00 66 00 74 00 77 00 61 00 72 00 65 00 5c 00 57 00 54 00 4f 00 66 00 66 00 6c 00 69 00 6e 00 65 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "expect_original": "53 00 6f 00 66 00 74 00 77 00 61 00 72 00 65 00 5c 00 47 00 61 00 69 00 6a 00 69 00 6e 00 5c 00 57 00 61 00 72 00 54 00 68 00 75 00 6e 00 64 00 65 00 72 00 00 00"
+      }
+    }
+  ]
+}

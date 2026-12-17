@@ -1,0 +1,31 @@
+// Keep the respawn countdown in the "Cancel" button text whenever the button text is rebuilt.
+// Why the client: on a LocalMP host updateApplyText (scripts/respawn/respawn.nut) runs again during
+// the countdown and resets the text to "Cancel", which updateCountdown turns back into "Cancel (N s)"
+// on the next frame; the trigger on the host is not yet known.
+// Without it: the button flickers between "Cancel" and "Cancel (N s)" while waiting to spawn.
+{
+  "id": "battle/stabilize-respawn-countdown-button",
+  "title": "Keep the respawn countdown in the rebuilt Cancel button text",
+  "features": [
+    "K-Spawn score and respawns"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/respawn/respawn.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    },
+    {
+      "written_for": "2.63.0.13",
+      "file": "scripts/respawn/respawn.nut",
+      "edits": [
+        { "find": "find-263.nut", "replace": "replace-263.nut" }
+      ]
+    }
+  ]
+}

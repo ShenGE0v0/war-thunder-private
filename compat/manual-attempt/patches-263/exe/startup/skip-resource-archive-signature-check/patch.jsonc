@@ -1,0 +1,59 @@
+// Make the resource archive signature check return success.
+// Why the executable: rebuilt archives cannot carry a Gaijin signature and are refused at mount time.
+// Without it: the rebuilt char.vromfs.bin is not mounted and the client never learns the local addresses.
+{
+  "id": "startup/skip-resource-archive-signature-check",
+  "title": "让资源包签名校验直接返回通过",
+  "features": [
+    "A-Offline startup"
+  ],
+  "requires": [],
+  "variants": [
+    // First 0x60 bytes of the function, masked; a shorter prologue matches dozens of functions.
+    // Contains the "VRFx" archive magic comparison (56 52 46 78), a stable semantic anchor.
+    // Fallback: the first 0x40 bytes are also unique on 2.61.0.37; try them first if this pattern stops matching.
+    // 2.61.0.37: unique hit at 0x4073d30 (function 0x4073d30-0x407497d).
+    {
+      "written_for": "2.61.0.37",
+      "locate": {
+        "method": "signature",
+        "section": ".text",
+        "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 68 01 00 00 0f 29 b4 24 50 01 00 00 48 8b 7a 40 48 85 ff 74 ?? 8b 5a 48 85 db 74 ?? 8b 42 08 83 f8 10 73 ?? 31 c0 0f 28 b4 24 50 01 00 00 48 81 c4 68 01 00 00 5b 5d 5f 5e 41 5c 41 5d 41 5e 41 5f c3 48 89 ce 4c 8b 32 41 81 3e 56 52 46 78 75 ??"
+      },
+      "edit": {
+        "offset": 0,
+        "asm": [
+          "mov al, 1",
+          "ret"
+        ],
+        "bytes": "b0 01 c3",
+        "expect_original": "41 57 41"
+      }
+    },
+    // 2.63.0.13: check_vromfs_dump_signature moved to 0x3d22c10 (bounds 0x3d22c10..0x3d23679).
+    // The parser was refactored into a call to 0x3d21ea0, so the old entry prologue no longer matches;
+    // this 0x60-byte entry signature is the new stack frame (0x148) plus the start of the checker setup.
+    // The checker still returns a bool in ebp/eax (mov bpl, 1 at 0x3d2352b, failure paths zero ebp).
+    // Do NOT return at entry: this version also fills caller-provided checker/header output objects
+    // (0x3d2407e and 0x42ad7c5 pass stack buffers whose fields are consumed after success). Returning
+    // early leaves them uninitialized and the client later fails with "vrom read error".
+    // Instead let the function run and force only its final return value at 0x3d2364e:
+    // mov eax, ebp (89 e8) -> mov al, 1 (b0 01). All three callers test al only.
+    {
+      "written_for": "2.63.0.13",
+      "locate": {
+        "method": "signature",
+        "section": ".text",
+        "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 48 01 00 00 4c 89 c7 49 89 d6 48 89 ce 48 8b 0d ?? ?? ?? ?? 48 89 8c 24 d0 00 00 00 48 8b 01 ba 00 40 00 00 ff 50 18 48 89 c3 48 89 84 24 c8 00 00 00 48 b8 00 40 00 00 00 40 00 00 48 89 84 24 d8 00 00 00"
+      },
+      "edit": {
+        "offset": 2622,
+        "asm": [
+          "mov al, 1"
+        ],
+        "bytes": "b0 01",
+        "expect_original": "89 e8"
+      }
+    }
+  ]
+}

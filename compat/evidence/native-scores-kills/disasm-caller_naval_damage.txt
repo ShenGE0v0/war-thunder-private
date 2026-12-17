@@ -1,0 +1,29 @@
+00e2ea7a  66 83 b9 08 0f 00 00 01        cmp      word ptr [rcx + 0xf08], 1
+00e2ea82  77 62                          ja       0xe2eae6  ; ->0xe2eae6
+00e2ea84  66 83 ff ff                    cmp      di, -1
+00e2ea88  74 14                          je       0xe2ea9e  ; ->0xe2ea9e
+00e2ea8a  0f b7 c7                       movzx    eax, di
+00e2ea8d  0f 57 d2                       xorps    xmm2, xmm2
+00e2ea90  f3 0f 2a d0                    cvtsi2ss xmm2, eax
+00e2ea94  f3 0f 59 15 f4 d7 40 06        mulss    xmm2, dword ptr [rip + 0x640d7f4]  ; rip->0x723c290
+00e2ea9c  eb 08                          jmp      0xe2eaa6  ; ->0xe2eaa6
+00e2ea9e  f3 0f 10 15 b6 aa d8 05        movss    xmm2, dword ptr [rip + 0x5d8aab6]  ; rip->0x6bb955c
+00e2eaa6  48 8b 94 24 c0 03 00 00        mov      rdx, qword ptr [rsp + 0x3c0]
+00e2eaae  0f b6 7c 24 5b                 movzx    edi, byte ptr [rsp + 0x5b]
+00e2eab3  41 89 f9                       mov      r9d, edi
+00e2eab6  e8 25 22 30 00                 call     0x1130ce0
+00e2eabb  0f 57 c0                       xorps    xmm0, xmm0
+00e2eabe  0f 2e f0                       ucomiss  xmm6, xmm0
+00e2eac1  0f 96 c0                       setbe    al
+00e2eac4  40 08 f8                       or       al, dil
+00e2eac7  a8 01                          test     al, 1
+00e2eac9  75 1b                          jne      0xe2eae6  ; ->0xe2eae6
+00e2eacb  48 8b 96 f0 0c 00 00           mov      rdx, qword ptr [rsi + 0xcf0]
+00e2ead2  4c 8b 84 24 c0 03 00 00        mov      r8, qword ptr [rsp + 0x3c0]
+00e2eada  49 8b 48 58                    mov      rcx, qword ptr [r8 + 0x58]
+00e2eade  0f 28 de                       movaps   xmm3, xmm6
+00e2eae1  e8 da 11 59 ff                 call     0x3bfcc0
+00e2eae6  f3 0f 11 33                    movss    dword ptr [rbx], xmm6
+00e2eaea  48 8b 8c 24 c0 00 00 00        mov      rcx, qword ptr [rsp + 0xc0]
+00e2eaf2  48 85 c9                       test     rcx, rcx
+00e2eaf5  74 05                          je       0xe2eafc  ; ->0xe2eafc

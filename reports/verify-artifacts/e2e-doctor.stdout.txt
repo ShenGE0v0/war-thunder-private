@@ -1,0 +1,280 @@
+{
+  "command": "doctor",
+  "ok": true,
+  "exitCode": 0,
+  "timestamp": "2026-12-17T19:19:11.4487363+08:00",
+  "ready": true,
+  "effectivePort": 55714,
+  "host": "127.0.0.1",
+  "healthUrl": "http://127.0.0.1:55714/_wto/health",
+  "configPath": "<VERIFY_TMP>\\verify-config.json",
+  "checks": [
+    {
+      "id": "powershell",
+      "status": "ok",
+      "message": "PowerShell 7.7.0",
+      "details": {
+        "version": "7.7.0",
+        "required": "7+"
+      }
+    },
+    {
+      "id": "os",
+      "status": "ok",
+      "message": "Windows x64: Microsoft Windows NT 10.0.26300.0",
+      "details": {
+        "isWindows": true,
+        "is64Bit": true
+      }
+    },
+    {
+      "id": "node",
+      "status": "ok",
+      "message": "Node v26.7.0����� v24+��",
+      "details": {
+        "path": "C:\\Users\\<USER>\\.hermes\\node\\node.exe",
+        "version": "v26.7.0",
+        "minimumMajor": 24
+      }
+    },
+    {
+      "id": "upstream",
+      "status": "ok",
+      "message": "���� commit bb0d4852fb5482810baa11847ada00836844697b������ bb0d4852�������ű��ļ��뱸",
+      "details": {
+        "path": "<REPO_ROOT>\\upstream\\WT-Offline-official",
+        "actualCommit": "bb0d4852fb5482810baa11847ada00836844697b",
+        "requiredFiles": {
+          "package.json": true,
+          "scripts/build-game-copy.ts": true,
+          "apps/server/src/cli.ts": true,
+          "packages/patcher/src/index.ts": true
+        },
+        "expectedCommit": "bb0d4852fb5482810baa11847ada00836844697b"
+      }
+    },
+    {
+      "id": "node-dependencies",
+      "status": "ok",
+      "message": "���� node_modules �Ѱ�װ",
+      "details": {
+        "path": "<REPO_ROOT>\\upstream\\WT-Offline-official\\node_modules"
+      }
+    },
+    {
+      "id": "native-hook",
+      "status": "ok",
+      "message": "wto_ws.dll ���ڣ�428544 �ֽڣ�",
+      "details": {
+        "path": "<REPO_ROOT>\\upstream\\WT-Offline-official\\build\\native\\wto_ws.dll",
+        "exists": true,
+        "bytes": 428544,
+        "sha256": "d06c52cbbd9e9e6349b094d569aa1f3562c321bf68a0dea23a1873770f85c1c8"
+      }
+    },
+    {
+      "id": "client",
+      "status": "ok",
+      "message": "ԭ��汾 2.63.0.13�������ļ���ϣ 4/4 ƥ��",
+      "details": {
+        "stockGame": "E:\\WarThunder",
+        "exists": true,
+        "expectedVersion": "2.63.0.13",
+        "coreSha256": {
+          "win64/aces.exe": "8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd",
+          "gui.vromfs.bin": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+          "char.vromfs.bin": "dbfe796f86c80016e38f8994431aa1b847bdd22612061eb23963f9911814f2ef",
+          "aces.vromfs.bin": "89287767ed723f46ed9285c110acbb5235f5e8b643a27d5ba5ce7f0effd95bee"
+        },
+        "files": {
+          "win64/aces.exe": {
+            "relativePath": "win64/aces.exe",
+            "expectedSha256": "8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd",
+            "actualSha256": "8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd",
+            "exists": true,
+            "bytes": 138341968,
+            "matches": true
+          },
+          "gui.vromfs.bin": {
+            "relativePath": "gui.vromfs.bin",
+            "expectedSha256": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+            "actualSha256": "e9ac449f51caa75e4d2e308491e19f0be512b33d50b73f75013411874c27b0a1",
+            "exists": true,
+            "bytes": 4565613,
+            "matches": true
+          },
+          "char.vromfs.bin": {
+            "relativePath": "char.vromfs.bin",
+            "expectedSha256": "dbfe796f86c80016e38f8994431aa1b847bdd22612061eb23963f9911814f2ef",
+            "actualSha256": "dbfe796f86c80016e38f8994431aa1b847bdd22612061eb23963f9911814f2ef",
+            "exists": true,
+            "bytes": 1209828,
+            "matches": true
+          },
+          "aces.vromfs.bin": {
+            "relativePath": "aces.vromfs.bin",
+            "expectedSha256": "89287767ed723f46ed9285c110acbb5235f5e8b643a27d5ba5ce7f0effd95bee",
+            "actualSha256": "89287767ed723f46ed9285c110acbb5235f5e8b643a27d5ba5ce7f0effd95bee",
+            "exists": true,
+            "bytes": 20550621,
+            "matches": true
+          }
+        },
+        "gameVersion": "2.63.0.13",
+        "versionMatches": true
+      }
+    },
+    {
+      "id": "patches",
+      "status": "ok",
+      "message": "����������: exe 14 / GUI 50 / native 23������ƥ��=True",
+      "details": {
+        "path": "<REPO_ROOT>\\compat\\patches-263",
+        "exists": true,
+        "summary": {
+          "exePatches": 14,
+          "guiPatches": 50,
+          "nativeModules": 23,
+          "gameVersions": [
+            "2.61.0.37",
+            "2.61.0.43",
+            "2.61.0.55",
+            "2.61.0.58",
+            "2.61.0.64",
+            "2.61.0.66",
+            "2.61.0.69",
+            "2.63.0.11",
+            "2.63.0.13"
+          ]
+        },
+        "expectedCounts": {
+          "exe": 14,
+          "gui": 50,
+          "native": 23
+        },
+        "countsMatch": true,
+        "targetVersionRecordExists": true,
+        "targetVersionRecordPath": "<REPO_ROOT>\\compat\\patches-263\\versions\\2.63.0.13.jsonc"
+      }
+    },
+    {
+      "id": "compatibility",
+      "status": "ok",
+      "message": "exe 14/14��GUI 50/50��native 23/23��δ����/����ȱʧ 0 ��",
+      "details": {
+        "ready": true,
+        "checked": true,
+        "gameVersion": "2.63.0.13",
+        "patchTotals": {
+          "exe": 14,
+          "gui": 50,
+          "native": 23
+        },
+        "applied": {
+          "exe": 14,
+          "gui": 50,
+          "native": 23
+        },
+        "unavailableCount": 0,
+        "unavailable": {},
+        "essentialBlockers": [],
+        "error": null
+      }
+    },
+    {
+      "id": "paths",
+      "status": "ok",
+      "message": "·������ͨ��ֻ�������ɾУ��",
+      "details": {
+        "gameCopy": "<VERIFY_TMP>\\game-copy",
+        "dataDir": "<VERIFY_TMP>\\data",
+        "stockGame": "E:\\WarThunder",
+        "patches": "<REPO_ROOT>\\compat\\patches-263"
+      }
+    },
+    {
+      "id": "disk",
+      "status": "ok",
+      "message": "���ÿռ� dataDir: 108.42 GiB��gameCopy: 108.42 GiB�����Ҫ�� 4 GiB��",
+      "details": {
+        "dataDir": {
+          "totalBytes": 1000186310656,
+          "freeBytes": 116413288448,
+          "root": "E:\\",
+          "freeGiB": 108.42
+        },
+        "gameCopy": {
+          "totalBytes": 1000186310656,
+          "freeBytes": 116413288448,
+          "root": "E:\\",
+          "freeGiB": 108.42
+        }
+      }
+    },
+    {
+      "id": "port",
+      "status": "ok",
+      "message": "�˿� 55714 ����",
+      "details": {
+        "listeners": [],
+        "port": 55714
+      }
+    },
+    {
+      "id": "server",
+      "status": "info",
+      "message": "������ֹͣ����״̬�ļ��������˵�δ��Ӧ��",
+      "details": {
+        "pid": null,
+        "state": "stopped",
+        "port": 55714
+      }
+    },
+    {
+      "id": "game-copy",
+      "status": "info",
+      "message": "��δ������Ϸ������build ����ͨ��Ԥ���ٴ���",
+      "details": {
+        "path": "<VERIFY_TMP>\\game-copy",
+        "markerExists": false,
+        "markerValid": false,
+        "markerError": null
+      }
+    },
+    {
+      "id": "updater-processes",
+      "status": "warn",
+      "message": "��⵽�ٷ�������/����������Ϸ���������У�����������ǰ�����������˳�: gjagent[32828]",
+      "details": {
+        "processes": [
+          {
+            "ProcessName": "gjagent",
+            "Id": 32828
+          }
+        ]
+      }
+    }
+  ],
+  "compatibility": {
+    "ready": true,
+    "checked": true,
+    "gameVersion": "2.63.0.13",
+    "patchTotals": {
+      "exe": 14,
+      "gui": 50,
+      "native": 23
+    },
+    "applied": {
+      "exe": 14,
+      "gui": 50,
+      "native": 23
+    },
+    "unavailableCount": 0,
+    "unavailable": {},
+    "essentialBlockers": [],
+    "error": null
+  },
+  "errors": [],
+  "warnings": []
+}
+

@@ -1,0 +1,43 @@
+// Supply the player's decal slot limit (2 or 4) on the LocalMP host (native/wto-net/src/local_mp_loadout.c).
+// Why the exe: ChangeUnitReflection leaves the slot limit at 0 when built locally by the host, and no server message sets it.
+// Without it: vehicles spawned on the LocalMP host cannot display extra premium or mark-of-distinction decal slots; kept separate from local_mp_loadout so signature drift never blocks spawning.
+{
+  "module": "local_mp_decal_slots",
+  "features": ["K-Extra decal slots"],
+  "requires": ["local_mp_loadout"],
+  "sites": {
+    // Native spawn setup reads the global settings pointer and option byte, passes econ_state,
+    // unit name and option byte to the eligibility check, then computes 2 + 2 * result.
+    // Wildcards: RIP settings global, settings option offset, string SSO offsets, call target.
+    // Captures: settings (rel32), option (u32), eligible (rel32).
+    // 2.61.0.37: 0xccfae9; 2.61.0.66: 0xcd39a9; 2.61.0.71: 0xcd37e9.
+    "decal_slot_rule": {
+      "variants": [
+        {
+          "written_for": "2.61.0.71",
+          "locate": {
+            "method": "signature",
+            "pattern": "48 8b 05 ?? ?? ?? ?? 44 0f b6 80 ?? ?? ?? ?? 80 7e ?? 00 79 04 4c 8b 6e ?? 4c 89 e1 4c 89 ea e8 ?? ?? ?? ?? 0f b6 c0 8d 14 45 02 00 00 00",
+            "captures": {
+              "settings": { "offset": 3, "type": "rel32" },
+              "option": { "offset": 11, "type": "u32" },
+              "eligible": { "offset": 32, "type": "rel32" }
+            }
+          }
+        },
+        {
+          "written_for": "2.63.0.11",
+          "locate": {
+            "method": "signature",
+            "pattern": "48 8b 05 ?? ?? ?? ?? 44 0f b6 80 ?? ?? ?? ?? 80 7e ?? 00 79 04 4c 8b 6e ?? 4c 89 e1 4c 89 ea e8 ?? ?? ?? ?? 0f b6 c0 8d 04 45 02 00 00 00",
+            "captures": {
+              "settings": { "offset": 3, "type": "rel32" },
+              "option": { "offset": 11, "type": "u32" },
+              "eligible": { "offset": 32, "type": "rel32" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

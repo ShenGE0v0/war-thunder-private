@@ -1,0 +1,304 @@
+--- stock/scripts/respawn/respawn.nut
++++ patched/scripts/respawn/respawn.nut
+@@ -385,6 +385,7 @@
+   spareChoice = null
+ 
+   lastRequestData = null
++  wtoLastBackup = null
+   lastSpawnUnitName = ""
+   requestInProgress = false
+   isSilentRequestPending = false
+@@ -2029,8 +2030,40 @@
+     this.doSelectAircraftSkipAmmo(requestData)
+   }
+ 
++  function getWtoBackupSourceForRequest(requestData) {
++    let getSource = require("%scripts/respawn/respawnState.nut")?.getWtoBackupSource
++    return getSource == null ? null : getSource(requestData.idInCountry, getAircraftByName(requestData.name))
++  }
++
++  function getWtoBackupToken(requestData, source) {
++    if (source == null)
++      return ""
++    if (source == "vehicle")
++      return "vehicle"
++    let uid = requestData.spareUid
++    if (source == "daily")
++      return uid == DAILY_FREE_SPARE_UID ? uid : null
++    if (source == "item" && uid != "" && uid != DAILY_FREE_SPARE_UID) {
++      let unit = getAircraftByName(requestData.name)
++      if (getUniversalSparesForUnit(unit).findvalue(@(item) item.uids.contains(uid)) != null)
++        return uid
++    }
++    return null
++  }
++
+   function openRespawnSpareWndIfNeeded(requestData) {
+-    if (requestData.spareUid != "")
++    let wtoSource = this.getWtoBackupSourceForRequest(requestData)
++    if (wtoSource == "") {
++      showInfoMsgBox(loc("crew_not_available"), "crew_not_available")
++      return true
++    }
++    if (wtoSource == "vehicle") {
++      this.universalSpareUidForRespawn = ""
++      requestData.spareUid = ""
++      return false
++    }
++    if ((wtoSource == null && requestData.spareUid != "")
++      || (wtoSource != null && this.getWtoBackupToken(requestData, wtoSource) != null))
+       return false
+ 
+     let crew = this.getCurCrew()
+@@ -2038,8 +2071,8 @@
+       return false
+ 
+     let unit = getAircraftByName(requestData.name)
+-    let canUseOnlyDailySpares = canUseOnlyDailyFreeSpares(crew.idInCountry)
+-    if (!canUseOnlyDailySpares && !isRespawnWithUniversalSpare(crew, unit))
++    let canUseOnlyDailySpares = wtoSource == "daily" || (wtoSource == null && canUseOnlyDailyFreeSpares(crew.idInCountry))
++    if (wtoSource == null && !canUseOnlyDailySpares && !isRespawnWithUniversalSpare(crew, unit))
+       return false
+ 
+     let spares = getRespawnSpares(unit, canUseOnlyDailySpares)
+@@ -2287,7 +2320,10 @@
+       return { text = loc("multiplayer/noRageTokens"), id = "not_enought_score" }
+ 
+     if (this.missionRules.isSpawnDelayEnabled && this.isRespawn) {
+-      let slotDelay = this.getInterpolatedSlotDelay(crew.idInCountry, this.curRespawnBase.id)
++      let wtoDelay = "getLocalRespawnDelay" in respawnBases
++        ? respawnBases.getLocalRespawnDelay(unit.name, this.curRespawnBase)
++        : null
++      let slotDelay = wtoDelay ?? this.getInterpolatedSlotDelay(crew.idInCountry, this.curRespawnBase.id)
+       if (slotDelay > 0) {
+         let text = loc("multiplayer/slotDelay", { time = time.secondsToString(slotDelay) })
+         return { text = text, id = "wait_for_slot_delay" }
+@@ -2328,14 +2364,126 @@
+     return totalNuclearYield > getAllowedNuclearYield(missionInfo)
+   }
+ 
++  function sendWtoAircraftAndWeaponRequest(requestData, isSilent = false) {
++    let wtoNdb = require("nestdb")
++    if (!wtoNdb.ndbExists(["wto", "activeBattle"])) {
++      this.wtoLastBackup = null
++      return requestAircraftAndWeaponWithSpare(requestData, requestData.idInCountry,
++        requestData.respBaseId, requestData.spareUid)
++    }
++    let wtoBattle = wtoNdb.ndbTryRead(["wto", "activeBattle"])
++    let wtoGuiRespawn = require("guiRespawn")
++    let wtoChardRes = require("chardResearch")
++    let wtoUnitName = requestData?.name ?? ""
++    local wtoExtraSlot = null
++    foreach (slot in (wtoBattle?.extraBattleSlots ?? [])) {
++      if (slot?.unitName == wtoUnitName) {
++        wtoExtraSlot = slot
++        break
++      }
++    }
++    if ((wtoExtraSlot?.forceWeapon ?? "") != "")
++      requestData.weapon = wtoExtraSlot.forceWeapon
++    let wtoSlotMods = wtoExtraSlot?.modifications ?? []
++    let wtoUnit = getAircraftByName(wtoUnitName) ?? this.getCurSlotUnit()
++    let wtoGlobalModsBlk = require("blkGetters").get_modifications_blk()?.modifications
++    let wtoUnitModsBlk = wtoUnitName != ""
++      ? require("%scripts/unit/unitParams.nut").getFullUnitBlk(wtoUnitName)?.modifications
++      : null
++    // Only the bulletMod belts chosen in this spawn request may enter enabledMods; sending every
++    // unlocked belt lets the last belt in wpcost.blk (usually stealth) overwrite single-belt guns.
++    let wtoSelectedBullets = {}
++    for (local wtoBi = 0; wtoBi < BULLETS_SETS_QUANTITY; wtoBi++) {
++      let wtoBulName = requestData?[$"bullets{wtoBi}"] ?? ""
++      if (wtoBulName != "")
++        wtoSelectedBullets[wtoBulName] <- true
++    }
++    let wtoModNames = []
++    let wtoSeenMods = {}
++    foreach (wtoMod in (wtoUnit?.getModifications() ?? [])) {
++      let wtoName = wtoMod?.name ?? ""
++      if (wtoName != "" && !(wtoName in wtoSeenMods)) {
++        wtoSeenMods[wtoName] <- true
++        wtoModNames.append(wtoName)
++      }
++    }
++    if (wtoUnitModsBlk != null) {
++      for (local wtoMi = 0; wtoMi < wtoUnitModsBlk.blockCount(); wtoMi++) {
++        let wtoName = wtoUnitModsBlk.getBlock(wtoMi).getBlockName()
++        if (wtoName != "" && !(wtoName in wtoSeenMods)) {
++          wtoSeenMods[wtoName] <- true
++          wtoModNames.append(wtoName)
++        }
++      }
++    }
++    let wtoEnabledMods = []
++    let wtoDisabledMods = []
++    foreach (wtoModName in wtoModNames) {
++      let wtoIsEnabled = wtoExtraSlot == null
++        ? wtoChardRes.shopIsModificationEnabled(wtoUnitName, wtoModName)
++        : (wtoExtraSlot?.allModifications == true || wtoSlotMods.contains(wtoModName))
++      let wtoGlobalModBlk = wtoGlobalModsBlk?.getBlockByName(wtoModName)
++      let wtoUnitModBlk = wtoUnitModsBlk?.getBlockByName(wtoModName)
++      let wtoHasBulletMod = (wtoUnitModBlk?.getBlockByName("effects")?.paramExists("bulletMod") ?? false)
++        || (wtoGlobalModBlk?.getBlockByName("effects")?.paramExists("bulletMod") ?? false)
++      if (wtoHasBulletMod) {
++        if (wtoIsEnabled && (wtoModName in wtoSelectedBullets))
++          wtoEnabledMods.append(wtoModName)
++        continue
++      }
++      // Match UnitModifications::initFromSave / initFromLists: invertEnableLogic mods encode stock
++      // penalties in effects{} and must move to disabledMods once enabled; normal unequipped mods
++      // only enter disabledMods when they define disableModEffects{}.
++      local wtoInvert = wtoGlobalModBlk?.getBool("invertEnableLogic", false) ?? false
++      if (wtoUnitModBlk != null)
++        wtoInvert = wtoUnitModBlk.getBool("invertEnableLogic", wtoInvert)
++      let wtoHasDisableEffects = wtoUnitModBlk?.getBlockByName("disableModEffects") != null
++        || wtoGlobalModBlk?.getBlockByName("disableModEffects") != null
++      if (wtoInvert) {
++        if (wtoIsEnabled)
++          wtoDisabledMods.append(wtoModName)
++        else
++          wtoEnabledMods.append(wtoModName)
++      }
++      else if (wtoIsEnabled)
++        wtoEnabledMods.append(wtoModName)
++      else if (wtoHasDisableEffects)
++        wtoDisabledMods.append(wtoModName)
++    }
++    let wtoBlk = DataBlock()
++    wtoBlk.enabledMods = ";".join(wtoEnabledMods)
++    wtoBlk.disabledMods = ";".join(wtoDisabledMods)
++    wtoBlk.isSilentPreview = isSilent ? "1" : "0"
++    // Keep backup metadata off requestData so checkReady()'s u.isEqual(lastRequestData, getSelectedRequestData()) stays true.
++    local wtoBackupToken = null
++    if (!isSilent) {
++      let source = this.getWtoBackupSourceForRequest(requestData)
++      let backup = this.getWtoBackupToken(requestData, source)
++      if (backup == null)
++        return -1
++      if (backup != "") {
++        wtoBackupToken = backup
++        wtoBlk.wtoBackup = backup
++      }
++      if (source == "vehicle") {
++        this.universalSpareUidForRespawn = ""
++        requestData.spareUid = ""
++      }
++    }
++    let wtoTaskId = wtoGuiRespawn.requestAircraftAndWeaponWithSlots(requestData, requestData.idInCountry,
++      requestData.respBaseId, requestData.spareUid, wtoBlk, DataBlock())
++    if (wtoTaskId >= 0)
++      this.wtoLastBackup = wtoBackupToken
++    return wtoTaskId
++  }
++
+   function requestAircraftAndWeapon(requestData) {
+     if (this.requestInProgress)
+       return
+ 
+     this.aircraftCallbackPending = true
+-    set_aircraft_accepted_cb(this, this.aircraftAcceptedCb);
+-    let _taskId = requestAircraftAndWeaponWithSpare(requestData, requestData.idInCountry,
+-      requestData.respBaseId, requestData.spareUid)
++    set_aircraft_accepted_cb(this, this.aircraftAcceptedCb)
++    let _taskId = this.sendWtoAircraftAndWeaponRequest(requestData, false)
+     if (_taskId < 0) {
+       set_aircraft_accepted_cb(null, null)
+       this.aircraftCallbackPending = false
+@@ -2363,9 +2511,8 @@
+       return
+ 
+     this.aircraftCallbackPending = true
+-    set_aircraft_accepted_cb(this, this.silentAircraftAcceptedCb);
+-    let _taskId = requestAircraftAndWeaponWithSpare(requestData, requestData.idInCountry,
+-      requestData.respBaseId, requestData.spareUid)
++    set_aircraft_accepted_cb(this, this.silentAircraftAcceptedCb)
++    let _taskId = this.sendWtoAircraftAndWeaponRequest(requestData, true)
+     if (_taskId < 0) {
+       set_aircraft_accepted_cb(null, null)
+       this.aircraftCallbackPending = false
+@@ -2619,7 +2766,13 @@
+       tooltip = this.isSpectate ? tooltipText : "".concat(tooltipText, tooltipEndText)
+       hasEnterKey = !this.isSpectate
+     }
+-    this.selectBtnText = this.applyText
++    local mainBtnText = this.applyText
++    if (!this.stayOnRespScreen && this.readyForRespawn && this.isApplyPressed) {
++      let countdown = get_mp_respawn_countdown()
++      if (countdown > 0)
++        mainBtnText = "".concat(mainBtnText, loc("ui/parentheses/space", { text = "".concat(countdown, loc("mainmenu/seconds")) }))
++    }
++    this.selectBtnText = mainBtnText
+     this.updateSelectButton()
+     setRespawnSlotbarFields({ spawnButton = crew == null || !this.canChangeAircraft ? null
+       : { text = removeTextareaTags(battleBtnText), isActive, style } })
+@@ -2871,6 +3024,19 @@
+   }
+ 
+   function doRespawn() {
++    let request = this.lastRequestData
++    let source = request == null ? null : this.getWtoBackupSourceForRequest(request)
++    if (source != null) {
++      let backup = this.getWtoBackupToken(request, source)
++      if (backup == null || this.wtoLastBackup != backup) {
++        this.lastRequestData = null
++        this.wtoLastBackup = null
++        this.isApplyPressed = false
++        this.checkReady()
++        this.doSelectAircraft()
++        return
++      }
++    }
+     log("doRespawnPlayer called")
+     this.doRespawnCalled = doRespawnPlayer()
+     if (!this.doRespawnCalled) {
+@@ -2885,7 +3051,8 @@
+     broadcastEvent("PlayerSpawn", this.lastRequestData)
+     if (this.lastRequestData) {
+       if (this.lastRequestData.spareUid != "") {
+-        markUsedItemCount(itemType.UNIVERSAL_SPARE, this.lastRequestData.spareUid)
++        if (this.wtoLastBackup == null)
++          markUsedItemCount(itemType.UNIVERSAL_SPARE, this.lastRequestData.spareUid)
+         this.universalSpareUidForRespawn = ""
+       }
+       this.lastSpawnUnitName = this.lastRequestData.name
+@@ -2931,15 +3098,20 @@
+     let currentIdInCountry = this.getCurCrew()?.idInCountry
+     let respawnBaseId = this.curRespawnBase?.id ?? 0
+     let syncRecvTime = getSpawnDelayTimesRecvTime()
++    let wtoHasDelays = "hasLocalRespawnDelays" in respawnBases && respawnBases.hasLocalRespawnDelays()
+     foreach (crew in crews) {
+       let idInCountry = crew.idInCountry
+       let cacheKey = $"{idInCountry}_{respawnBaseId}"
+-      let curSlotDelay = get_slot_delay_by_slot(idInCountry, respawnBaseId)
++      let wtoDelay = wtoHasDelays
++        ? respawnBases.getLocalRespawnDelay(getCrewUnit(crew)?.name, this.curRespawnBase)
++        : null
++      let curSlotDelay = wtoDelay ?? get_slot_delay_by_slot(idInCountry, respawnBaseId)
++      let slotRecvTime = wtoDelay == null ? syncRecvTime : get_time_msec()
+       local slotDelayChanged = false
+       if (!(cacheKey in this.slotDelayDataCached)) {
+         this.slotDelayDataCached[cacheKey] <- {
+           slotDelay = curSlotDelay
+-          updateTime = curSlotDelay >= 0 ? syncRecvTime : 0
++          updateTime = curSlotDelay >= 0 ? slotRecvTime : 0
+         }
+         slotDelayChanged = curSlotDelay >= 0
+       }
+@@ -2947,7 +3119,7 @@
+         let slotDelayData = this.slotDelayDataCached[cacheKey]
+         if (slotDelayData.slotDelay != curSlotDelay) {
+           slotDelayData.slotDelay = curSlotDelay
+-          slotDelayData.updateTime = syncRecvTime
++          slotDelayData.updateTime = slotRecvTime
+           slotDelayChanged = true
+         }
+       }
+@@ -2968,7 +3140,8 @@
+     if (!crew)
+       return
+     let crewId = crew.idInCountry
+-    let syncRecvTime = getSpawnDelayTimesRecvTime()
++    let wtoHasDelays = "hasLocalRespawnDelays" in respawnBases && respawnBases.hasLocalRespawnDelays()
++    let syncRecvTime = wtoHasDelays ? (get_time_msec() / 1000).tointeger() : getSpawnDelayTimesRecvTime()
+     let prevState = this.lastRespawnBaseLockState
+     if (prevState != null && prevState.crewId == crewId && prevState.recvTime == syncRecvTime)
+       return

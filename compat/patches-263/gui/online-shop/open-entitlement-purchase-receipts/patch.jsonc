@@ -1,0 +1,23 @@
+// Queue each saved purchase once per handler and acknowledge it after its receipt opens.
+// Why the client: one refresh can return several purchases before the price table is available.
+// Without it: repeated purchases or products missing from the catalogue lose their unread notification.
+{
+  "id": "online-shop/open-entitlement-purchase-receipts",
+  "title": "Acknowledge each purchase after its receipt opens",
+  "features": [
+    "G-Store",
+    "G-Premium account"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/userlog/userlogdata.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+=== local_mp_players / mplayer_init_matching @ RVA 0x61b150 ===
+bytes: 41 56 56 57 55 53 48 81 ec e0 00 00 00 48 89 d7 48 89 ce 48 89 91 a0 0c 00 00 48 8d 8c 24 88 00 00 00 0f 57 c0 0f 11 84
+0061b150: 41 56                            push r14
+0061b152: 56                               push rsi
+0061b153: 57                               push rdi
+0061b154: 55                               push rbp
+0061b155: 53                               push rbx
+0061b156: 48 81 ec e0 00 00 00             sub rsp, 0xe0
+0061b15d: 48 89 d7                         mov rdi, rdx
+0061b160: 48 89 ce                         mov rsi, rcx
+0061b163: 48 89 91 a0 0c 00 00             mov qword ptr [rcx + 0xca0], rdx
+0061b16a: 48 8d 8c 24 88 00 00 00          lea rcx, [rsp + 0x88]
+0061b172: 0f 57 c0                         xorps xmm0, xmm0
+0061b175: 0f 11 84 24 b8 00 00 00          movups xmmword ptr [rsp + 0xb8], xmm0
+
+=== local_mp_players / mplayer_clear_before_lobby @ RVA 0x6160b0 ===
+bytes: 41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 98 00 00 00 0f 29 b4 24 80 00 00 00 48 89 ce 83 b9 1c 0c 00 00 00 0f 85 5f
+006160b0: 41 57                            push r15
+006160b2: 41 56                            push r14
+006160b4: 41 55                            push r13
+006160b6: 41 54                            push r12
+006160b8: 56                               push rsi
+006160b9: 57                               push rdi
+006160ba: 55                               push rbp
+006160bb: 53                               push rbx
+006160bc: 48 81 ec 98 00 00 00             sub rsp, 0x98
+006160c3: 0f 29 b4 24 80 00 00 00          movaps xmmword ptr [rsp + 0x80], xmm6
+006160cb: 48 89 ce                         mov rsi, rcx
+006160ce: 83 b9 1c 0c 00 00 00             cmp dword ptr [rcx + 0xc1c], 0
+
+=== local_mp_players / mplayer_used_spares(inherited) @ RVA 0x616b39 ===
+bytes: 83 be 20 05 00 00 00 74 1e 48 8d 8e 00 05 00 00 4c 8d 44 24 30 48 89 f2 e8 9a 90 93 02 8b 44 24
+00616b39: 83 be 20 05 00 00 00             cmp dword ptr [rsi + 0x520], 0
+00616b40: 74 1e                            je 0x616b60
+00616b42: 48 8d 8e 00 05 00 00             lea rcx, [rsi + 0x500]
+00616b49: 4c 8d 44 24 30                   lea r8, [rsp + 0x30]
+00616b4e: 48 89 f2                         mov rdx, rsi
+00616b51: e8 9a 90 93 02                   call 0x2f4fbf0
+00616b56: 8b 44 24 30                      mov eax, dword ptr [rsp + 0x30]
+00616b5a: 89 86 20 05 00 00                mov dword ptr [rsi + 0x520], eax
+00616b60: c7 44 24 30 ff ff ff ff          mov dword ptr [rsp + 0x30], 0xffffffff
+00616b68: 83 be f8 04 00 00 ff             cmp dword ptr [rsi + 0x4f8], -1
+00616b6f: 74 1e                            je 0x616b8f
+00616b71: 48 8d 8e d8 04 00 00             lea rcx, [rsi + 0x4d8]
+
+=== local_mp_ground_ai / ground_ai_mission_binding @ RVA 0xb3c750 ===
+bytes: 48 8d 15 88 ed c2 06 4c 8d 05 6c ed c2 06 e8 cd fc f4 02 80 8e 20 01 00 00 04 48 8d 05 7f a2 0c 06 48 89 06 48 8d 05 45 ff ff ff 48 89 86 98 01 00 00 48 8b 03 48 89 86 a0 01 00 00 48 8b 43 08
+00b3c750: 48 8d 15 88 ed c2 06             lea rdx, [rip + 0x6c2ed88]
+00b3c757: 4c 8d 05 6c ed c2 06             lea r8, [rip + 0x6c2ed6c]
+00b3c75e: e8 cd fc f4 02                   call 0x3a8c430
+00b3c763: 80 8e 20 01 00 00 04             or byte ptr [rsi + 0x120], 4
+00b3c76a: 48 8d 05 7f a2 0c 06             lea rax, [rip + 0x60ca27f]
+00b3c771: 48 89 06                         mov qword ptr [rsi], rax
+00b3c774: 48 8d 05 45 ff ff ff             lea rax, [rip - 0xbb]
+00b3c77b: 48 89 86 98 01 00 00             mov qword ptr [rsi + 0x198], rax
+00b3c782: 48 8b 03                         mov rax, qword ptr [rbx]
+00b3c785: 48 89 86 a0 01 00 00             mov qword ptr [rsi + 0x1a0], rax
+00b3c78c: 48 8b 43 08                      mov rax, qword ptr [rbx + 8]
+00b3c790: 48 89 86 78 01 00 00             mov qword ptr [rsi + 0x178], rax
+
+=== local_mp_ground_ai / ground_ai_move_annotation @ RVA 0xae0f63 ===
+bytes: 48 b8 69 6e 61 63 74 69 76 65 48 89 44 24 30 c6 44 24 38 00 c6 44 24 67 0f 48 89 44 24 50 c6 44 24 58 00 48 8b 8b 90 01 00 00 e8 6e 87 f3 ff 48 89 84 24 80 00 00 00 4c 89 74 24 20 48 8d 54 24 50 4c 8d 44 24 30 48 89 d9 41 b9 51 00 00 00 e8 99 ac 00 03
+00ae0f63: 48 b8 69 6e 61 63 74 69 76 65    movabs rax, 0x6576697463616e69
+00ae0f6d: 48 89 44 24 30                   mov qword ptr [rsp + 0x30], rax
+00ae0f72: c6 44 24 38 00                   mov byte ptr [rsp + 0x38], 0
+00ae0f77: c6 44 24 67 0f                   mov byte ptr [rsp + 0x67], 0xf
+00ae0f7c: 48 89 44 24 50                   mov qword ptr [rsp + 0x50], rax
+00ae0f81: c6 44 24 58 00                   mov byte ptr [rsp + 0x58], 0
+00ae0f86: 48 8b 8b 90 01 00 00             mov rcx, qword ptr [rbx + 0x190]
+00ae0f8d: e8 6e 87 f3 ff                   call 0xa19700
+00ae0f92: 48 89 84 24 80 00 00 00          mov qword ptr [rsp + 0x80], rax
+00ae0f9a: 4c 89 74 24 20                   mov qword ptr [rsp + 0x20], r14
+00ae0f9f: 48 8d 54 24 50                   lea rdx, [rsp + 0x50]
+00ae0fa4: 4c 8d 44 24 30                   lea r8, [rsp + 0x30]
+
+=== local_mp_atgm_launch / atgm_weapon_update_binding @ RVA 0xc877b0 ===
+bytes: 48 8d 15 8c e1 a5 06 4c 8d 05 99 dd b7 06 e8 6d 4c e0 02 80 8e 20 01 00 00 04 48 8d 05 4f 72 f8 05 48 89 06 48 8d 05 b5 ff ff ff 48 89 86 98 01 00 00 48 8b 03 48 89 86 a0 01 00 00 48 8b 43 08
+00c877b0: 48 8d 15 8c e1 a5 06             lea rdx, [rip + 0x6a5e18c]
+00c877b7: 4c 8d 05 99 dd b7 06             lea r8, [rip + 0x6b7dd99]
+00c877be: e8 6d 4c e0 02                   call 0x3a8c430
+00c877c3: 80 8e 20 01 00 00 04             or byte ptr [rsi + 0x120], 4
+00c877ca: 48 8d 05 4f 72 f8 05             lea rax, [rip + 0x5f8724f]
+00c877d1: 48 89 06                         mov qword ptr [rsi], rax
+00c877d4: 48 8d 05 b5 ff ff ff             lea rax, [rip - 0x4b]
+00c877db: 48 89 86 98 01 00 00             mov qword ptr [rsi + 0x198], rax
+00c877e2: 48 8b 03                         mov rax, qword ptr [rbx]
+00c877e5: 48 89 86 a0 01 00 00             mov qword ptr [rsi + 0x1a0], rax
+00c877ec: 48 8b 43 08                      mov rax, qword ptr [rbx + 8]
+00c877f0: 48 89 86 78 01 00 00             mov qword ptr [rsi + 0x178], rax
+
+=== local_mp_nav_boundary / nav_boundary_binding @ RVA 0xb3fbc0 ===
+bytes: 48 8d 15 59 97 d3 06 4c 8d 05 a0 b4 b3 06 e8 5d c8 f4 02 80 8e 20 01 00 00 04 48 8d 05 4f 70 0c 06 48 89 06 48 8d 05 75 ff ff ff 48 89 86 98 01 00 00 48 8b 03 48 89 86 a0 01 00 00 48 8b 43 08
+00b3fbc0: 48 8d 15 59 97 d3 06             lea rdx, [rip + 0x6d39759]
+00b3fbc7: 4c 8d 05 a0 b4 b3 06             lea r8, [rip + 0x6b3b4a0]
+00b3fbce: e8 5d c8 f4 02                   call 0x3a8c430
+00b3fbd3: 80 8e 20 01 00 00 04             or byte ptr [rsi + 0x120], 4
+00b3fbda: 48 8d 05 4f 70 0c 06             lea rax, [rip + 0x60c704f]
+00b3fbe1: 48 89 06                         mov qword ptr [rsi], rax
+00b3fbe4: 48 8d 05 75 ff ff ff             lea rax, [rip - 0x8b]
+00b3fbeb: 48 89 86 98 01 00 00             mov qword ptr [rsi + 0x198], rax
+00b3fbf2: 48 8b 03                         mov rax, qword ptr [rbx]
+00b3fbf5: 48 89 86 a0 01 00 00             mov qword ptr [rsi + 0x1a0], rax
+00b3fbfc: 48 8b 43 08                      mov rax, qword ptr [rbx + 8]
+00b3fc00: 48 89 86 78 01 00 00             mov qword ptr [rsi + 0x178], rax
+
+=== local_mp_decal_slots / decal_slot_rule @ RVA 0xdf8699 ===
+bytes: 48 8b 05 60 22 25 07 44 0f b6 80 30 20 00 00 80 7e 6f 00 79 04 4c 8b 6e 58 4c 89 e1 4c 89 ea e8 23 1a bc ff 0f b6 c0 8d 04 45 02 00 00 00 89 86 74 03 00 00
+00df8699: 48 8b 05 60 22 25 07             mov rax, qword ptr [rip + 0x7252260]
+00df86a0: 44 0f b6 80 30 20 00 00          movzx r8d, byte ptr [rax + 0x2030]
+00df86a8: 80 7e 6f 00                      cmp byte ptr [rsi + 0x6f], 0
+00df86ac: 79 04                            jns 0xdf86b2
+00df86ae: 4c 8b 6e 58                      mov r13, qword ptr [rsi + 0x58]
+00df86b2: 4c 89 e1                         mov rcx, r12
+00df86b5: 4c 89 ea                         mov rdx, r13
+00df86b8: e8 23 1a bc ff                   call 0x9ba0e0
+00df86bd: 0f b6 c0                         movzx eax, al
+00df86c0: 8d 04 45 02 00 00 00             lea eax, [rax*2 + 2]
+00df86c7: 89 86 74 03 00 00                mov dword ptr [rsi + 0x374], eax
+00df86cd: 4c 89 f1                         mov rcx, r14
+
+=== local_mp_damage_notifications / avionics_damage @ RVA 0x1101d40 ===
+bytes: 41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 88 00 00 00 0f 29 74 24 70 48 89 ce 83 fa 0c 0f 87 d8 09 00 00 89 d0 48 8d 0d 9f dd 15 06 48 63 04 81 48 01 c8 ff e0 48 8b 46 08 8b 88 94 00 00 00
+01101d40: 41 57                            push r15
+01101d42: 41 56                            push r14
+01101d44: 41 55                            push r13
+01101d46: 41 54                            push r12
+01101d48: 56                               push rsi
+01101d49: 57                               push rdi
+01101d4a: 55                               push rbp
+01101d4b: 53                               push rbx
+01101d4c: 48 81 ec 88 00 00 00             sub rsp, 0x88
+01101d53: 0f 29 74 24 70                   movaps xmmword ptr [rsp + 0x70], xmm6
+01101d58: 48 89 ce                         mov rsi, rcx
+01101d5b: 83 fa 0c                         cmp edx, 0xc
+
+=== local_mp_damage_notifications / avionics_exit_optic(inherited) @ RVA 0x1101f9c ===
+bytes: 48 81 c1 28 0b 00 00 89 d3 ba 01 00 00 00 41 b0 01 e8 ae e6 63 00 89 da e9 08 07 00 00 4c 8b 76
+01101f9c: 48 81 c1 28 0b 00 00             add rcx, 0xb28
+01101fa3: 89 d3                            mov ebx, edx
+01101fa5: ba 01 00 00 00                   mov edx, 1
+01101faa: 41 b0 01                         mov r8b, 1
+01101fad: e8 ae e6 63 00                   call 0x1740660
+01101fb2: 89 da                            mov edx, ebx
+01101fb4: e9 08 07 00 00                   jmp 0x11026c1
+01101fb9: 4c 8b 76 08                      mov r14, qword ptr [rsi + 8]
+01101fbd: 48 8b 05 f4 69 f4 06             mov rax, qword ptr [rip + 0x6f469f4]
+01101fc4: 48 8b 0d 15 d1 f1 06             mov rcx, qword ptr [rip + 0x6f1d115]
+01101fcb: 48 85 c9                         test rcx, rcx
+01101fce: 0f 84 a1 03 00 00                je 0x1102375
+
+=== local_mp_loadout / refl_targeting @ RVA 0x11290bc ===
+bytes: f3 0f 10 82 dc 00 00 00 f3 0f 11 44 24 40 f3 0f 10 8e 98 0a 00 00 0f 2e
+011290bc: f3 0f 10 82 dc 00 00 00          movss xmm0, dword ptr [rdx + 0xdc]
+011290c4: f3 0f 11 44 24 40                movss dword ptr [rsp + 0x40], xmm0
+011290ca: f3 0f 10 8e 98 0a 00 00          movss xmm1, dword ptr [rsi + 0xa98]
+011290d2: 0f 2e c8                         ucomiss xmm1, xmm0
+011290d5: 74 25                            je 0x11290fc
+011290d7: 48 8d 8e 78 0a 00 00             lea rcx, [rsi + 0xa78]
+011290de: 4c 8d 44 24 40                   lea r8, [rsp + 0x40]
+011290e3: 48 89 f2                         mov rdx, rsi
+011290e6: e8 05 6b e2 01                   call 0x2f4fbf0
+011290eb: 48 89 fa                         mov rdx, rdi
+011290ee: f3 0f 10 44 24 40                movss xmm0, dword ptr [rsp + 0x40]
+011290f4: f3 0f 11 86 98 0a 00 00          movss dword ptr [rsi + 0xa98], xmm0
+
+=== local_mp_loadout / refl_vertical_targeting @ RVA 0x11290fc ===
+bytes: 0f b6 82 e1 00 00 00 88 44 24 40 38 86 c0 0a 00 00 74 22 48 8d 8e a0 0a
+011290fc: 0f b6 82 e1 00 00 00             movzx eax, byte ptr [rdx + 0xe1]
+01129103: 88 44 24 40                      mov byte ptr [rsp + 0x40], al
+01129107: 38 86 c0 0a 00 00                cmp byte ptr [rsi + 0xac0], al
+0112910d: 74 22                            je 0x1129131
+0112910f: 48 8d 8e a0 0a 00 00             lea rcx, [rsi + 0xaa0]
+01129116: 4c 8d 44 24 40                   lea r8, [rsp + 0x40]
+0112911b: 48 89 f2                         mov rdx, rsi
+0112911e: e8 cd 6a e2 01                   call 0x2f4fbf0
+01129123: 48 89 fa                         mov rdx, rdi
+01129126: 0f b6 44 24 40                   movzx eax, byte ptr [rsp + 0x40]
+0112912b: 88 86 c0 0a 00 00                mov byte ptr [rsi + 0xac0], al
+01129131: f3 0f 10 82 e4 00 00 00          movss xmm0, dword ptr [rdx + 0xe4]
+
+=== local_mp_loadout / refl_bomb_fuse @ RVA 0x1129131 ===
+bytes: f3 0f 10 82 e4 00 00 00 f3 0f 11 44 24 40 f3 0f 10 8e e8 0a 00 00 0f 2e
+01129131: f3 0f 10 82 e4 00 00 00          movss xmm0, dword ptr [rdx + 0xe4]
+01129139: f3 0f 11 44 24 40                movss dword ptr [rsp + 0x40], xmm0
+0112913f: f3 0f 10 8e e8 0a 00 00          movss xmm1, dword ptr [rsi + 0xae8]
+01129147: 0f 2e c8                         ucomiss xmm1, xmm0
+0112914a: 74 25                            je 0x1129171
+0112914c: 48 8d 8e c8 0a 00 00             lea rcx, [rsi + 0xac8]
+01129153: 4c 8d 44 24 40                   lea r8, [rsp + 0x40]
+01129158: 48 89 f2                         mov rdx, rsi
+0112915b: e8 90 6a e2 01                   call 0x2f4fbf0
+01129160: 48 89 fa                         mov rdx, rdi
+01129163: f3 0f 10 44 24 40                movss xmm0, dword ptr [rsp + 0x40]
+01129169: f3 0f 11 86 e8 0a 00 00          movss dword ptr [rsi + 0xae8], xmm0
+
+=== local_mp_loadout / change_req_bullets @ RVA 0x33d9ff ===
+bytes: 48 8b be 68 f6 00 00 48 8b 9e 70 f6 00 00 48 39 df 0f 85 b7 01 00 00 48 85 ff 74 08 48 89 f9 e8 1d 5b a2 02 48 8d 8e 40
+0033d9ff: 48 8b be 68 f6 00 00             mov rdi, qword ptr [rsi + 0xf668]
+0033da06: 48 8b 9e 70 f6 00 00             mov rbx, qword ptr [rsi + 0xf670]
+0033da0d: 48 39 df                         cmp rdi, rbx
+0033da10: 0f 85 b7 01 00 00                jne 0x33dbcd
+0033da16: 48 85 ff                         test rdi, rdi
+0033da19: 74 08                            je 0x33da23
+0033da1b: 48 89 f9                         mov rcx, rdi
+0033da1e: e8 1d 5b a2 02                   call 0x2d63540
+0033da23: 48 8d 8e 40 f6 00 00             lea rcx, [rsi + 0xf640]
+0033da2a: e8 f1 50 ba 02                   call 0x2ee2b20
+0033da2f: 48 8d 8e 20 f6 00 00             lea rcx, [rsi + 0xf620]
+0033da36: e8 e5 50 ba 02                   call 0x2ee2b20
+
+=== local_mp_hit_feedback / hit_mark_send @ RVA 0x205fe80 ===
+bytes: 48 8d 15 a6 a3 73 05 66 48 0f 6e ca 66 0f 7f 8c 24 f0 00 00 00 66 0f 7f 84 24 00 01 00 00 c7 84 24 b0 00 00 00 04 00 00
+0205fe80: 48 8d 15 a6 a3 73 05             lea rdx, [rip + 0x573a3a6]
+0205fe87: 66 48 0f 6e ca                   movq xmm1, rdx
+0205fe8c: 66 0f 7f 8c 24 f0 00 00 00       movdqa xmmword ptr [rsp + 0xf0], xmm1
+0205fe95: 66 0f 7f 84 24 00 01 00 00       movdqa xmmword ptr [rsp + 0x100], xmm0
+0205fe9e: c7 84 24 b0 00 00 00 04 00 00 00 mov dword ptr [rsp + 0xb0], 4
+0205fea9: 4c 8d 15 10 2c a4 05             lea r10, [rip + 0x5a42c10]
+0205feb0: 4c 89 94 24 a0 00 00 00          mov qword ptr [rsp + 0xa0], r10
+0205feb8: 4c 8d 94 24 d0 00 00 00          lea r10, [rsp + 0xd0]
+0205fec0: 4c 89 94 24 c8 00 00 00          mov qword ptr [rsp + 0xc8], r10
+0205fec8: 0f 10 00                         movups xmm0, xmmword ptr [rax]
+0205fecb: 48 8d 44 24 70                   lea rax, [rsp + 0x70]
+0205fed0: 48 89 44 24 40                   mov qword ptr [rsp + 0x40], rax
+
+=== local_mp_hit_feedback / hit_mark_send.call @ RVA 0x205ff17 ===
+bytes: e8 54 ae c9 02 0f 57 c0
+0205ff17: e8 54 ae c9 02                   call 0x4cfad70
+0205ff1c: 0f 57 c0                         xorps xmm0, xmm0
+0205ff1f: 48 81 c4 18 01 00 00             add rsp, 0x118
+0205ff26: c3                               ret 
+0205ff27: cc                               int3 
+0205ff28: cc                               int3 
+0205ff29: cc                               int3 
+0205ff2a: cc                               int3 
+
+=== local_mp_nuke / mission_vars_value @ RVA 0x12fc286 ===
+bytes: 49 8d 4f 08 4d 85 ff 48 8d 05 3c 4c d5 06 48 0f 44 c8 48 89
+012fc286: 49 8d 4f 08                      lea rcx, [r15 + 8]
+012fc28a: 4d 85 ff                         test r15, r15
+012fc28d: 48 8d 05 3c 4c d5 06             lea rax, [rip + 0x6d54c3c]
+012fc294: 48 0f 44 c8                      cmove rcx, rax
+012fc298: 48 89 8c 24 a0 01 00 00          mov qword ptr [rsp + 0x1a0], rcx
+012fc2a0: 48 89 8c 24 70 01 00 00          mov qword ptr [rsp + 0x170], rcx
+012fc2a8: 4c 8d 7e 08                      lea r15, [rsi + 8]
+012fc2ac: 4c 8d 35 fa fb 66 06             lea r14, [rip + 0x666fbfa]
+012fc2b3: 49 89 dc                         mov r12, rbx
+012fc2b6: 66 2e 0f 1f 84 00 00 00 00 00    nop word ptr cs:[rax + rax]
+012fc2c0: 49 8b 4f f8                      mov rcx, qword ptr [r15 - 8]
+012fc2c4: 4c 89 f2                         mov rdx, r14
+
+##### captured targets / related #####
+=== bind action thunk @ RVA 0xb3c6c0 ===
+41 56 56 57 53 48 83 ec 28 48 8b 05 e8 c2 50 07 48 85 c0 74 60 48 89 d6
+00b3c6c0: 41 56                            push r14
+00b3c6c2: 56                               push rsi
+00b3c6c3: 57                               push rdi
+00b3c6c4: 53                               push rbx
+00b3c6c5: 48 83 ec 28                      sub rsp, 0x28
+00b3c6c9: 48 8b 05 e8 c2 50 07             mov rax, qword ptr [rip + 0x750c2e8]
+00b3c6d0: 48 85 c0                         test rax, rax
+00b3c6d3: 74 60                            je 0xb3c735
+
+=== nav inside fn @ RVA 0xb3fbb0 ===
+56 57 53 48 83 ec 30 4c 89 c7 48 89 d3 48 89 ce 48 8d 15 59 97 d3 06 4c
+00b3fbb0: 56                               push rsi
+00b3fbb1: 57                               push rdi
+00b3fbb2: 53                               push rbx
+00b3fbb3: 48 83 ec 30                      sub rsp, 0x30
+00b3fbb7: 4c 89 c7                         mov rdi, r8
+00b3fbba: 48 89 d3                         mov rbx, rdx
+00b3fbbd: 48 89 ce                         mov rsi, rcx
+00b3fbc0: 48 8d 15 59 97 d3 06             lea rdx, [rip + 0x6d39759]
+
+=== atgm thunk @ RVA 0xc87790 ===
+e9 3b a3 95 00 cc cc cc cc cc cc cc cc cc cc cc 56 57 53 48 83 ec 30 4c
+00c87790: e9 3b a3 95 00                   jmp 0x15e1ad0
+00c87795: cc                               int3 
+00c87796: cc                               int3 
+00c87797: cc                               int3 
+00c87798: cc                               int3 
+00c87799: cc                               int3 
+00c8779a: cc                               int3 
+00c8779b: cc                               int3 
+
+=== hit_mark send @ RVA 0x4cfad70 ===
+41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec d8 00 00 00 4c 89 ce 44 89
+04cfad70: 41 57                            push r15
+04cfad72: 41 56                            push r14
+04cfad74: 41 55                            push r13
+04cfad76: 41 54                            push r12
+04cfad78: 56                               push rsi
+04cfad79: 57                               push rdi
+04cfad7a: 55                               push rbp
+04cfad7b: 53                               push rbx
+
+=== decal eligible @ RVA 0x9ba0e0 ===
+56 57 53 48 81 ec 40 01 00 00 b3 01 45 84 c0 0f 84 a8 02 00 00 48 89 d7
+009ba0e0: 56                               push rsi
+009ba0e1: 57                               push rdi
+009ba0e2: 53                               push rbx
+009ba0e3: 48 81 ec 40 01 00 00             sub rsp, 0x140
+009ba0ea: b3 01                            mov bl, 1
+009ba0ec: 45 84 c0                         test r8b, r8b
+009ba0ef: 0f 84 a8 02 00 00                je 0x9ba39d
+009ba0f5: 48 89 d7                         mov rdi, rdx
+
+=== avionics exit optic target @ RVA 0x1740660 ===
+41 56 56 57 55 53 48 83 ec 20 0f b6 05 b9 19 91 06 41 89 c1 41 f6 d1 83
+01740660: 41 56                            push r14
+01740662: 56                               push rsi
+01740663: 57                               push rdi
+01740664: 55                               push rbp
+01740665: 53                               push rbx
+01740666: 48 83 ec 20                      sub rsp, 0x20
+0174066a: 0f b6 05 b9 19 91 06             movzx eax, byte ptr [rip + 0x69119b9]
+01740671: 41 89 c1                         mov r9d, eax

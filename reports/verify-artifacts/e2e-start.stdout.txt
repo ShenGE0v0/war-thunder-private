@@ -1,0 +1,28 @@
+{
+  "command": "start",
+  "ok": true,
+  "exitCode": 0,
+  "alreadyRunning": false,
+  "state": "running",
+  "healthy": true,
+  "pid": 14764,
+  "port": 55714,
+  "healthUrl": "http://127.0.0.1:55714/_wto/health",
+  "health": {
+    "url": "http://127.0.0.1:55714/_wto/health",
+    "app": "wto-server",
+    "error": null,
+    "healthy": true,
+    "statusCode": 200,
+    "pid": 14764
+  },
+  "listeners": [
+    "127.0.0.1:55714"
+  ],
+  "loopbackOnly": true,
+  "stdoutLog": "<VERIFY_TMP>\\logs\\server-20261217-191944-909.out.log",
+  "stderrLog": "<VERIFY_TMP>\\logs\\server-20261217-191944-909.err.log",
+  "stateFile": "<VERIFY_TMP>\\state\\server.json",
+  "message": "�ܹܱ��ط�����������ͨ��������飬PID 14764"
+}
+

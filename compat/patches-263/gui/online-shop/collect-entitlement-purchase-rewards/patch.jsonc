@@ -1,0 +1,23 @@
+// Collect entitlement purchases per user log entry so every purchase opens its own receipt.
+// Why the client: the stock scan merges purchases of the same entitlement that arrive in one refresh.
+// Without it: repeated purchases in one profile update are under-reported.
+{
+  "id": "online-shop/collect-entitlement-purchase-rewards",
+  "title": "Track entitlement purchases by user log",
+  "features": [
+    "G-Store",
+    "G-Premium account"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/userlog/userlogdata.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

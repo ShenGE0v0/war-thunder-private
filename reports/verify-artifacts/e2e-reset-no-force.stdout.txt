@@ -1,0 +1,8 @@
+{
+  "command": "reset",
+  "ok": false,
+  "exitCode": 2,
+  "message": "reset ���������Ŀ¼��������ʽ�ṩ -Force",
+  "error": "reset ���������Ŀ¼��������ʽ�ṩ -Force"
+}
+

@@ -1,0 +1,59 @@
+--- upstream/WT-Offline-official/patches/exe/battle/allow-local-host-player-respawn/patch.jsonc
++++ compat/patches-263/exe/battle/allow-local-host-player-respawn/patch.jsonc
+@@ -29,6 +29,25 @@
+         "bytes": "eb 35",
+         "expect_original": "72 35"
+       }
++    },
++    // 2.63.0.13: same 0xf02f UnitRespawnRequest branch, now at 0x117daf3; the Unit's local-player
++    // pointer moved from +0xf98 to +0xf10 and the two respawn-state fields from +0xbf8/+0xbf4 to
++    // +0xc08/+0xc04. The game-mode test at +49 is still jb +0x35 (0x117db24), so the jmp edit stays identical.
++    {
++      "written_for": "2.63.0.13",
++      "locate": {
++        "method": "signature",
++        "section": ".text",
++        "pattern": "48 89 d9 e8 ?? ?? ?? ?? 84 c0 0f 84 ?? ?? ?? ?? 48 83 3d ?? ?? ?? ?? 00 0f 84 ?? ?? ?? ?? 8b 05 ?? ?? ?? ?? 83 c0 fd 49 8b 95 10 0f 00 00 83 f8 02 72 ?? 0f b6 4a 08 83 ba 08 0c 00 00 00 79 ?? 83 ba 04 0c 00 00 00 0f 88 ?? ?? ?? ?? ba 06 00 00 00 e8 ?? ?? ?? ?? 4c 89 e9 b2 01 e8 ?? ?? ?? ?? e9 ?? ?? ?? ?? 31 d2"
++      },
++      "edit": {
++        "offset": 49,
++        "asm": [
++          "jmp 0x37"
++        ],
++        "bytes": "eb 35",
++        "expect_original": "72 35"
++      }
+     }
+   ]
+ }
+--- upstream/WT-Offline-official/patches/exe/startup/skip-resource-archive-signature-check/patch.jsonc
++++ compat/patches-263/exe/startup/skip-resource-archive-signature-check/patch.jsonc
+@@ -29,6 +29,28 @@
+         "bytes": "b0 01 c3",
+         "expect_original": "41 57 41"
+       }
++    },
++    // 2.63.0.13: check_vromfs_dump_signature moved to 0x3d22c10 (bounds 0x3d22c10..0x3d23679).
++    // The parser was refactored into a call to 0x3d21ea0, so the old entry prologue no longer matches;
++    // this 0x60-byte entry signature is the new stack frame (0x148) plus the start of the checker setup.
++    // The checker still returns a bool in ebp/eax (mov bpl, 1 at 0x3d2352b, failure paths zero ebp),
++    // so making it return success at entry preserves the resource archive mount path.
++    {
++      "written_for": "2.63.0.13",
++      "locate": {
++        "method": "signature",
++        "section": ".text",
++        "pattern": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 48 01 00 00 4c 89 c7 49 89 d6 48 89 ce 48 8b 0d ?? ?? ?? ?? 48 89 8c 24 d0 00 00 00 48 8b 01 ba 00 40 00 00 ff 50 18 48 89 c3 48 89 84 24 c8 00 00 00 48 b8 00 40 00 00 00 40 00 00 48 89 84 24 d8 00 00 00"
++      },
++      "edit": {
++        "offset": 0,
++        "asm": [
++          "mov al, 1",
++          "ret"
++        ],
++        "bytes": "b0 01 c3",
++        "expect_original": "41 57 41"
++      }
+     }
+   ]
+ }

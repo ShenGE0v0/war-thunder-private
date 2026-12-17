@@ -1,0 +1,83 @@
+--- stock/scripts/userlog/userlog.nut
++++ patched/scripts/userlog/userlog.nut
+@@ -73,6 +73,7 @@
+   logs = null 
+   listObj = null
+   curPage = null
++  localBattleReplays = null
+ 
+   nextLogId = 0
+   logsPerPage = 10
+@@ -140,6 +141,7 @@
+     if (!page)
+       return
+     this.curPage = page
++    this.localBattleReplays = null
+ 
+     this.fullLogs = getUserLogsList(this.curPage)
+     this.logs = this.fullLogs.filter(@(p) !p?.isDubTrophy)
+@@ -193,10 +195,28 @@
+     this.guiScene.setUpdatesEnabled(true, true)
+   }
+ 
++  function addLocalReplayLink(logObj, rowData) {
++    let sessionId = logObj?.wtoSessionId
++    if (logObj.type != EULT_SESSION_RESULT || sessionId == null)
++      return
++
++    if (this.localBattleReplays == null) {
++      let replayScreen = require("%scripts/replays/replayScreen.nut")
++      this.localBattleReplays = replayScreen?.getLocalBattleReplays?() ?? {}
++    }
++    if (!(sessionId in this.localBattleReplays))
++      return
++
++    let link = format("button { talign:t='left'; text:t='#mainmenu/btnViewReplay'; logIdx:t='%d'; "
++      + "on_click:t='onViewLocalBattleReplay'; underline{} }", logObj.idx)
++    rowData.descriptionBlk <- link + (rowData?.descriptionBlk ?? "")
++  }
++
+   function fillLog(logObj) {
+     let rowName =$"row{logObj.idx}"
+     let rowObj = this.listObj.findObject(rowName)
+     let rowData = getUserlogViewData(logObj, this.ugcAllowed)
++    this.addLocalReplayLink(logObj, rowData)
+     if ((rowData?.descriptionBlk ?? "") != "")
+       rowData.hasExpandImg <- true
+     let viewBlk = handyman.renderCached(this.logRowTplName, rowData)
+@@ -359,6 +379,35 @@
+       return
+ 
+     actionByLogType?[logObj.type](logObj)
++  }
++
++  function onViewLocalBattleReplay(obj) {
++    let logIdx = to_integer_safe(obj?.logIdx, -1)
++    let startReplay = function() {
++      if (!isInMenu.get() || !checkObj(this.scene))
++        return
++
++      let logObj = this.logs?.findvalue(@(entry) entry.idx == logIdx)
++      if (logObj?.type != EULT_SESSION_RESULT || logObj?.wtoSessionId == null)
++        return
++
++      let replayScreen = require("%scripts/replays/replayScreen.nut")
++      // The recording may have been renamed or deleted since the log was opened.
++      this.localBattleReplays = replayScreen?.getLocalBattleReplays?() ?? {}
++      let replay = this.localBattleReplays?[logObj.wtoSessionId]
++      if (replay == null) {
++        this.initPage(this.curPage)
++        return
++      }
++
++      replayScreen?.viewLocalBattleReplay?(replay, function() {
++        require("%scripts/mainmenu/guiStartMainmenu.nut").gui_start_mainmenu()
++        let { loadHandler } = require("%scripts/baseGuiHandlerManagerWT.nut")
++        let { get_gui_handler } = require("%scripts/sqDagui/framework/gui_handlers.nut")
++        loadHandler(get_gui_handler("UserLogHandler"))
++      })
++    }.bindenv(this)
++    this.checkedNewFlight(@() defer(startReplay))
+   }
+ 
+   function copyToClipboard() {

@@ -1,0 +1,17 @@
+{
+  "title": "追击横向目标",
+  "description": "A 队 T-34 按正常 AI 往城里推进；前方约 140 m 有一辆不开火的 IV 号 H 以 7 m/s 来回横穿。看行进中开火、短停和扳机的减速请求（计划 3.6、4.5）。",
+  "level": "avg_poland",
+  "mission": "poland_Dom",
+  "variant": "arcade",
+  "seed": 1,
+  "timeLimit": 120,
+  "teams": [
+    { "army": 1, "vehicles": [
+      { "name": "ussr_t_34_1941", "spawn": [1330, 2100, 0] }
+    ] },
+    { "army": 2, "vehicles": [
+      { "name": "germ_pzkpfw_IV_ausf_H", "spawn": [1470, 1960, 90], "control": "route", "route": [[1470, 2300], [1470, 1960]], "speedMps": 7, "loop": true, "fire": false }
+    ] }
+  ]
+}

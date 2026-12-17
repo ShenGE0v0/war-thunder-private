@@ -1,0 +1,23 @@
+// Render Premium Account gifts that carry their own awarded duration.
+// Why the client: packs can grant a duration that is not sold as a separate product.
+// Without it: receipts omit Premium Account days granted by a pack.
+{
+  "id": "online-shop/show-direct-entitlement-gifts",
+  "title": "Render awarded Premium Account days in purchase receipts",
+  "features": [
+    "G-Store",
+    "G-Premium account"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/onlineshop/entitlementview.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

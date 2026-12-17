@@ -1,0 +1,29 @@
+--- stock/scripts/flightmenu/flightmenulogic.nut
++++ patched/scripts/flightmenu/flightmenulogic.nut
+@@ -161,13 +161,15 @@
+   disableOrders()
+   quit_to_debriefing()
+   interrupt_multiplayer(true)
+-  HudBattleLog.reset()
++  // The LocalMP debriefing can still show this log after the host has stopped.
++  if (require("nestdb").ndbTryRead(["wto", "activeBattle"]) == null)
++    HudBattleLog.reset()
+   resumeFlightMenuRaw(owner)
+ }
+ 
+ function sendDisconnectMessage(owner) {
+   broadcastEvent("PlayerQuitMission")
+-  if (is_multiplayer()) {
++  if (is_multiplayer() && !is_mplayer_host()) {
+     leave_mp_session()
+     resumeFlightMenuRaw(owner)
+   }
+@@ -184,7 +186,7 @@
+   }
+   else if (get_mission_status() == MISSION_STATUS_RUNNING) {
+     local text = ""
+-    if (is_mplayer_host())
++    if (is_mplayer_host() && get_game_mode() != GM_DOMINATION)
+       text = loc("flightmenu/questionQuitMissionHost")
+     else if (get_game_mode() == GM_DOMINATION) {
+       let misBlk = get_current_mission_info_cached()

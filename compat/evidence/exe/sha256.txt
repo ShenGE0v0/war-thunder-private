@@ -1,0 +1,4 @@
+8d611a766daed57562f81c5ec3febbd5a83c1b87229b78008b9d17654d7c74dd  E:\WarThunder\win64\aces.exe
+dd250c265cd3440165f09fb72fbdfab397cb80dd9931e6ee0b422b0eecca1501  compat\patches-263\exe\battle\allow-local-host-player-respawn\patch.jsonc
+87f5bc9005f72342bc0d752f3e8c586fb828e578a837461913e5ad7995bcc5fd  compat\patches-263\exe\startup\skip-resource-archive-signature-check\patch.jsonc
+a74e5c66b6a3653a7725426dbda5638a57cdfb51f6f57f6f9c6f83bc997c1e1d  tools\agents\exe-adapter\verify_official.py

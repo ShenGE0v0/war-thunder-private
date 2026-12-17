@@ -1,0 +1,253 @@
+{
+  "targetVersion": "2.63.0.13",
+  "result": "PASS: exactly one applicable variant per patch, all 2.63.0.13; every edit hit exactly once in sequence",
+  "patches": [
+    {
+      "id": "battle/open-replay-from-battle-log",
+      "chosen": "2.63.0.13",
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "file": "scripts/userlog/userlog.nut",
+          "applicable": false,
+          "reason": "edit 2: 2 hits",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 16,
+              "hits": 1
+            },
+            {
+              "edit": 2,
+              "chars": 23,
+              "hits": 2
+            }
+          ]
+        },
+        {
+          "written_for": "2.63.0.13",
+          "file": "scripts/userlog/userlog.nut",
+          "applicable": true,
+          "reason": "",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 16,
+              "hits": 1
+            },
+            {
+              "edit": 2,
+              "chars": 130,
+              "hits": 1
+            },
+            {
+              "edit": 3,
+              "chars": 176,
+              "hits": 1
+            },
+            {
+              "edit": 4,
+              "chars": 30,
+              "hits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battle/pass-spawn-modifications-blk",
+      "chosen": "2.63.0.13",
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "file": "scripts/respawn/respawn.nut",
+          "applicable": false,
+          "reason": "edit 2: 0 hits",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 49,
+              "hits": 1
+            },
+            {
+              "edit": 2,
+              "chars": 1386,
+              "hits": 0
+            }
+          ]
+        },
+        {
+          "written_for": "2.63.0.13",
+          "file": "scripts/respawn/respawn.nut",
+          "applicable": true,
+          "reason": "",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 49,
+              "hits": 1
+            },
+            {
+              "edit": 2,
+              "chars": 1580,
+              "hits": 1
+            },
+            {
+              "edit": 3,
+              "chars": 406,
+              "hits": 1
+            },
+            {
+              "edit": 4,
+              "chars": 58,
+              "hits": 1
+            },
+            {
+              "edit": 5,
+              "chars": 128,
+              "hits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battle/quit-local-host-to-debriefing",
+      "chosen": "2.63.0.13",
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "file": "scripts/flightmenu/flightmenu.nut",
+          "applicable": false,
+          "reason": "edit 1: 0 hits",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 723,
+              "hits": 0
+            }
+          ]
+        },
+        {
+          "written_for": "2.63.0.13",
+          "file": "scripts/flightmenu/flightmenulogic.nut",
+          "applicable": true,
+          "reason": "",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 698,
+              "hits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battle/report-local-battle-settlement",
+      "chosen": "2.63.0.13",
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "file": "scripts/debriefing/debriefingmodal.nut",
+          "applicable": false,
+          "reason": "edit 1: 0 hits",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 106,
+              "hits": 0
+            }
+          ]
+        },
+        {
+          "written_for": "2.63.0.13",
+          "file": "scripts/debriefing/debriefingmodal.nut",
+          "applicable": true,
+          "reason": "",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 99,
+              "hits": 1
+            },
+            {
+              "edit": 2,
+              "chars": 64,
+              "hits": 1
+            },
+            {
+              "edit": 3,
+              "chars": 52,
+              "hits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battle/scoreboard-team-country-flags",
+      "chosen": "2.63.0.13",
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "file": "scripts/statistics/mpstatistics.nut",
+          "applicable": false,
+          "reason": "edit 1: 0 hits",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 217,
+              "hits": 0
+            }
+          ]
+        },
+        {
+          "written_for": "2.63.0.13",
+          "file": "scripts/statistics/mpstatisticsmodel.nut",
+          "applicable": true,
+          "reason": "",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 207,
+              "hits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battle/stabilize-respawn-countdown-button",
+      "chosen": "2.63.0.13",
+      "variants": [
+        {
+          "written_for": "2.61.0.37",
+          "file": "scripts/respawn/respawn.nut",
+          "applicable": false,
+          "reason": "edit 1: 0 hits",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 158,
+              "hits": 0
+            }
+          ]
+        },
+        {
+          "written_for": "2.63.0.13",
+          "file": "scripts/respawn/respawn.nut",
+          "applicable": true,
+          "reason": "",
+          "edits": [
+            {
+              "edit": 1,
+              "chars": 160,
+              "hits": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

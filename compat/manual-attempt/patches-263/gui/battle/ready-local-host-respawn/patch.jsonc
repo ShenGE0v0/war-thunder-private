@@ -1,0 +1,23 @@
+// Mark the economic state ready on a LocalMP host and re-check the spawn bases, so the respawn screen opens.
+// Why the client: misloadingstate.nut waits for on_update_es_from_host, which only the battle server's sync
+// packet raises; a LocalMP host sends no such packet to itself.
+// Without it: the battle stays on "Waiting for the server..." and the crew list never appears.
+{
+  "id": "battle/ready-local-host-respawn",
+  "title": "Open the respawn screen on a LocalMP host",
+  "features": [
+    "K-Spawn score and respawns"
+  ],
+  "variants": [
+    {
+      "written_for": "2.61.0.37",
+      "file": "scripts/respawn/misloadingstate.nut",
+      "edits": [
+        {
+          "find": "find.nut",
+          "replace": "replace.nut"
+        }
+      ]
+    }
+  ]
+}

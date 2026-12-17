@@ -1,0 +1,341 @@
+func 0x1128cd0 .. 0x1129316
+1128cd0: push     r15                                     
+1128cd2: push     r14                                     
+1128cd4: push     rsi                                     
+1128cd5: push     rdi                                     
+1128cd6: push     rbp                                     
+1128cd7: push     rbx                                     
+1128cd8: sub      rsp, 0x88                               
+1128cdf: mov      rsi, rcx                                
+1128ce2: mov      eax, dword ptr [rcx + 0x90]             
+1128ce8: test     al, 0x10                                
+1128cea: jne      0x1128d54                                ; -> 0x1128d54
+1128cec: cmp      byte ptr [rsi + 0xe92], 0               
+1128cf3: jne      0x1128d54                                ; -> 0x1128d54
+1128cf5: mov      rax, qword ptr [rip + 0x6f1fcbc]         ; -> 0x80489b8  [.data]
+1128cfc: movzx    eax, byte ptr [rax + 0xf3]              
+1128d03: movzx    ecx, byte ptr [rip + 0x6f0abb1]          ; -> 0x80338bb  [.data]
+1128d0a: or       al, cl                                  
+1128d0c: test     al, 1                                   
+1128d0e: je       0x1128d54                                ; -> 0x1128d54
+1128d10: mov      rax, qword ptr [rip + 0x6ef63c9]         ; -> 0x801f0e0  [.data]
+1128d17: test     rax, rax                                
+1128d1a: je       0x1128dcc                                ; -> 0x1128dcc
+1128d20: cmp      byte ptr [rax + 0x60], 0                
+1128d24: jne      0x1128dcc                                ; -> 0x1128dcc
+1128d2a: mov      r9, qword ptr [rip + 0x6ef3ebf]          ; -> 0x801cbf0  [.data]
+1128d31: test     r9, r9                                  
+1128d34: je       0x1128dcc                                ; -> 0x1128dcc
+1128d3a: mov      r10d, dword ptr [r9 + 0x780]            
+1128d41: cmp      r10d, 2                                 
+1128d45: je       0x1128d54                                ; -> 0x1128d54
+1128d47: mov      r9d, dword ptr [r9 + 0x780]             
+1128d4e: cmp      r9d, 3                                  
+1128d52: jne      0x1128dcc                                ; -> 0x1128dcc
+1128d54: mov      eax, dword ptr [rsi + 0x90]             
+1128d5a: lea      rcx, [rip + 0x6690e50]                   ; -> 0x77b9bb1 'unit already in loading' [.rdata]
+1128d61: cmp      byte ptr [rsi + 0xe92], 0               
+1128d68: lea      rdx, [rip + 0x66b2160]                   ; -> 0x77daecf 'app->isInFlight == false' [.rdata]
+1128d6f: cmovne   rdx, rcx                                
+1128d73: test     al, 0x10                                
+1128d75: cmovne   rdx, rcx                                
+1128d79: movzx    eax, word ptr [rsi + 8]                 
+1128d7d: and      eax, 0x7ff                              
+1128d82: mov      qword ptr [rsp + 0x48], rax             
+1128d87: mov      dword ptr [rsp + 0x40], 3               
+1128d8f: mov      qword ptr [rsp + 0x58], rdx             
+1128d94: mov      dword ptr [rsp + 0x50], 1               
+1128d9c: lea      rdx, [rip + 0x68942cf]                   ; -> 0x79bd072 'ignore changeUnit uid:%d (%s)' [.rdata]
+1128da3: lea      r8, [rsp + 0x40]                        
+1128da8: mov      ecx, 3                                  
+1128dad: mov      r9d, 2                                  
+1128db3: call     0x3dabb10                                ; -> 0x3dabb10
+1128db8: xor      ebx, ebx                                
+1128dba: mov      eax, ebx                                
+1128dbc: add      rsp, 0x88                               
+1128dc3: pop      rbx                                     
+1128dc4: pop      rbp                                     
+1128dc5: pop      rdi                                     
+1128dc6: pop      rsi                                     
+1128dc7: pop      r14                                     
+1128dc9: pop      r15                                     
+1128dcb: ret                                              
+1128dcc: test     cl, 1                                   
+1128dcf: je       0x1128de3                                ; -> 0x1128de3
+1128dd1: mov      ecx, dword ptr [rsi + 0x90]             
+1128dd7: test     ecx, 0x100                              
+1128ddd: jne      0x1128f2a                                ; -> 0x1128f2a
+1128de3: test     rax, rax                                
+1128de6: je       0x1128dee                                ; -> 0x1128dee
+1128de8: cmp      byte ptr [rax + 0x60], 1                
+1128dec: jne      0x1128e0a                                ; -> 0x1128e0a
+1128dee: mov      rcx, qword ptr [rip + 0x6f1fbc3]         ; -> 0x80489b8  [.data]
+1128df5: mov      rcx, qword ptr [rcx + 0x410]            
+1128dfc: test     rcx, rcx                                
+1128dff: je       0x1128e6e                                ; -> 0x1128e6e
+1128e01: cmp      byte ptr [rcx + 0x5e9], 1               
+1128e08: jne      0x1128e6e                                ; -> 0x1128e6e
+1128e0a: movzx    eax, byte ptr [rsi + 0x60]              
+1128e0e: movzx    ecx, word ptr [rsi + 8]                 
+1128e12: and      ecx, 0x7ff                              
+1128e18: mov      edx, dword ptr [rsi + 0x88]             
+1128e1e: mov      qword ptr [rsp + 0x48], rdx             
+1128e23: mov      dword ptr [rsp + 0x40], 3               
+1128e2b: mov      qword ptr [rsp + 0x58], rcx             
+1128e30: mov      dword ptr [rsp + 0x50], 3               
+1128e38: mov      qword ptr [rsp + 0x68], rax             
+1128e3d: mov      dword ptr [rsp + 0x60], 3               
+1128e45: mov      qword ptr [rsp + 0x78], rsi             
+1128e4a: mov      dword ptr [rsp + 0x70], 6               
+1128e52: lea      rdx, [rip + 0x6632bc7]                   ; -> 0x775ba20 'changeUnitAsync: skip unit change on client eid:%0' [.rdata]
+1128e59: lea      r8, [rsp + 0x40]                        
+1128e5e: mov      ecx, 1                                  
+1128e63: mov      r9d, 4                                  
+1128e69: jmp      0x1128db3                                ; -> 0x1128db3
+1128e6e: mov      r9d, dword ptr [rsi + 0x90]             
+1128e75: xor      r10d, r10d                              
+1128e78: bt       r9d, 8                                  
+1128e7d: sbb      r10d, r10d                              
+1128e80: or       r10d, 0xfffffffc                        
+1128e84: and      dword ptr [rdx + 0xd0], r10d            
+1128e8b: test     rcx, rcx                                
+1128e8e: mov      ebp, r8d                                
+1128e91: mov      rdi, rdx                                
+1128e94: je       0x1128ead                                ; -> 0x1128ead
+1128e96: cmp      byte ptr [rcx + 0x5e9], 1               
+1128e9d: jne      0x1128ead                                ; -> 0x1128ead
+1128e9f: cmp      byte ptr [rcx + 0x631], 0               
+1128ea6: jne      0x1128eb6                                ; -> 0x1128eb6
+1128ea8: jmp      0x1129019                                ; -> 0x1129019
+1128ead: test     rax, rax                                
+1128eb0: je       0x1129019                                ; -> 0x1129019
+1128eb6: cmp      dword ptr [rsi + 0x88], 0               
+1128ebd: jne      0x1128ecd                                ; -> 0x1128ecd
+1128ebf: cmp      word ptr [rsi + 0x8c], 0xd              
+1128ec7: jne      0x1129019                                ; -> 0x1129019
+1128ecd: mov      eax, dword ptr [rsi + 0x90]             
+1128ed3: test     eax, 0x1000014                          
+1128ed8: jne      0x1129019                                ; -> 0x1129019
+1128ede: cmp      word ptr [rsi + 0xf08], 4               
+1128ee6: je       0x1129019                                ; -> 0x1129019
+1128eec: mov      rax, qword ptr [rsi]                    
+1128eef: mov      rcx, rsi                                
+1128ef2: call     qword ptr [rax + 0x458]                 
+1128ef8: test     al, al                                  
+1128efa: je       0x1129005                                ; -> 0x1129005
+1128f00: mov      rax, qword ptr [rip + 0x6f219f9]         ; -> 0x804a900  [.data]
+1128f07: cmp      byte ptr [rax + 0x2ced], 1              
+1128f0e: mov      rdx, rdi                                
+1128f11: jne      0x1129019                                ; -> 0x1129019
+1128f17: cmp      qword ptr [rsi + 0x1010], 0             
+1128f1f: jne      0x1129012                                ; -> 0x1129012
+1128f25: jmp      0x1129019                                ; -> 0x1129019
+1128f2a: mov      eax, dword ptr [rip + 0x6f09e4c]         ; -> 0x8032d7c  [.data]
+1128f30: test     eax, eax                                
+1128f32: je       0x1128f9c                                ; -> 0x1128f9c
+1128f34: mov      eax, dword ptr [rip + 0x6f0a24a]         ; -> 0x8033184  [.data]
+1128f3a: test     eax, eax                                
+1128f3c: je       0x1128f9c                                ; -> 0x1128f9c
+1128f3e: mov      eax, dword ptr [rip + 0x6f65818]         ; -> 0x808e75c  [.data]
+1128f44: test     eax, eax                                
+1128f46: je       0x1128f9c                                ; -> 0x1128f9c
+1128f48: test     byte ptr [rdx + 0xd0], 0x40             
+1128f4f: jne      0x1128ff0                                ; -> 0x1128ff0
+1128f55: mov      rax, qword ptr [rsi + 0xf98]            
+1128f5c: mov      rax, qword ptr [rax + 0x10]             
+1128f60: test     rax, rax                                
+1128f63: lea      rcx, [rip + 0x68de1e3]                   ; -> 0x7a0714d  [.rdata]
+1128f6a: cmove    rax, rcx                                
+1128f6e: mov      rdx, qword ptr [rdx + 0x50]             
+1128f72: mov      qword ptr [rsp + 0x48], rax             
+1128f77: mov      dword ptr [rsp + 0x40], 1               
+1128f7f: test     rdx, rdx                                
+1128f82: cmove    rdx, rcx                                
+1128f86: mov      qword ptr [rsp + 0x58], rdx             
+1128f8b: mov      dword ptr [rsp + 0x50], 1               
+1128f93: lea      rdx, [rip + 0x68ade2b]                   ; -> 0x79d6dc5 "Only hangar may change player unit in hangar ('%s'" [.rdata]
+1128f9a: jmp      0x1128fe1                                ; -> 0x1128fe1
+1128f9c: mov      rax, qword ptr [rsi + 0xf98]            
+1128fa3: mov      rax, qword ptr [rax + 0x10]             
+1128fa7: test     rax, rax                                
+1128faa: lea      rcx, [rip + 0x68de19c]                   ; -> 0x7a0714d  [.rdata]
+1128fb1: cmove    rax, rcx                                
+1128fb5: mov      rdx, qword ptr [rdx + 0x50]             
+1128fb9: mov      qword ptr [rsp + 0x48], rax             
+1128fbe: mov      dword ptr [rsp + 0x40], 1               
+1128fc6: test     rdx, rdx                                
+1128fc9: cmove    rdx, rcx                                
+1128fcd: mov      qword ptr [rsp + 0x58], rdx             
+1128fd2: mov      dword ptr [rsp + 0x50], 1               
+1128fda: lea      rdx, [rip + 0x68ade1e]                   ; -> 0x79d6dff 'Attempt to change unit in hangar while dm job is r' [.rdata]
+1128fe1: lea      r8, [rsp + 0x40]                        
+1128fe6: mov      ecx, 1                                  
+1128feb: jmp      0x1128dad                                ; -> 0x1128dad
+1128ff0: mov      rax, qword ptr [rip + 0x6ef60e9]         ; -> 0x801f0e0  [.data]
+1128ff7: test     rax, rax                                
+1128ffa: jne      0x1128de8                                ; -> 0x1128de8
+1129000: jmp      0x1128dee                                ; -> 0x1128dee
+1129005: cmp      qword ptr [rsi + 0x1010], 0             
+112900d: mov      rdx, rdi                                
+1129010: je       0x1129019                                ; -> 0x1129019
+1129012: or       byte ptr [rdx + 0xd0], 8                
+1129019: mov      rax, qword ptr [rip + 0x6f1f998]         ; -> 0x80489b8  [.data]
+1129020: mov      rax, qword ptr [rax + 0x410]            
+1129027: test     rax, rax                                
+112902a: je       0x1129040                                ; -> 0x1129040
+112902c: cmp      byte ptr [rax + 0x5e9], 1               
+1129033: jne      0x1129040                                ; -> 0x1129040
+1129035: cmp      byte ptr [rax + 0x631], 0               
+112903c: jne      0x112904a                                ; -> 0x112904a
+112903e: jmp      0x112905d                                ; -> 0x112905d
+1129040: cmp      qword ptr [rip + 0x6ef6098], 0           ; -> 0x801f0e0  [.data]
+1129048: je       0x112905d                                ; -> 0x112905d
+112904a: mov      eax, dword ptr [rdx + 0xd0]             
+1129050: test     al, 0x20                                
+1129052: jne      0x112905d                                ; -> 0x112905d
+1129054: or       eax, 0x10                               
+1129057: mov      dword ptr [rdx + 0xd0], eax             
+112905d: mov      rax, qword ptr [rsi]                    
+1129060: mov      rcx, rsi                                
+1129063: call     qword ptr [rax + 0x458]                 
+1129069: mov      rdx, rdi                                
+112906c: test     al, al                                  
+112906e: je       0x112907e                                ; -> 0x112907e
+1129070: or       byte ptr [rdx + 0xd1], 4                
+1129077: mov      byte ptr [rdx + 0x1a9], 1               
+112907e: cmp      qword ptr [rip + 0x6ef605a], 0           ; -> 0x801f0e0  [.data]
+1129086: jne      0x11290bc                                ; -> 0x11290bc
+1129088: mov      rax, qword ptr [rsi + 0x9b8]            
+112908f: cmp      byte ptr [rax + 0xe0], 1                
+1129096: jne      0x11290bc                                ; -> 0x11290bc
+1129098: movss    xmm0, dword ptr [rax + 0xdc]            
+11290a0: movss    dword ptr [rdx + 0xdc], xmm0            
+11290a8: movzx    eax, byte ptr [rax + 0xe1]              
+11290af: mov      byte ptr [rdx + 0xe1], al               
+11290b5: mov      byte ptr [rdx + 0xe0], 1                
+11290bc: movss    xmm0, dword ptr [rdx + 0xdc]            
+11290c4: movss    dword ptr [rsp + 0x40], xmm0            
+11290ca: movss    xmm1, dword ptr [rsi + 0xa98]           
+11290d2: ucomiss  xmm1, xmm0                              
+11290d5: je       0x11290fc                                ; -> 0x11290fc
+11290d7: lea      rcx, [rsi + 0xa78]                      
+11290de: lea      r8, [rsp + 0x40]                        
+11290e3: mov      rdx, rsi                                
+11290e6: call     0x2f4fbf0                                ; -> 0x2f4fbf0
+11290eb: mov      rdx, rdi                                
+11290ee: movss    xmm0, dword ptr [rsp + 0x40]            
+11290f4: movss    dword ptr [rsi + 0xa98], xmm0           
+11290fc: movzx    eax, byte ptr [rdx + 0xe1]              
+1129103: mov      byte ptr [rsp + 0x40], al               
+1129107: cmp      byte ptr [rsi + 0xac0], al              
+112910d: je       0x1129131                                ; -> 0x1129131
+112910f: lea      rcx, [rsi + 0xaa0]                      
+1129116: lea      r8, [rsp + 0x40]                        
+112911b: mov      rdx, rsi                                
+112911e: call     0x2f4fbf0                                ; -> 0x2f4fbf0
+1129123: mov      rdx, rdi                                
+1129126: movzx    eax, byte ptr [rsp + 0x40]              
+112912b: mov      byte ptr [rsi + 0xac0], al              
+1129131: movss    xmm0, dword ptr [rdx + 0xe4]            
+1129139: movss    dword ptr [rsp + 0x40], xmm0            
+112913f: movss    xmm1, dword ptr [rsi + 0xae8]           
+1129147: ucomiss  xmm1, xmm0                              
+112914a: je       0x1129171                                ; -> 0x1129171
+112914c: lea      rcx, [rsi + 0xac8]                      
+1129153: lea      r8, [rsp + 0x40]                        
+1129158: mov      rdx, rsi                                
+112915b: call     0x2f4fbf0                                ; -> 0x2f4fbf0
+1129160: mov      rdx, rdi                                
+1129163: movss    xmm0, dword ptr [rsp + 0x40]            
+1129169: movss    dword ptr [rsi + 0xae8], xmm0           
+1129171: movzx    eax, byte ptr [rdx + 0xec]              
+1129178: cmp      al, 0xff                                
+112917a: je       0x11292e2                                ; -> 0x11292e2
+1129180: mov      rcx, qword ptr [rsi + 0x9b8]            
+1129187: mov      byte ptr [rcx + 0xec], al               
+112918d: call     0xdf4120                                 ; -> 0xdf4120
+1129192: mov      bl, 1                                   
+1129194: mov      r14b, 1                                 
+1129197: test     al, al                                  
+1129199: je       0x1129223                                ; -> 0x1129223
+112919f: mov      rax, qword ptr [rsi + 0x1010]           
+11291a6: test     rax, rax                                
+11291a9: je       0x11291bb                                ; -> 0x11291bb
+11291ab: mov      rax, qword ptr [rax + 0xd8]             
+11291b2: cmp      qword ptr [rax], 0                      
+11291b6: mov      r14b, 1                                 
+11291b9: je       0x1129223                                ; -> 0x1129223
+11291bb: mov      edx, dword ptr [rsi + 0x88]             
+11291c1: lea      rax, [rip + 0x663a6e2]                   ; -> 0x77638aa 'unit__reCreateOnRespawn' [.rdata]
+11291c8: mov      qword ptr [rsp + 0x40], rax             
+11291cd: mov      dword ptr [rsp + 0x48], 0x79329f67      
+11291d5: lea      rax, [rsp + 0x84]                       
+11291dd: mov      qword ptr [rsp + 0x30], rax             
+11291e2: lea      rax, [rsp + 0x82]                       
+11291ea: mov      qword ptr [rsp + 0x28], rax             
+11291ef: mov      dword ptr [rsp + 0x20], 1               
+11291f7: lea      rcx, [rip + 0x704cd8a]                   ; -> 0x8175f88  [.data]
+11291fe: lea      r8, [rsp + 0x40]                        
+1129203: mov      r9d, 0xc894953d                         
+1129209: call     0x319f30                                 ; -> 0x319f30
+112920e: test     rax, rax                                
+1129211: je       0x1128dba                                ; -> 0x1128dba
+1129217: test     byte ptr [rax], 1                       
+112921a: je       0x1128dba                                ; -> 0x1128dba
+1129220: xor      r14d, r14d                              
+1129223: movzx    eax, byte ptr [rsi + 0x60]              
+1129227: mov      rcx, qword ptr [rsi + 0x9b8]            
+112922e: mov      edx, dword ptr [rcx + 0x1ac]            
+1129234: cmp      edx, eax                                
+1129236: mov      r15d, edx                               
+1129239: cmove    r15d, eax                               
+112923d: test     edx, edx                                
+112923f: cmovs    r15d, eax                               
+1129243: mov      rdx, rdi                                
+1129246: call     0x510160                                 ; -> 0x510160
+112924b: lea      eax, [r15 + 1]                          
+112924f: and      al, 0xf                                 
+1129251: mov      ecx, r15d                               
+1129254: and      cl, 0xf0                                
+1129257: add      cl, 0x10                                
+112925a: test     r14b, r14b                              
+112925d: mov      edx, 0xf                                
+1129262: mov      r8d, 0xf0                               
+1129268: cmovne   r8d, edx                                
+112926c: movzx    ecx, cl                                 
+112926f: movzx    eax, al                                 
+1129272: cmovne   eax, ecx                                
+1129275: and      r8d, r15d                               
+1129278: or       r8d, eax                                
+112927b: movzx    eax, r8b                                
+112927f: mov      rdx, qword ptr [rsi + 0x9b8]            
+1129286: mov      dword ptr [rdx + 0x1ac], eax            
+112928c: test     bpl, bpl                                
+112928f: je       0x1128dba                                ; -> 0x1128dba
+1129295: movzx    eax, word ptr [rdx + 0x1ca]             
+112929c: test     al, 2                                   
+112929e: je       0x11292ac                                ; -> 0x11292ac
+11292a0: and      eax, 0xfffd                             
+11292a5: mov      word ptr [rdx + 0x1ca], ax              
+11292ac: lea      rcx, [rdx + 0x1c8]                      
+11292b3: lea      r8, [rdx + 0x1e8]                       
+11292ba: call     0x2f4fbf0                                ; -> 0x2f4fbf0
+11292bf: mov      rcx, qword ptr [rsi + 0x9b8]            
+11292c6: mov      dl, 0xff                                
+11292c8: xor      r8d, r8d                                
+11292cb: call     0x635c40                                 ; -> 0x635c40
+11292d0: mov      rcx, rsi                                
+11292d3: mov      dl, 0xff                                
+11292d5: xor      r8d, r8d                                
+11292d8: call     0x635c40                                 ; -> 0x635c40
+11292dd: jmp      0x1128dba                                ; -> 0x1128dba
+11292e2: mov      rax, qword ptr [rip + 0x6f1f6cf]         ; -> 0x80489b8  [.data]
+11292e9: mov      rcx, qword ptr [rax + 0x598]            
+11292f0: mov      al, 0xff                                
+11292f2: test     rcx, rcx                                
+11292f5: je       0x1129180                                ; -> 0x1129180
+11292fb: cmp      byte ptr [rcx + 0x166], 1               
+1129302: jne      0x1129180                                ; -> 0x1129180
+1129308: mov      byte ptr [rdx + 0xec], 1                
+112930f: mov      al, 1                                   
+1129311: jmp      0x1129180                                ; -> 0x1129180

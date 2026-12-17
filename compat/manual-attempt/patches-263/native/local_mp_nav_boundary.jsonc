@@ -1,0 +1,42 @@
+// Locates the ground battle-area predicate so the local navigation search can use live boundaries.
+// The active per-team areas are owned by the game's mission. They can change during the battle.
+// If the binding is unavailable, the driving scripts still check the routes they receive.
+{
+  "module": "local_mp_nav_boundary",
+  "features": ["K-AI ground path boundary planning"],
+  "requires": ["local_mp_ground_ai"],
+  "sites": {
+    // The six-argument overload of das_is_in_battle_area, registered as das_is_in_battle_area_ex.
+    // 2.61.0.66: registration at 0xa70fcd, function at 0xa63d30.
+    "nav_boundary_binding": {
+      "variants": [{
+        "written_for": "2.61.0.66",
+        "locate": {
+          "method": "string_ref",
+          "string": "::bind_dascript::das_is_in_battle_area_ex",
+          "lea_at": 7,
+          "pattern": "48 8d 15 ?? ?? ?? ?? 4c 8d 05 ?? ?? ?? ?? e8 ?? ?? ?? ?? 80 8e 30 01 00 00 04 48 8d 05 ?? ?? ?? ?? 48 89 06 48 8d 05 ?? ?? ?? ?? 48 89 86 b0 01 00 00",
+          "captures": {
+            "inside": { "offset": 39, "type": "rel32" }
+          }
+        }
+      },
+      {
+    "written_for": "2.63.0.13",
+    "locate": {
+      "method": "string_ref",
+      "string": "::bind_dascript::das_is_in_battle_area_ex",
+      "lea_at": 7,
+      "pattern": "48 8d 15 ?? ?? ?? ?? 4c 8d 05 ?? ?? ?? ?? e8 ?? ?? ?? ?? 80 8e 20 01 00 00 04 48 8d 05 ?? ?? ?? ?? 48 89 06 48 8d 05 ?? ?? ?? ?? 48 89 86 98 01 00 00",
+      "captures": {
+        "inside": {
+          "offset": 39,
+          "type": "rel32"
+        }
+      }
+    }
+  }
+      ]
+    }
+  }
+}

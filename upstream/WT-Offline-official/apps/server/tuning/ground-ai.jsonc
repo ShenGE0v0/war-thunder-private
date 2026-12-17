@@ -1,0 +1,652 @@
+// Ground battle AI configuration.
+// Per-client overrides live in <dataDir>/tuning/ground-ai.jsonc. The game copy build compiles the
+// layer settings into game/wtoai/wto_ai_config_common.das; the local server reads lineupWeights.
+{
+  // "full": every custom layer (default).
+  // "fire": stock movement and destinations, custom perception and fire permission.
+  // "drive": custom team orders and driving, stock aiming and firing (debugging).
+  // "stock": stock AI only, no scripts packed, stock lineup weights (troubleshooting).
+  "mode": "full",
+
+  // AI tank spawn ammunition selection (offline values; ignored in "stock" mode).
+  // Carries first-stage / autoloader ready-rack capacity, topped up when below threshold,
+  // split between best anti-armor primary (APFSDS preferred) and HE/HEAT secondary when available.
+  "loadout": {
+    "lowReadyRackThreshold": 15,
+    "topUpAmmoCount": 22,
+    "primaryAmmoPct": 80,
+    "secondaryMinRounds": 3,
+    "penetrationCompareDistM": 500
+  },
+
+  // Relative pick weights of AI tank classes in a battle's bot pool. Offline values; ignored in
+  // "stock" mode, where every vehicle keeps the stock weight of 1.
+  "lineupWeights": {
+    "spaa": 0.12,
+    "lightTank": 0.85,
+    "tankDestroyer": 0.55,
+    "heavyTank": 0.85,
+    "mediumTank": 1.0,
+    "other": 0.85,
+    // Autocannon and missile carriers (IFVs, ATGM carriers, read from their weapon files): their
+    // weight, and up to supportMaxExtra of them from at most supportMrankBelow mranks under the
+    // battle window (3 mranks = 1.0 battle rating), as players bring them to higher battles.
+    "supportWeight": 2.5,
+    "supportMrankBelow": 12,
+    "supportMaxExtra": 24
+  },
+
+  "cadence": {
+    "maxBots": 64,
+    "macroTickSec": 0.5,
+    "tacticsTickSec": 0.25,
+    "navTickSec": 0.2
+  },
+
+  // Team commander role quotas and timing (offline values).
+  "commander": {
+    "rebalanceSec": 5.0,
+    "roleHoldSec": 20.0,
+    "bttlAssaultPct": 45,
+    "bttlFlankPct": 15,
+    "bttlOverwatchPct": 20,
+    "conqAssaultPct": 50,
+    "conqFlankPct": 20,
+    "conqHoldDefendPct": 30,
+    "conqHoldOverwatchPct": 30,
+    "domAssaultPct": 70,
+    "domMaxDefendersPerCap": 1,
+    "overwatchStandOffM": 95.0,
+    "flankStandOffM": 75.0,
+    "spaaFollowOffsetM": 160.0,
+    "flankMaxLengthRatio": 1.6,
+    "flankMinSeparationM": 45.0,
+    "rallyProgressFrac": 0.40,
+    "rallyWaitSec": 25.0,
+    "rallyMinFrac": 0.66,
+    "rallyRadiusM": 55.0,
+    "recallSafeHoldSec": 15.0,
+    "sniperMuzzleSpeedMinMps": 900.0,
+    "longRangePostMinM": 320.0,
+    "longRangePostMaxM": 950.0,
+    "overwatchPostMinM": 180.0,
+    "overwatchPostMaxM": 560.0,
+    "flankPostMinM": 260.0,
+    "flankPostMaxM": 680.0,
+    "advantagePushOffsetM": 260.0,
+    "routeClearPushSec": 25.0,
+    "stationSpacingM": 24.0,
+    "urgentTicketRatio": 0.35,
+    "recallMaxShare": 0.25,
+    "domMaxCapShare": 0.45,
+    "outerCorridorShare": 0.38,
+    "sectorMaxBots": 3,
+    "corridorGateWidthFrac": 0.34
+  },
+
+  "macro": {
+    "openingSplitSec": 40.0,
+    "capMaxInsiders": 3,
+    "recaptureMinBots": 2,
+    "recaptureMaxBots": 4,
+    "capStickyBonusM": 165.0,
+    // Death zones (accumulated friendly losses) and watched kill-zones (observed enemy fire lanes).
+    "deathZoneRadiusM": 65.0,
+    "deathZoneTtlSec": 180.0,
+    "deathZoneMinKills": 2,
+    "deathZoneCapExemptMarginM": 25.0,
+    "deathZoneSpawnExemptM": 55.0,
+    "deathZoneNavCostMul": 18.0,
+    "deathZoneNavTtlSec": 90.0,
+    "deathZoneHeavyCostMul": 80.0,
+    "deathZoneHeavyTtlSec": 150.0,
+    "watchedZoneRadiusM": 40.0,
+    "watchedZoneCostMul": 10.0,
+    "watchedZoneTtlSec": 45.0,
+    "spaaRearOffsetM": 185.0,
+    "spaaRelocateSec": 28.0,
+    "enemySpawnAvoidM": 180.0,
+    "stationExposeCooldownSec": 45.0
+  },
+
+  "crowd": {
+    "personalSpaceM": 14.0,
+    "clusterRadiusM": 28.0,
+    "clusterMaxAllies": 2,
+    "disperseStepM": 24.0,
+    "disperseHoldSec": 4.2
+  },
+
+  "terrain": {
+    "maxClimbSlopeDeg": 25.0,
+    "maxDropSlopeDeg": 20.0,
+    "maxWaterDepthM": 0.6,
+    "collisionMarginM": 0.3,
+    "crestLookaheadM": 28.0,
+    "ridgeMaxDwellSec": 10.0,
+    "ridgeMaxShots": 6
+  },
+
+  // Offline map baking parameters. These are copied into the generator's per-level POI input.
+  "coverMap": {
+    "minCoverHeightM": 1.55,
+    "peekMinM": 3.5,
+    "peekMaxM": 6.0,
+    "retreatMinM": 8.0,
+    // Low dry-stone fence models observed to give unreliable shot protection.
+    "excludedCoverRendinst": ["stone_fence_a", "damaged_stone_fence_a", "damaged_stone_fence_b"]
+  },
+
+  // Offline navigation mesh baking parameters, copied into the generator's per-level POI input.
+  "navBake": {
+    // Placed objects whose stock destructionImpulse (config/rendinst_dmg.blk) is at most this
+    // value are knocked down by tanks and baked as crushable rather than solid (N*s).
+    "crushableMaxImpulse": 45000,
+    // riExtra objects with no destructionImpulse are crushable when their stock hp is at most
+    // this value (wooden fences 2, dry-stone fences 12, car wrecks 20; buses 40).
+    "crushableMaxRiExtraHp": 20,
+    // Passages narrower than this many standard-tier vehicle widths are flagged as chokepoints.
+    "chokepointMaxWidthVehicles": 2.0,
+    // Water up to maxFordDepthM is forded (shallow water cost). Deeper water is a wall: besides the
+    // vehicle's half width, the mesh keeps deepWaterMarginM more ground from it where the bank is
+    // less than deepWaterBankHeightM above the water line,
+    // because low banks slope into the water and a hull at the water line slides in. Higher quays
+    // and ramps keep only the half width.
+    "maxFordDepthM": 0.9,
+    "deepWaterMarginM": 1.5,
+    "deepWaterBankHeightM": 1.0
+  },
+
+  // Offline vantage bake (tools/navgen/vantage): which places near the capture zones see into the
+  // zones and along the enemy's approach routes, from which of those the hull stays hidden, and how
+  // far it is along walkable ground to a place out of their sight. Read only by the tool, like coverMap.
+  "vantageBake": {
+    // Approach routes: found on a walkGridCellM grid of the standard-tier mesh; up to maxRoutes per
+    // team and zone, each next one searched with ground within routeSeparationM of the earlier ones
+    // routePenaltyMul times dearer. A route longer than routeMaxLengthRatio times the shortest, or
+    // sharing more than routeMaxSharedFrac of its length with earlier ones, is dropped.
+    "walkGridCellM": 2.0,
+    "maxRoutes": 4,
+    "routeSeparationM": 40.0,
+    "routePenaltyMul": 3.0,
+    "routeMaxLengthRatio": 1.6,
+    "routeMaxSharedFrac": 0.5,
+    // Targets: points every routeSampleM along the routes, and in each zone its centre plus
+    // capRingPoints points at half and nine tenths of its radius.
+    "routeSampleM": 20.0,
+    "capRingPoints": 8,
+    // Places: inside the mission's battle_area (shrunk by battleAreaMarginM), all cover points and
+    // their peek spots, plus open ground (off roads, bridges, chokepoints and water) every
+    // stationSpacingM within coreRadiusM of a zone or routeCorridorM of a route, and every
+    // outerSpacingM farther out on hills, wide flanks and rear ground.
+    "battleAreaMarginM": 20.0,
+    "stationSpacingM": 16.0,
+    "outerSpacingM": 32.0,
+    "coreRadiusM": 450.0,
+    "routeCorridorM": 160.0,
+    // Sight: a place sees a target up to maxSightM from gunHeightM above the ground to
+    // targetHeightM above the target's; the target sees the hull at hullHeightM from gunHeightM.
+    "maxSightM": 2000.0,
+    "gunHeightM": 1.8,
+    "targetHeightM": 1.5,
+    "hullHeightM": 1.0,
+    // Retreat: the nearest place within retreatSearchM of walkable travel (and at most
+    // retreatMaxDetour times the straight-line distance plus 6 m, never advancing toward the seen
+    // targets) that sees at most retreatSeenFrac of what this one sees.
+    "retreatSearchM": 60.0,
+    "retreatMaxDetour": 1.45,
+    "retreatSeenFrac": 0.1
+  },
+
+  "navigation": {
+    // "vehicle_phys" uses custom inputs with native ownership. "movesys" keeps stock movement.
+    "driveMode": "vehicle_phys",
+    "maxPhysBots": 64,
+    "steerSign": 1.0,
+    "deadEchoSec": 1.2,
+    "controlTimeoutSec": 1.0,
+    // Speed error at which the moving-fire controller applies full throttle or braking.
+    "movingFireSpeedRampMps": 1.0,
+    "pivotAngleDeg": 75.0,
+    "tacticalReverseDistM": 34.0,
+    "tacticalReverseMaxSec": 9.5
+  },
+
+  // Baked navigation packs (tools/navgen), loaded once per battle by the native engine.
+  "navEngine": {
+    "enabled": true,
+    // When the battle's pack is missing or broken: true keeps the script's own navigation for the
+    // whole battle, false leaves the bots standing so the problem shows (testing). Decided once at
+    // battle start, never in the middle of a battle.
+    "allowFallback": true,
+    // Farthest a path's start or goal may lie from the mesh.
+    "snapRadiusM": 12.0,
+    // A goal farther than snapRadiusM from the mesh (a position chosen by tactics inside a building
+    // or on a slope) is moved to the nearest walkable point within this distance; beyond it the
+    // goal counts as unreachable. Also used to find the way back onto the mesh.
+    "goalSnapRadiusM": 40.0,
+    // Path searches are spread over frames; this is the search time allowed per frame.
+    "pathBudgetMsPerFrame": 0.5,
+    // Maximum spacing of checks along a route against the live mission boundary.
+    "battleBoundaryStepM": 4.0,
+    // Team traffic: each teammate path planned within trafficHoldSec through a stretch of mesh
+    // raises its cost for the team's next searches by trafficCostPerPath, up to trafficCostMaxMul,
+    // so a team spreads over parallel routes instead of queueing on one road.
+    "trafficCostPerPath": 0.35,
+    "trafficCostMaxMul": 2.5,
+    "trafficHoldSec": 12.0,
+    // Path corners are moved this far away from the building or wall they turn around.
+    "cornerOffsetM": 1.5
+  },
+
+  // Path cost multipliers per surface for tracked vehicles; chokepoint multiplies the surface cost
+  // of passages narrower than navBake.chokepointMaxWidthVehicles.
+  "navCostsTracked": {
+    "road": 0.75,
+    "bridge": 0.9,
+    "ground": 1.0,
+    "rough": 1.65,
+    "forest": 2.1,
+    "crushable": 2.4,
+    "shallowWater": 2.6,
+    "chokepoint": 1.8
+  },
+
+  // The same for wheeled vehicles.
+  "navCostsWheeled": {
+    "road": 0.55,
+    "bridge": 0.75,
+    "ground": 1.15,
+    "rough": 3.2,
+    "forest": 2.8,
+    "crushable": 3.5,
+    "shallowWater": 4.0,
+    "chokepoint": 2.2
+  },
+
+  // Following the path, local avoidance and unstick (offline values).
+  "pathFollow": {
+    // Plan again after this long, when the goal moved this far, or when the bot is this far off its path.
+    "replanIntervalSec": 3.5,
+    "replanGoalMoveM": 15.0,
+    "offCorridorReplanM": 12.0,
+    // Steering point: speed times lookaheadTimeSec, kept within the range of the vehicle kind.
+    "lookaheadTimeSec": 1.4,
+    "trackedLookaheadMinM": 6.0,
+    "trackedLookaheadMaxM": 18.0,
+    "wheeledLookaheadMinM": 10.0,
+    "wheeledLookaheadMaxM": 24.0,
+    // Path corners sharper than cornerAngleDeg are taken at the speed the sideways acceleration
+    // allows; the vehicle brakes toward it (and toward its destination) at cornerBrakeDecelMps2.
+    "cornerAngleDeg": 35.0,
+    "cornerLateralAccelMps2": 2.8,
+    "cornerBrakeDecelMps2": 2.0,
+    "arriveRadiusM": 3.0,
+    "arriveMinSpeedMps": 1.5,
+    // The mesh already keeps the vehicle's half width from walls; less room than this beyond it,
+    // or a baked chokepoint, counts as a narrow passage.
+    "narrowWallMarginM": 1.5,
+    "narrowSpeedMps": 4.5,
+    // Rays from both front corners of the hull for obstacles the baked mesh does not know.
+    "bumperRayM": 7.0,
+    "bumperStopM": 1.5,
+    "bumperBlockSec": 0.6,
+    // Moving vehicles that come within reach in trafficTtcSec: follow them, or in narrow passages
+    // give way to the bigger one for at most yieldWaitMaxSec.
+    "trafficTtcSec": 2.5,
+    "yieldWaitMaxSec": 3.0,
+    // Vehicles slower than stationarySpeedMps, wrecks and players' vehicles in the way are passed
+    // on the side the mesh leaves room, keeping passMarginM between hulls, at up to passSpeedMps.
+    "stationarySpeedMps": 1.0,
+    "passMarginM": 0.8,
+    "passSpeedMps": 4.0,
+    // No side free: stop short, and after blockWaitSec mark the obstacle for path searches for
+    // blockTtlSec and plan again. A hull within contactGapM of it for contactReverseSec backs off.
+    // Pressed again within contactRepeatSec near the same place: mark the obstacle, try the other
+    // side, and after unstickMaxAttempts such repeats give the order up.
+    "blockWaitSec": 2.0,
+    "blockTtlSec": 15.0,
+    "contactGapM": 0.8,
+    "contactReverseSec": 1.0,
+    "contactRepeatSec": 20.0,
+    // Less progress than stuckMinProgressM within stuckWindowSec while wanting to move is stuck.
+    "stuckWindowSec": 3.0,
+    "stuckMinProgressM": 0.8,
+    "unstickReverseM": 6.5,
+    "unstickReverseSec": 3.0,
+    "unstickRepeatSec": 8.0,
+    "unstickMaxAttempts": 3,
+    // Temporary path costs: jams found by unstick, fresh obstacles hit by the front rays, wrecks.
+    // A place given up on after unstickMaxAttempts is all but closed (giveUp*), so the next order
+    // routes elsewhere instead of returning to it.
+    "jamRadiusM": 10.0,
+    "jamCostMul": 12.0,
+    "jamTtlSec": 45.0,
+    "giveUpRadiusM": 15.0,
+    "giveUpCostMul": 40.0,
+    "rubbleRadiusM": 6.0,
+    "rubbleCostMul": 25.0,
+    "rubbleTtlSec": 90.0,
+    "wreckRadiusM": 6.0,
+    "wreckCostMul": 6.0,
+    "wreckTtlSec": 120.0,
+    // Where wreckClusterMin or more wrecks lie within wreckClusterRadiusM, and where a bot stays
+    // blocked by a wreck or a vehicle (blockWaitSec), path searches treat a blockRadiusM circle as
+    // blocked (blockCostMul): they route around it and cross only when there is no other way.
+    "wreckClusterRadiusM": 25.0,
+    "wreckClusterMin": 2,
+    "blockRadiusM": 12.0,
+    "blockCostMul": 150.0,
+    "orbitWindowSec": 6.0,
+    "orbitMaxNetM": 8.0
+  },
+
+  // Exposure-based visual perception (offline values; foliageTransparency matches stock infantry AI).
+  "perception": {
+    "foliageTransparency": 0.01,
+    "nearSpotRangeM": 190.0,
+    "firingSpotRangeM": 750.0,
+    "fastSpotSec": 0.25,
+    "normalSpotSec": 0.60,
+    "farSpotSec": 1.45,
+    "decayPerSec": 1.5,
+    // Perception layers. The gunner's sight covers gunFovHalfDeg either side of the barrel. The
+    // observation view (free look or commander view, apart from the gun) covers observeFovHalfDeg
+    // either side of its own direction, spotting observeSpotMul times slower: while the bot has no
+    // focus it sweeps observeSweepDeg either side of the gun every observeSweepPeriodSec, with a
+    // focus it stays on the gun. Every lookAroundSec, also in combat (not while the gun has settled
+    // for a shot), it glances for lookAroundHoldSec at another believed threat direction or behind.
+    // Within allAroundM every direction is covered (engine noise at close range); near awareness
+    // covers nearArcDeg around the barrel, mid-distance awareness the barrel's front half. Near
+    // and mid spotting use nearSpotMul and midSpotMul. Line of sight is always needed.
+    "gunFovHalfDeg": 30.0,
+    "nearAwareM": 150.0,
+    "nearArcDeg": 270.0,
+    "midAwareM": 600.0,
+    "nearSpotMul": 1.5,
+    "midSpotMul": 2.0,
+    "lookAroundSec": 8.0,
+    "lookAroundHoldSec": 1.0,
+    "allAroundM": 60.0,
+    "observeFovHalfDeg": 40.0,
+    "observeSpotMul": 1.3,
+    "observeSweepDeg": 100.0,
+    "observeSweepPeriodSec": 8.0,
+    "discoverScore": 0.35
+  },
+
+  // Timings and thresholds of the hull actions (short halt, cover pull-back, reposition, repair).
+  "stateMachine": {
+    "shortHaltMaxSec": 3.0,
+    "shortHaltCooldownSec": 4.0,
+    "turnLaunchSpeedMps": 2.1,
+    "coverMinDistM": 6.0,
+    "coverMaxDistM": 24.0,
+    "coverRetreatBudgetSec": 6.0,
+    "maxTotalHaltSec": 12.0,
+    "stalemateMissShots": 2,
+    "stalemateNoShotHalts": 2,
+    "repositionMinMoveM": 20.0,
+    "repositionStepM": 48.0,
+    "repairSafeEnemyDistM": 140.0,
+    "clearLofHoldSec": 1.1,
+    "clearLofStepM": 6.0
+  },
+
+  "tactics": {
+    "visionRangeM": 1250.0,
+    "engineAudioRangeM": 150.0,
+    "shotAudioRangeM": 380.0,
+    "radioShareRangeM": 450.0,
+    "memoryTtlSec": 12.0,
+    "peekCooldownSec": 6.0
+  },
+
+  // Target velocity estimation from own visual samples, last-seen watch, and bounded shot bias.
+  // Between two sightings the aim point moves on with the estimated velocity for up to
+  // aimExtrapolateMaxSec.
+  "estimation": {
+    "watchMinSec": 2.0,
+    "watchMaxSec": 5.0,
+    "velSampleMinSpanSec": 0.25,
+    "velStableSpanSec": 1.2,
+    "velJumpResetMps": 4.5,
+    "baseAimSigmaM": 0.28,
+    "leadErrorFrac": 0.26,
+    "maxBiasM": 2.2,
+    "aimExtrapolateMaxSec": 0.3
+  },
+
+  // Threat table (decision layer design, section 4): how dangerous each discovered enemy is to the
+  // bot. Danger falls with distance as 1 / (1 + distance / rangeScaleM) and is multiplied by
+  // discoveredMul until the enemy is seen clearly, by notAimingMul unless its hull or gun points
+  // within aimConeDeg of the bot (or it hit the bot), by unseenMul when the bot is out of its
+  // sight, and by hitMul for hitMemorySec after it hit the bot. Inside pointBlankM danger rises
+  // steeply, by up to pointBlankWeight at contact, and not aiming at the bot only discounts it
+  // down to pointBlankNotAimingMul there: a close enemy can turn its gun at any moment.
+  // Penetration is not counted yet.
+  "threat": {
+    "rangeScaleM": 400.0,
+    "discoveredMul": 0.7,
+    "aimConeDeg": 25.0,
+    "notAimingMul": 0.5,
+    "unseenMul": 0.4,
+    "hitMemorySec": 6.0,
+    "hitMul": 2.0,
+    "pointBlankM": 120.0,
+    "pointBlankWeight": 1.0,
+    "pointBlankNotAimingMul": 0.9
+  },
+
+  // Focus and turret. The bot deals with one enemy of its threat table at a time (its focus): the
+  // turret aims at it, the trigger fires at it once it is seen clearly, the hull faces it. A new
+  // focus keeps its place for minDwellSec and against threats less than switchMargin more
+  // dangerous; an enemy aiming at the bot inside threat.pointBlankM, or one that has just hit it,
+  // takes over at once. Without a focus the turret checks the target's exit point, memory and
+  // cues, and otherwise holds the believed threat direction with the most weight, swaying only
+  // scanArcDeg either side of it every scanPeriodSec (around its route while it believes nothing).
+  // Believed directions come from threats (weight = danger), nearby engine/shot audio
+  // (audioBeliefWeight), allies' spots (radioBeliefWeight), the direction a hit came from
+  // (hitBeliefWeight) and the enemy side (priorBeliefWeight: the nearest zone the team does not
+  // hold, else the enemy spawn). Directions within beliefMergeDeg merge; a weight fades over
+  // beliefDecaySec once not renewed; another direction needs beliefSwitchMargin more weight to
+  // take over the turret.
+  "turret": {
+    "minDwellSec": 0.6,
+    "switchMargin": 0.25,
+    "scanArcDeg": 6.0,
+    "scanPeriodSec": 7.0,
+    "fixedMountYawSpanDeg": 60.0,
+    "beliefDecaySec": 30.0,
+    "beliefMergeDeg": 25.0,
+    "beliefSwitchMargin": 0.3,
+    "audioBeliefWeight": 0.85,
+    "radioBeliefWeight": 0.5,
+    "hitBeliefWeight": 1.5,
+    "priorBeliefWeight": 0.15
+  },
+
+  // Hull channel (duel-first): survival and kills take precedence over reaching the objective.
+  // Each bot draws a deterministic personality in [-temperSpread, +temperSpread] (cautious to bold).
+  // In a duel it picks between standing to shoot (haltScore), pulling into cover while reloading or
+  // outgunned and peeking back out for peekOutMaxSec (coverScore), advancing up to
+  // duelCoverAdvanceM into hull-down or corner cover while fighting, or pushing an outnumbered,
+  // reloading or distracted enemy (duelPushScore, local balance within duelSupportRadiusM).
+  // With a close unseen enemy within unseenRangeM it either seeks a firing angle (unseenSeekScore)
+  // or holds an ambush angle for at most unseenAmbushMaxSec.
+  "behavior": {
+    "scoreIntervalSec": 0.5,
+    "advanceHoldSec": 1.5,
+    "engageHoldSec": 1.5,
+    "haltHoldSec": 3.0,
+    "coverHoldSec": 2.0,
+    "repositionHoldSec": 2.0,
+    "postHoldSec": 1.5,
+    "disperseHoldSec": 1.5,
+    "temperSpread": 0.25,
+    "targetValueWeight": 0.1,
+    "nearThreatHaltBonus": 0.28,
+    "switchMargin": 0.15,
+    "advanceScore": 0.5,
+    "engageScore": 0.55,
+    "urgencyWeight": 0.15,
+    "haltScore": 0.72,
+    "crossfirePenalty": 0.15,
+    "coverScore": 0.74,
+    "coverDangerWeight": 0.25,
+    "coverRetrySec": 4.0,
+    "duelCoverAdvanceM": 32.0,
+    "duelPushScore": 0.68,
+    "duelSupportRadiusM": 140.0,
+    "peekOutMaxSec": 4.5,
+    "unseenRangeM": 115.0,
+    "unseenSeekScore": 0.64,
+    "unseenAmbushMaxSec": 14.0,
+    "repositionScore": 0.7,
+    "holdScore": 0.6,
+    "disperseScore": 0.62,
+    "engageCreepMps": 2.5,
+    "hullAngleDeg": 20.0,
+    "faceToleranceDeg": 15.0,
+    "faceMinDanger": 0.15,
+    "reverseTravelAngleDeg": 110.0,
+    "reverseMaxTurnDistM": 45.0,
+    "reverseMinSpeedMps": 2.5,
+    "reverseHoldSec": 3.0,
+    "stanceArriveRadiusM": 1.8,
+    "proactiveCoverRangeM": 30.0,
+    "combatAlertCoverDistM": 360.0,
+    "frontalMoveConeDeg": 42.0,
+    "sidescrapeMaxDeg": 55.0,
+    "transitMinGoalM": 80.0,
+    "shooterCrowdRadiusM": 150.0,
+    "shooterCrowdMaxAdv": 1,
+    "shooterCrowdMaxSup": 2,
+    "transitMaxLongShots": 1,
+    "transitShotCooldownSec": 25.0,
+    "selfDefenseAimedMul": 1.35,
+    // A bot on its way stops to duel only while fewer than shooterCrowdMax* teammates (each wreck
+    // within shooterCrowdRadiusM counting crowdWreckWeight of one) already fight from that spot,
+    // even when it is aimed at; within crowdHurtSec of being hit, or with its target within
+    // crowdCloseM, it still fights where it is. Only players and bots that spawned before it count,
+    // so the first ones keep firing and later ones move on. The radius spans a whole spawn exit:
+    // on open maps its shooters stand 70-150 m apart along the edge.
+    "crowdWreckWeight": 0.5,
+    "crowdHurtSec": 6.0,
+    "crowdCloseM": 150.0
+  },
+
+  // Fire permission (decision layer design, section 6). A main-gun shot needs its estimated hit
+  // probability to reach the fire threshold. The hit probability compares the visible part of the
+  // target (its projected width, targetHalfHeightM high, shrunk when only part of it is visible)
+  // with the expected angular error: aimErrorDeg, plus moveErrDegPerMps per m/s of own speed and
+  // turnErrDegPerDegSec per deg/s of hull turn (times stabErrFactor with a stabilizer), plus the
+  // lead uncertainty on a crossing target, with the barrel's current offset as the mean error.
+  // The threshold starts at fireThreshold and drops by aimingThresholdBonus when the target aims
+  // at the bot, by up to closeThresholdBonus inside closeRangeM, by enemyReloadThresholdBonus for
+  // enemyReloadSec after the target fired, and by fleetingThresholdBonus if its estimated motion
+  // will take it out of sight. Longer reloads, scarce ammunition and falling back raise the threshold.
+  // Pre-fire checks share a per-frame limit. Deferred vehicles get a turn on later frames.
+  "fireControl": {
+    "maxEngageRangeM": 1250.0,
+    "closeRangeM": 100.0,
+    "midRangeM": 300.0,
+    "longRangeM": 800.0,
+    // At or below this speed the bot counts as standing (also the answer "stop" to a speed request).
+    "stopSpeedMaxMps": 0.45,
+    // The trigger asks the hull for the highest speed at which the shot reaches the threshold.
+    // When even standing would not reach it, it still asks to stop if standing reaches haltReachFrac
+    // of the threshold and gains at least haltGainMin of hit chance over driving on.
+    "haltGainMin": 0.12,
+    "haltReachFrac": 0.6,
+    "longRangeWindowSec": 1.0,
+    // Fixed (casemate) guns: how far off the gun may be before the hull is asked to turn.
+    "baseAlignDeg": 0.42,
+    // Outside close range, the rate at which barrel alignment drifts relative to the aim direction.
+    "barrelSettleDegSec": 1.8,
+    "closeSettleHoldSec": 0.06,
+    "settleHoldSec": 0.12,
+    "aimErrorDeg": 0.07,
+    "moveErrDegPerMps": 0.35,
+    "turnErrDegPerDegSec": 0.03,
+    "stabErrFactor": 0.2,
+    "targetHalfHeightM": 1.0,
+    "fireThreshold": 0.45,
+    "minFireThreshold": 0.1,
+    "aimingThresholdBonus": 0.1,
+    "closeThresholdBonus": 0.15,
+    "enemyReloadThresholdBonus": 0.08,
+    "enemyReloadSec": 3.0,
+    "fleetingThresholdBonus": 0.1,
+    "fleetingLateralMps": 3.0,
+    "fleetingLookAheadSec": 0.65,
+    "reloadThresholdPenalty": 0.08,
+    "longReloadSec": 15.0,
+    "lowAmmoRounds": 5,
+    "lowAmmoThresholdPenalty": 0.08,
+    "aimSkill": 0.5,
+    // Aim point on the engaged target: one exposed part, kept in the target's hull frame, aimed at
+    // aimPickBlend of the way from the centre of the exposed parts towards it. It is kept while it
+    // stays within aimPickKeepM of an exposed sample, and another exposed part is tried after
+    // aimSwitchAfterHits hits or aimSwitchAfterShots shots (autocannon: bursts) there without a kill.
+    "aimPickBlend": 0.6,
+    "aimPickKeepM": 1.2,
+    "aimSwitchAfterHits": 2,
+    "aimSwitchAfterShots": 3,
+    "autocannonMinShotsPerSec": 1.5,
+    "retreatThresholdPenalty": 0.2,
+    "minShotIntervalSec": 0.65,
+    // Automatic cannons are identified from stock belt and firing-rate data. They fire in bursts
+    // while within the aim slack. A longer wait between rounds counts as a reload.
+    "autocannonAimSlack": 3.0,
+    "burstSec": 2.0,
+    "burstPauseSec": 0.4,
+    "autocannonReloadDetectSec": 0.6,
+    // An automatic cannon walks its rounds onto the target, so its aim slack never drops below
+    // autocannonMinAimSlackDeg, and once a burst runs the slack widens by burstHoldSlackMul.
+    "autocannonMinAimSlackDeg": 1.2,
+    "burstHoldSlackMul": 2.0,
+    // Secondary guns, coaxial guns, machine guns and missile launchers on their own trigger have
+    // their own aim and checks. The armor toggle allows coaxial and machine-gun fire at vehicles
+    // outside the light-vehicle filter.
+    "auxWeapons": true,
+    "auxMaxRangeM": 300.0,
+    "auxFireAtArmor": false,
+    "machineGunMaxRangeM": 600.0,
+    // A separate missile launcher (IFV ATGMs) fires next to the main gun. The missile is guided
+    // after launch, so the launcher only has to be within atgmAimSlackDeg of the target. While it
+    // flies (distance / atgmFlightSpeedMps) the bot keeps guiding as for gun-launched missiles.
+    "atgmAimSlackDeg": 3.0,
+    "atgmFlightSpeedMps": 250.0,
+    "friendlyCorridorM": 3.2,
+    "ballisticStepMaxM": 25.0,
+    "ballisticSweepRadiusM": 0.12,
+    "maxPreFireChecksPerTick": 8,
+    // Drop a deferred trigger-group check after this many seconds of battle time.
+    "maxPreFireWaitSec": 3.0,
+    "minCombatMoveMps": 3.0,
+    "longRangeStandCapFrac": 0.9,
+    "rangeErrNoRf": 0.11,
+    "rangeErrOpticalRf": 0.035,
+    "rangeErrLaserRf": 0.004
+  },
+
+  "diagnostics": {
+    "telemetry": true,
+    "telemetryIntervalSec": 5.0,
+    // Battle statistics for comparing builds (WTO_AI|BATTLE_STATS): cumulative per vehicle class,
+    // logged every statsLogIntervalSec and when the battle ends. Every statsSampleSec each bot
+    // checks the nearest enemy in line of sight within statsSampleRangeM: whether it knows it,
+    // how far the turret is off it, and whether its rear (statsRearArcDeg wide) faces it.
+    "battleStats": true,
+    "statsLogIntervalSec": 60.0,
+    "statsSampleSec": 1.0,
+    "statsSampleRangeM": 300.0,
+    "statsRearArcDeg": 120.0,
+    // Replay trace for the AI viewer (WTO_AI|TRACE_*, HIT, DEATH): every traceIntervalSec the
+    // capture zones, every ground unit and every bot's decision state. About 10 MB of log for
+    // 32 bots over 15 minutes at 0.5 s.
+    "trace": true,
+    "traceIntervalSec": 0.5
+  }
+}

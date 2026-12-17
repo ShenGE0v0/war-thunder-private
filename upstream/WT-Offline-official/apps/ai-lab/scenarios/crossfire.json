@@ -1,0 +1,18 @@
+{
+  "title": "交叉火力",
+  "description": "A 队 T-34 原地不动，正前方 240 m 一辆 IV 号 H，左侧 120 m 一辆 T-34，两辆都瞄着它。看 A 先处理哪一辆（计划 3.6、4.1、4.6）。",
+  "level": "avg_poland",
+  "mission": "poland_Dom",
+  "variant": "arcade",
+  "seed": 1,
+  "timeLimit": 60,
+  "teams": [
+    { "army": 1, "vehicles": [
+      { "name": "ussr_t_34_1941", "spawn": [1420, 2060, 90], "control": "hold" }
+    ] },
+    { "army": 2, "vehicles": [
+      { "name": "germ_pzkpfw_IV_ausf_H", "spawn": [1420, 2300, -90], "control": "hold" },
+      { "name": "germ_t_34_747", "spawn": [1300, 2070, 0], "control": "hold" }
+    ] }
+  ]
+}

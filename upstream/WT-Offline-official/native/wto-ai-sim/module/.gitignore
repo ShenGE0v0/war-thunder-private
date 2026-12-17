@@ -1,0 +1,7 @@
+# The daScript build writes the shared module next to its sources.
+*.shared_module
+*.pdb
+*.lib
+*.exp
+*.ilk
+*.manifest

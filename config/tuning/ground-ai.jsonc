@@ -1,0 +1,7 @@
+{
+  // AI 地面载具候选池权重：仅覆盖防空车，其余继承上游默认。
+  // 使用时复制到 runtime/data/tuning/ground-ai.jsonc。
+  "lineupWeights": {
+    "spaa": 0.70
+  }
+}

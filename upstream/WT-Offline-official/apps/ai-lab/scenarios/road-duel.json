@@ -1,0 +1,17 @@
+{
+  "title": "远距对向遭遇（Q2）",
+  "description": "A 队 T-34 沿开阔地向城镇推进，420 m 外正前方有一辆 IV 号 H 守路。看 A 是否在超过旧 300 m 上限时立即停车对射，开火装填时是否后退避险（讨论稿 5.2、计划 4.8）。",
+  "level": "avg_poland",
+  "mission": "poland_Dom",
+  "variant": "arcade",
+  "seed": 1,
+  "timeLimit": 90,
+  "teams": [
+    { "army": 1, "vehicles": [
+      { "name": "ussr_t_34_1941", "spawn": [1320, 2095, 0] }
+    ] },
+    { "army": 2, "vehicles": [
+      { "name": "germ_pzkpfw_IV_ausf_H", "spawn": [1740, 2080, 180], "control": "hold" }
+    ] }
+  ]
+}

@@ -1,0 +1,26 @@
+052a5c50  48 83 ec 28                    sub      rsp, 0x28
+052a5c54  f3 0f 11 54 24 24              movss    dword ptr [rsp + 0x24], xmm2
+052a5c5a  4c 8d 44 24 24                 lea      r8, [rsp + 0x24]
+052a5c5f  e8 1c f7 c3 fd                 call     0x2ee5380
+052a5c64  90                             nop      
+052a5c65  48 83 c4 28                    add      rsp, 0x28
+052a5c69  c3                             ret      
+052a5c6a  cc                             int3     
+052a5c6b  cc                             int3     
+052a5c6c  cc                             int3     
+052a5c6d  cc                             int3     
+052a5c6e  cc                             int3     
+052a5c6f  cc                             int3     
+052a5c70  56                             push     rsi
+052a5c71  57                             push     rdi
+052a5c72  53                             push     rbx
+052a5c73  48 83 ec 30                    sub      rsp, 0x30
+052a5c77  4c 89 c7                       mov      rdi, r8
+052a5c7a  48 89 d3                       mov      rbx, rdx
+052a5c7d  48 89 ce                       mov      rsi, rcx
+052a5c80  48 8d 15 89 1e 4f 02           lea      rdx, [rip + 0x24f1e89]  ; rip->0x7797b10 "datablock_getReal"
+052a5c87  4c 8d 05 22 22 56 02           lea      r8, [rip + 0x2562222]  ; rip->0x7807eb0 "das_call_member<float (DataBlock::*)(const char *, float) const, &DataBlock::getReal>::invoke"
+052a5c8e  e8 9d 67 7e fe                 call     0x3a8c430
+052a5c93  80 8e 20 01 00 00 04           or       byte ptr [rsi + 0x120], 4
+052a5c9a  48 8d 05 4f c9 9e 01           lea      rax, [rip + 0x19ec94f]  ; rip->0x6c925f0
+052a5ca1  48 89 06                       mov      qword ptr [rsi], rax

@@ -1,0 +1,341 @@
+/**
+ * Pure local-battle matchmaking rules (`match.enqueue`):
+ * validates the chosen PvP mode and country, computes the player's lineup BR, selects a
+ * two-sided multiplayer mission honoring banned/disliked map preferences, pairs AB/RB/SB
+ * nation coalitions, builds the `customBots` pool and extra battle slots, and records a
+ * `BattleSession`.
+ */
+import { randomInt } from 'node:crypto';
+import type { BattleSpawnRulesData } from '../game-data/datasets/battle-spawn-rules.ts';
+import type { MissionHeader } from '../game-data/datasets/multiplayer-missions.ts';
+import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
+import type { GameModes, OfferedGameMode } from '../game-modes/game-modes.ts';
+import { MISSION_DIFFICULTY, SINGLE_SPAWN, UNLIMITED_RESPAWNS, modeMaxRespawns } from '../game-modes/mode-definition.ts';
+import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
+import { selectBattleCoalitions, selectPveAssaultCoalition, type CoalitionPairing } from './battle-coalitions.ts';
+import { selectExtraBattleSlots, type ExtraBattleSlot } from './battle-extra-slots.ts';
+import {
+  eligibleMissionsOf,
+  isSupportedPveMode,
+  maxSlotsForMission,
+  pickMission,
+  resolveMissionLocName,
+} from './battle-mission-pick.ts';
+import {
+  activeVehiclesForMode,
+  isModeEligibleForLineup,
+  lineupMrank,
+  selectCustomBots,
+  type TankLineupWeights,
+  type CustomBotsPool,
+} from './battle-ranks.ts';
+import type { BattleSessionStore } from './battle-session-store.ts';
+import { battleSpawnScore, type BattleSpawnScore } from './battle-spawn-score.ts';
+import type { BotAircraftLoadout } from './bot-aircraft-loadouts.ts';
+import type { BotTankLoadout } from './bot-tank-loadouts.ts';
+import type { BattleTuning } from './battle-tuning.ts';
+
+/** BotSystem (`aces.exe 2.61.0.37 0x11b27b1`) treats -1 as unlimited bot respawns. */
+const BOT_UNLIMITED_RESPAWNS = -1;
+
+export interface BattleCrewSlot {
+  readonly idInCountry: number;
+  readonly unitName: string;
+}
+
+export interface EnqueueBattleInput {
+  readonly userId: string;
+  readonly mode: OfferedGameMode;
+  readonly modes?: readonly OfferedGameMode[];
+  readonly country: string;
+  readonly slotVehicles: readonly string[];
+  readonly mrankDeltas: ReadonlyMap<string, number>;
+  readonly selectedSlot?: BattleCrewSlot;
+  readonly bannedMissions: ReadonlySet<string>;
+  readonly dislikedMissions: ReadonlySet<string>;
+}
+
+export interface BattleLaunchPlan {
+  readonly sessionId: string;
+  readonly modeId: number;
+  readonly modeName: string;
+  readonly modeTag?: string;
+  readonly economicName: string;
+  readonly missionName: string;
+  /** The mission as the game describes it, including the parameters copied into the mission settings. */
+  readonly mission: MissionHeader;
+  readonly missionRuleKeys: readonly string[];
+  readonly missionFile: string;
+  readonly missionType: string;
+  readonly level?: string;
+  readonly environment?: string;
+  readonly weather?: string;
+  readonly difficulty: string;
+  readonly country: string;
+  readonly playerTeam: 1 | 2;
+  readonly countryAllies: string;
+  readonly countryAxis: string;
+  readonly countriesAllies: readonly string[];
+  readonly countriesAxis: readonly string[];
+  readonly symmetricTeams: boolean;
+  readonly isPve: boolean;
+  readonly minMrank: number;
+  readonly maxMrank: number;
+  readonly maxPlayers: number;
+  readonly maxBots: number;
+  readonly maxRespawns?: number;
+  readonly allowSpares: boolean;
+  readonly tankBotRespawns: number;
+  readonly airBotRespawns: number;
+  readonly useTankBots: boolean;
+  readonly useShipBots: boolean;
+  readonly useSpawnScore: boolean;
+  readonly spawnScore?: BattleSpawnScore;
+  readonly customBots: CustomBotsPool;
+  readonly selectedSlot?: BattleCrewSlot;
+  readonly extraBattleSlots: readonly ExtraBattleSlot[];
+}
+
+export type MatchmakeOutcome =
+  | { readonly ok: true; readonly launch: BattleLaunchPlan }
+  | { readonly ok: false; readonly error: string };
+
+export type MissionPoolFilter = (ctx: {
+  readonly userId: string;
+  readonly modeId: number;
+  readonly modeName: string;
+  readonly economicName: string;
+  readonly minMrank: number;
+  readonly maxMrank: number;
+  readonly missions: readonly MissionHeader[];
+}) => readonly MissionHeader[];
+
+export class BattleMatchmaker {
+  readonly #gameModes: GameModes;
+  readonly #vehicles: readonly CatalogueVehicle[];
+  readonly #vehiclesByName: ReadonlyMap<string, CatalogueVehicle>;
+  readonly #sessions: BattleSessionStore;
+  readonly #tuning: BattleTuning;
+  readonly #spawnRules: BattleSpawnRulesData;
+  readonly #aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>;
+  readonly #tankWeights: TankLineupWeights | undefined;
+  readonly #tankLoadouts: ReadonlyMap<string, BotTankLoadout> | undefined;
+  readonly #filterMissions: MissionPoolFilter | undefined;
+  readonly #supportVehicles: ReadonlySet<string> | undefined;
+
+  constructor(
+    gameModes: GameModes,
+    vehicles: readonly CatalogueVehicle[],
+    sessions: BattleSessionStore,
+    tuning: BattleTuning,
+    spawnRules: BattleSpawnRulesData,
+    aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>,
+    tankWeights: TankLineupWeights | undefined,
+    tankLoadouts?: ReadonlyMap<string, BotTankLoadout>,
+    filterMissions?: MissionPoolFilter,
+    supportVehicles?: ReadonlySet<string>,
+  ) {
+    this.#gameModes = gameModes;
+    this.#vehicles = vehicles;
+    this.#vehiclesByName = new Map(vehicles.map((vehicle) => [vehicle.name, vehicle]));
+    this.#sessions = sessions;
+    this.#tuning = tuning;
+    this.#spawnRules = spawnRules;
+    this.#aircraftLoadouts = aircraftLoadouts;
+    this.#tankWeights = tankWeights;
+    this.#tankLoadouts = tankLoadouts;
+    this.#filterMissions = filterMissions;
+    this.#supportVehicles = supportVehicles;
+  }
+
+  enqueue(input: EnqueueBattleInput): MatchmakeOutcome {
+    const knownCountries = this.#gameModes.countries();
+    if (!knownCountries.includes(input.country)) return { ok: false, error: 'BAD_PARAMS' };
+
+    const candidates = input.modes && input.modes.length > 0 ? input.modes : [input.mode];
+    const supportedModes = candidates.filter((mode) =>
+      isSupportedPveMode(mode)
+        ? eligibleMissionsOf(mode).length > 0
+        : mode.declaration.displayType !== 'pve_battle' && eligibleMissionsOf(mode).length > 0,
+    );
+    if (supportedModes.length === 0) return { ok: false, error: 'PVE_NOT_SUPPORTED' };
+    const chosenMode = this.#pickQueuedMode(supportedModes, input);
+    if (!chosenMode) return { ok: false, error: 'BAD_PARAMS' };
+
+    const { declaration } = chosenMode;
+    const isPve = isSupportedPveMode(chosenMode);
+    const activeVehicles = activeVehiclesForMode(declaration, input.slotVehicles, input.selectedSlot?.unitName, this.#vehiclesByName);
+    const playerMrank = lineupMrank(
+      activeVehicles, this.#vehiclesByName, declaration.difficulty, declaration.requiredClass, declaration.allowedClasses,
+      input.mrankDeltas,
+    );
+    const minMrank = Math.max(declaration.minQueueMrank ?? 0, playerMrank - this.#tuning.brSpreadMrank);
+    const roomCeiling = chosenMode.missionRanks?.maxMrank ?? Infinity;
+    const maxMrank = Math.max(minMrank, playerMrank, Math.min(roomCeiling, playerMrank + this.#tuning.brSpreadMrank));
+    const rawMissions = eligibleMissionsOf(chosenMode, isPve ? playerMrank : maxMrank);
+    if (rawMissions.length === 0) return { ok: false, error: 'NO_MISSION_FOR_BR' };
+    const filteredMissions = this.#filterMissions
+      ? this.#filterMissions({
+          userId: input.userId,
+          modeId: declaration.gameModeId,
+          modeName: declaration.name,
+          economicName: declaration.economicName,
+          minMrank,
+          maxMrank,
+          missions: rawMissions,
+        })
+      : rawMissions;
+    const missions = filteredMissions.length > 0 ? filteredMissions : rawMissions;
+    const mission = pickMission(missions, input.bannedMissions, input.dislikedMissions);
+    const coalitionInput = {
+      vehicles: this.#vehicles,
+      knownCountries,
+      playerCountry: input.country,
+      difficulty: declaration.difficulty,
+      requiredClass: declaration.requiredClass,
+      playerMrank,
+      minMrank,
+      maxMrank,
+      tuning: this.#tuning,
+    };
+    const coalitions = isPve
+      ? selectPveAssaultCoalition(coalitionInput, mission.countryAxis)
+      : selectBattleCoalitions(coalitionInput);
+    const customBots = selectCustomBots(this.#vehicles, {
+      difficulty: declaration.difficulty,
+      requiredClass: declaration.requiredClass,
+      allowedClasses: declaration.allowedClasses,
+      countries: isPve ? coalitions.countriesAllies : [...coalitions.countriesAllies, ...coalitions.countriesAxis],
+      centerMrank: playerMrank,
+      minMrank,
+      maxMrank,
+      limitPerType: this.#tuning.botPoolLimitPerType,
+    }, declaration.allowBotAircraftLoadouts === false ? undefined : this.#aircraftLoadouts, this.#tankWeights, this.#tankLoadouts,
+    this.#supportVehicles);
+    return {
+      ok: true,
+      launch: this.#buildLaunchPlan(input, chosenMode, mission, coalitions, playerMrank, minMrank, maxMrank, customBots, isPve),
+    };
+  }
+
+  #pickQueuedMode(candidates: readonly OfferedGameMode[], input: EnqueueBattleInput): OfferedGameMode | undefined {
+    const pool = candidates.filter((mode) => isModeEligibleForLineup(
+      mode.declaration, input.slotVehicles, input.selectedSlot?.unitName, this.#vehiclesByName, input.mrankDeltas,
+    ));
+    if (pool.length === 0) return undefined;
+    const classics = pool.filter((mode) => !mode.declaration.tag);
+    const subModes = pool.filter((mode) => Boolean(mode.declaration.tag));
+    if (subModes.length > 0 && classics.length > 0) {
+      const useSubMode = randomInt(1_000_000) < Math.round(this.#tuning.subModeChance * 1_000_000);
+      const bucket = useSubMode ? subModes : classics;
+      return bucket[randomInt(bucket.length)];
+    }
+    return pool[randomInt(pool.length)];
+  }
+
+  #buildLaunchPlan(
+    input: EnqueueBattleInput,
+    chosenMode: OfferedGameMode,
+    mission: MissionHeader,
+    coalitions: CoalitionPairing,
+    playerMrank: number,
+    minMrank: number,
+    maxMrank: number,
+    customBots: CustomBotsPool,
+    isPve: boolean,
+  ): BattleLaunchPlan {
+    const { declaration } = chosenMode;
+    const desiredPlayers = isPve
+      ? this.#tuning.pveAssaultMaxPlayers
+      : declaration.isSmallTeams ? this.#tuning.smallTeamsMaxPlayers : this.#tuning.maxPlayers;
+    const maxPlayers = Math.min(desiredPlayers, maxSlotsForMission(mission, desiredPlayers, isPve));
+    const maxBots = isPve
+      ? Math.min(this.#tuning.pveAssaultMaxBots, Math.max(0, maxPlayers - 1))
+      : Math.min(this.#tuning.maxBots, Math.max(1, maxPlayers - 1));
+    const maxRespawns = modeMaxRespawns(declaration);
+    const unlimitedRespawns = maxRespawns === UNLIMITED_RESPAWNS;
+    const missionLocName = resolveMissionLocName(mission);
+    const environment = declaration.environmentOverride ?? mission.environment;
+    const session = this.#sessions.create({
+      userId: input.userId,
+      modeId: declaration.gameModeId,
+      modeName: declaration.name,
+      ...(declaration.tag !== undefined ? { modeTag: declaration.tag } : {}),
+      economicName: declaration.economicName,
+      difficulty: declaration.difficulty,
+      requiredClass: declaration.requiredClass,
+      randomBattle: declaration.displayType === 'random_battle',
+      missionName: mission.name,
+      missionPath: mission.path,
+      ...(missionLocName !== undefined ? { missionLocName } : {}),
+      country: input.country,
+      startedAtSec: serverTimeToUnixSeconds(serverTimeNow()),
+    });
+    const allowedSet = new Set(declaration.allowedClasses);
+    const extraBattleSlots = selectExtraBattleSlots({
+      country: input.country,
+      slotVehicles: input.slotVehicles,
+      declaration,
+      playerMrank,
+      sessionMaxMrank: maxMrank,
+      vehiclesByName: this.#vehiclesByName,
+      rules: this.#spawnRules,
+      tuning: this.#tuning,
+    });
+    const spawnScoreDifficulty = declaration.requiredClass === 'tank'
+      && (declaration.difficulty === 'realistic' || declaration.difficulty === 'simulator')
+      ? declaration.difficulty : undefined;
+    const useSpawnScore = spawnScoreDifficulty !== undefined;
+    return {
+      sessionId: session.sessionId,
+      modeId: declaration.gameModeId,
+      modeName: declaration.name,
+      ...(declaration.tag !== undefined ? { modeTag: declaration.tag } : {}),
+      economicName: declaration.economicName,
+      missionName: mission.name,
+      mission,
+      missionRuleKeys: declaration.missionRuleKeys ?? [],
+      missionFile: mission.path,
+      missionType: mission.type ?? 'domination',
+      ...(mission.level !== undefined ? { level: mission.level } : {}),
+      ...(environment !== undefined ? { environment } : {}),
+      ...(mission.weather !== undefined ? { weather: mission.weather } : {}),
+      difficulty: MISSION_DIFFICULTY[declaration.difficulty],
+      country: input.country,
+      playerTeam: coalitions.playerTeam,
+      countryAllies: coalitions.countryAllies,
+      countryAxis: coalitions.countryAxis,
+      countriesAllies: coalitions.countriesAllies,
+      countriesAxis: coalitions.countriesAxis,
+      symmetricTeams: coalitions.symmetricTeams,
+      isPve,
+      minMrank,
+      maxMrank,
+      maxPlayers,
+      maxBots,
+      allowSpares: declaration.multiSlot !== false && maxRespawns !== SINGLE_SPAWN && !unlimitedRespawns,
+      ...(maxRespawns === undefined ? {} : { maxRespawns }),
+      tankBotRespawns: unlimitedRespawns ? BOT_UNLIMITED_RESPAWNS : this.#tuning.tankBotRespawns,
+      airBotRespawns: unlimitedRespawns
+        ? BOT_UNLIMITED_RESPAWNS
+        : declaration.multiSlot === false ? SINGLE_SPAWN : this.#tuning.airBotRespawns,
+      useTankBots: allowedSet.has('tank'),
+      useShipBots: allowedSet.has('ship'),
+      useSpawnScore,
+      ...(spawnScoreDifficulty ? {
+        spawnScore: battleSpawnScore(
+          input.slotVehicles,
+          extraBattleSlots,
+          maxMrank,
+          this.#vehiclesByName,
+          this.#spawnRules.spawnScore,
+          spawnScoreDifficulty,
+          spawnScoreDifficulty === 'simulator' ? this.#tuning.simGroundInitialSpawnScore : undefined,
+        ),
+      } : {}),
+      customBots,
+      ...(declaration.multiSlot === false && input.selectedSlot ? { selectedSlot: input.selectedSlot } : {}),
+      extraBattleSlots,
+    };
+  }
+}

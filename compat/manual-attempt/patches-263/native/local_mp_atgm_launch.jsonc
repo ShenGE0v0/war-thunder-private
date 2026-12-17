@@ -1,0 +1,53 @@
+// Run optical missile launches on the stock weapon-controller update. The controller
+// transfers the active seeker target to the projectile as part of processing a fire request.
+{
+  "module": "local_mp_atgm_launch",
+  "features": ["K-AI optical missile launches"],
+  "requires": ["local_mp_ground_ai"],
+  "sites": {
+    // daScript's member binding gives a thunk to WeaponController::updateGunsAndCannons.
+    // The DLL follows its near jump because the game calls the actual method body.
+    "atgm_weapon_update_binding": {
+      "variants": [{
+        "written_for": "2.61.0.66",
+        "locate": {
+          "method": "string_ref",
+          "string": "updateGunsAndCannons",
+          "lea_at": 0,
+          "pattern": "48 8d 15 ?? ?? ?? ?? 4c 8d 05 ?? ?? ?? ?? e8 ?? ?? ?? ?? 80 8e 30 01 00 00 04 48 8d 05 ?? ?? ?? ?? 48 89 06 48 8d 05 ?? ?? ?? ?? 48 89 86 b0 01 00 00",
+          "captures": { "thunk": { "offset": 39, "type": "rel32" } }
+        }
+      },
+      {
+    "written_for": "2.63.0.13",
+    "locate": {
+      "method": "string_ref",
+      "string": "updateGunsAndCannons",
+      "lea_at": 0,
+      "pattern": "48 8d 15 ?? ?? ?? ?? 4c 8d 05 ?? ?? ?? ?? e8 ?? ?? ?? ?? 80 8e 20 01 00 00 04 48 8d 05 ?? ?? ?? ?? 48 89 06 48 8d 05 ?? ?? ?? ?? 48 89 86 98 01 00 00",
+      "captures": {
+        "thunk": {
+          "offset": 39,
+          "type": "rel32"
+        }
+      }
+    }
+  }
+      ]
+    },
+    // GroundModel's native fire diagnostic reads the same per-group flag vector as
+    // the IWeaponControl getter used by the weapon controller.
+    "atgm_ground_fire_flags": {
+      "variants": [{
+        "written_for": "2.61.0.66",
+        "locate": {
+          "method": "string_ref",
+          "string": "Incorrectly sent GmDoStartFire message for uid:%d",
+          "lea_at": 50,
+          "pattern": "48 8b 86 ?? ?? ?? ?? 80 3c 38 00 0f 85 ?? ?? ?? ?? 0f b7 46 08 25 ff 07 00 00 48 89 84 24 ?? ?? ?? ?? c7 84 24 ?? ?? ?? ?? 03 00 00 00 b9 01 00 00 00 48 8d 15 ?? ?? ?? ??",
+          "captures": { "flags": { "offset": 3, "type": "u32" } }
+        }
+      }]
+    }
+  }
+}

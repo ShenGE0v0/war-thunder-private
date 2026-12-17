@@ -1,0 +1,24 @@
+0113071a  8b 0d 04 19 f2 06              mov      ecx, dword ptr [rip + 0x6f21904]  ; rip->0x8052024
+01130720  f7 c1 00 00 08 00              test     ecx, 0x80000
+01130726  75 14                          jne      0x113073c  ; ->0x113073c
+01130728  f7 c1 00 00 00 01              test     ecx, 0x1000000
+0113072e  75 0c                          jne      0x113073c  ; ->0x113073c
+01130730  0f b6 8f 88 0f 00 00           movzx    ecx, byte ptr [rdi + 0xf88]
+01130737  39 4e 1c                       cmp      dword ptr [rsi + 0x1c], ecx
+0113073a  74 a4                          je       0x11306e0  ; ->0x11306e0
+0113073c  41 20 c0                       and      r8b, al
+0113073f  0f b6 86 49 01 00 00           movzx    eax, byte ptr [rsi + 0x149]
+01130746  0f 57 db                       xorps    xmm3, xmm3
+01130749  f3 0f 5f 9e 30 01 00 00        maxss    xmm3, dword ptr [rsi + 0x130]
+01130751  48 8b 4e 58                    mov      rcx, qword ptr [rsi + 0x58]
+01130755  85 ed                          test     ebp, ebp
+01130757  f3 0f 5d 1d fd 8d a8 05        minss    xmm3, dword ptr [rip + 0x5a88dfd]  ; rip->0x6bb955c
+0113075f  88 44 24 30                    mov      byte ptr [rsp + 0x30], al
+01130763  0f 9f 44 24 28                 setg     byte ptr [rsp + 0x28]
+01130768  44 88 44 24 20                 mov      byte ptr [rsp + 0x20], r8b
+0113076d  48 89 fa                       mov      rdx, rdi
+01130770  49 89 f0                       mov      r8, rsi
+01130773  e8 78 0b 29 ff                 call     0x3c12f0
+01130778  48 8b 87 10 0f 00 00           mov      rax, qword ptr [rdi + 0xf10]
+0113077f  41 b6 ff                       mov      r14b, 0xff
+01130782  b3 ff                          mov      bl, 0xff

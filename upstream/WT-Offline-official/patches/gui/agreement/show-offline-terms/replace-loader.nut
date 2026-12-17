@@ -1,0 +1,1 @@
+let offlineAgreementEnglish = "WTOffline is a noncommercial hobby project independent of Gaijin.\n\nI have read and agree to this statement and agreement. I confirm that this offline copy is already running with the base game files I provided and am authorized to use."

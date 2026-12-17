@@ -1,0 +1,32 @@
+01301d48  8d 0d da 48 e7 06              lea      ecx, [rip + 0x6e748da]  ; rip->0x8176628
+01301d4e  ff 15 44 30 71 06              call     qword ptr [rip + 0x6713044]  ; rip->0x7a14d98
+01301d54  8b 54 24 2c                    mov      edx, dword ptr [rsp + 0x2c]
+01301d58  48 89 f1                       mov      rcx, rsi
+01301d5b  e8 70 52 ff ff                 call     0x12f6fd0
+01301d60  48 8b 0d 51 6c d4 06           mov      rcx, qword ptr [rip + 0x6d46c51]  ; rip->0x80489b8
+01301d67  48 8b 05 72 d3 d1 06           mov      rax, qword ptr [rip + 0x6d1d372]  ; rip->0x801f0e0
+01301d6e  48 85 c0                       test     rax, rax
+01301d71  4c 8b 74 24 30                 mov      r14, qword ptr [rsp + 0x30]
+01301d76  74 18                          je       0x1301d90  ; ->0x1301d90
+01301d78  80 3d 3c 1b d3 06 00           cmp      byte ptr [rip + 0x6d31b3c], 0  ; rip->0x80338bb
+01301d7f  75 0f                          jne      0x1301d90  ; ->0x1301d90
+01301d81  80 3d 34 1b d3 06 00           cmp      byte ptr [rip + 0x6d31b34], 0  ; rip->0x80338bc
+01301d88  75 06                          jne      0x1301d90  ; ->0x1301d90
+01301d8a  48 8d 50 70                    lea      rdx, [rax + 0x70]
+01301d8e  eb 62                          jmp      0x1301df2  ; ->0x1301df2
+01301d90  48 8b 91 10 04 00 00           mov      rdx, qword ptr [rcx + 0x410]
+01301d97  48 85 d2                       test     rdx, rdx
+01301d9a  74 4f                          je       0x1301deb  ; ->0x1301deb
+01301d9c  80 ba e9 05 00 00 01           cmp      byte ptr [rdx + 0x5e9], 1
+01301da3  75 46                          jne      0x1301deb  ; ->0x1301deb
+01301da5  48 81 c2 38 06 00 00           add      rdx, 0x638
+01301dac  eb 44                          jmp      0x1301df2  ; ->0x1301df2
+01301dae  4c 8d 6c 24 48                 lea      r13, [rsp + 0x48]
+01301db3  eb 18                          jmp      0x1301dcd  ; ->0x1301dcd
+01301db5  66 66 2e 0f 1f 84 00 00 00 00 00 nop      word ptr cs:[rax + rax]
+01301dc0  49 83 c6 10                    add      r14, 0x10
+01301dc4  4d 39 fe                       cmp      r14, r15
+01301dc7  0f 84 44 fe ff ff              je       0x1301c11  ; ->0x1301c11
+01301dcd  4c 89 e9                       mov      rcx, r13
+01301dd0  4c 89 f2                       mov      rdx, r14
+01301dd3  e8 c8 12 00 00                 call     0x13030a0

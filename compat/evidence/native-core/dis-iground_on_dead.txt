@@ -1,0 +1,899 @@
+func 0x48e960 .. 0x48fac9
+48e960: push     r15                                     
+48e962: push     r14                                     
+48e964: push     r13                                     
+48e966: push     r12                                     
+48e968: push     rsi                                     
+48e969: push     rdi                                     
+48e96a: push     rbp                                     
+48e96b: push     rbx                                     
+48e96c: sub      rsp, 0x1b8                              
+48e973: movaps   xmmword ptr [rsp + 0x1a0], xmm9         
+48e97c: movaps   xmmword ptr [rsp + 0x190], xmm8         
+48e985: movaps   xmmword ptr [rsp + 0x180], xmm7         
+48e98d: movaps   xmmword ptr [rsp + 0x170], xmm6         
+48e995: mov      ebp, r8d                                
+48e998: mov      rdi, rdx                                
+48e99b: mov      rsi, rcx                                
+48e99e: mov      ecx, dword ptr [rip + 0x7b88efc]         ; -> 0x80178a0  [.data]
+48e9a4: test     ecx, ecx                                
+48e9a6: jne      0x48e9ce                                 ; -> 0x48e9ce
+48e9a8: mov      dword ptr [rsp + 0x20], 0               
+48e9b0: lea      r9, [rip + 0x73c40f6]                    ; -> 0x7852aad 'IGroundModel__onBecameDead' [.rdata]
+48e9b7: xor      ecx, ecx                                
+48e9b9: mov      edx, 0x66d                              
+48e9be: xor      r8d, r8d                                
+48e9c1: call     0x2f23b30                                ; -> 0x2f23b30
+48e9c6: mov      ecx, eax                                
+48e9c8: mov      dword ptr [rip + 0x7b88ed2], eax         ; -> 0x80178a0  [.data]
+48e9ce: mov      eax, dword ptr [rip + 0x7ce9dfc]         ; -> 0x81787d0  [.data]
+48e9d4: test     al, 2                                   
+48e9d6: jne      0x48e9dc                                 ; -> 0x48e9dc
+48e9d8: xor      ecx, ecx                                
+48e9da: jmp      0x48e9ec                                 ; -> 0x48e9ec
+48e9dc: lea      rdx, [rsp + 0x168]                      
+48e9e4: call     0x2f26c50                                ; -> 0x2f26c50
+48e9e9: mov      rcx, rax                                
+48e9ec: mov      qword ptr [rsp + 0x160], rcx            
+48e9f4: cmp      byte ptr [rsi + 0x2175], 0              
+48e9fb: jne      0x48f9f5                                 ; -> 0x48f9f5
+48ea01: cmp      byte ptr [rsi + 0x1c89], 0              
+48ea08: jne      0x48f9ed                                 ; -> 0x48f9ed
+48ea0e: mov      rcx, rsi                                
+48ea11: xor      edx, edx                                
+48ea13: call     0x48fad0                                 ; -> 0x48fad0
+48ea18: cmp      word ptr [rsi + 0x8c], 3                
+48ea20: mov      rax, qword ptr [rip + 0x7bb9f91]         ; -> 0x80489b8  [.data]
+48ea27: mov      qword ptr [rsp + 0x158], rdi            
+48ea2f: jne      0x48ed13                                 ; -> 0x48ed13
+48ea35: movss    xmm6, dword ptr [rsi + 0x244]           
+48ea3d: addss    xmm6, dword ptr [rsi + 0x238]           
+48ea45: movss    xmm7, dword ptr [rsi + 0x23c]           
+48ea4d: movss    xmm0, dword ptr [rsi + 0x240]           
+48ea55: addss    xmm0, dword ptr [rsi + 0x234]           
+48ea5d: addss    xmm7, dword ptr [rsi + 0x230]           
+48ea65: movss    xmm1, dword ptr [rip + 0x672aa97]        ; -> 0x6bb9504  [.rdata]
+48ea6d: mulss    xmm6, xmm1                              
+48ea71: mulss    xmm0, xmm1                              
+48ea75: mulss    xmm7, xmm1                              
+48ea79: addss    xmm6, dword ptr [rsi + 0xc78]           
+48ea81: addss    xmm0, dword ptr [rsi + 0xc74]           
+48ea89: addss    xmm7, dword ptr [rsi + 0xc70]           
+48ea91: mov      rcx, qword ptr [rax + 0x3d8]            
+48ea98: movabs   rax, 0xffffffff00000000                 
+48eaa2: mov      qword ptr [rsp + 0x68], rax             
+48eaa7: mov      qword ptr [rsp + 0x60], 0               
+48eab0: movabs   rax, 0x40a00000ffffffff                 
+48eaba: mov      qword ptr [rsp + 0x88], rax             
+48eac2: mov      qword ptr [rsp + 0x70], 0               
+48eacb: mov      dword ptr [rsp + 0x98], 0x10101         
+48ead6: xorps    xmm8, xmm8                              
+48eada: movups   xmmword ptr [rsp + 0x78], xmm8          
+48eae0: movabs   rax, 0x40800000bf800000                 
+48eaea: mov      qword ptr [rsp + 0x90], rax             
+48eaf2: movss    dword ptr [rsp + 0x50], xmm7            
+48eaf8: movss    dword ptr [rsp + 0x54], xmm0            
+48eafe: movss    dword ptr [rsp + 0x58], xmm6            
+48eb04: lea      rdx, [rsp + 0x50]                       
+48eb09: lea      r8, [rsp + 0x60]                        
+48eb0e: call     0x10ecbc0                                ; -> 0x10ecbc0
+48eb13: movss    xmm3, dword ptr [rsp + 0x60]            
+48eb19: movss    xmm2, dword ptr [rsp + 0x64]            
+48eb1f: movss    xmm1, dword ptr [rsp + 0x68]            
+48eb25: mov      ebx, dword ptr [rsp + 0x6c]             
+48eb29: test     ebx, ebx                                
+48eb2b: jns      0x48eb45                                 ; -> 0x48eb45
+48eb2d: mov      rax, qword ptr [rip + 0x7bb9e84]         ; -> 0x80489b8  [.data]
+48eb34: mov      rax, qword ptr [rax + 0x678]            
+48eb3b: mov      eax, dword ptr [rax + 0x78]             
+48eb3e: xor      ebx, ebx                                
+48eb40: test     eax, eax                                
+48eb42: cmovg    ebx, eax                                
+48eb45: movups   xmmword ptr [rsp + 0x90], xmm8          
+48eb4e: movups   xmmword ptr [rsp + 0xa0], xmm8          
+48eb57: movups   xmmword ptr [rsp + 0xb0], xmm8          
+48eb60: movups   xmmword ptr [rsp + 0x120], xmm8         
+48eb69: movups   xmmword ptr [rsp + 0x110], xmm8         
+48eb72: movups   xmmword ptr [rsp + 0x100], xmm8         
+48eb7b: movups   xmmword ptr [rsp + 0xf0], xmm8          
+48eb84: movups   xmmword ptr [rsp + 0xe0], xmm8          
+48eb8d: movups   xmmword ptr [rsp + 0xd0], xmm8          
+48eb96: movups   xmmword ptr [rsp + 0xc0], xmm8          
+48eb9f: mov      qword ptr [rsp + 0x130], 0              
+48ebab: mov      dword ptr [rsp + 0x7c], 0x3f800000      
+48ebb3: mov      dword ptr [rsp + 0x90], 0xffffffff      
+48ebbe: mov      word ptr [rsp + 0x86], 0xffff           
+48ebc8: mov      byte ptr [rsp + 0xa4], 1                
+48ebd0: mov      qword ptr [rsp + 0xb0], 0xffffffffffffffff
+48ebdc: movss    dword ptr [rsp + 0x60], xmm7            
+48ebe2: movss    dword ptr [rsp + 0x68], xmm6            
+48ebe8: movss    dword ptr [rsp + 0x64], xmm0            
+48ebee: movaps   xmm0, xmmword ptr [rip + 0x672a91b]      ; -> 0x6bb9510  [.rdata]
+48ebf5: xorps    xmm1, xmm0                              
+48ebf8: xorps    xmm2, xmm0                              
+48ebfb: xorps    xmm3, xmm0                              
+48ebfe: movss    dword ptr [rsp + 0x6c], xmm3            
+48ec04: movss    dword ptr [rsp + 0x70], xmm2            
+48ec0a: movss    dword ptr [rsp + 0x74], xmm1            
+48ec10: movss    xmm1, dword ptr [rsi + 0x23c]           
+48ec18: movss    xmm3, dword ptr [rsi + 0x244]           
+48ec20: subss    xmm3, dword ptr [rsi + 0x238]           
+48ec28: subss    xmm1, dword ptr [rsi + 0x230]           
+48ec30: movaps   xmm0, xmm1                              
+48ec33: minss    xmm0, xmm3                              
+48ec37: mov      rax, qword ptr [rip + 0x7bbbcc2]         ; -> 0x804a900  [.data]
+48ec3e: movss    xmm4, dword ptr [rax + 0x24c4]          
+48ec46: movaps   xmm5, xmmword ptr [rip + 0x6762e23]      ; -> 0x6bf1a70 '................N%\\....N. g.F.P..' [.rdata]
+48ec4d: andps    xmm5, xmm0                              
+48ec50: xorps    xmm2, xmm2                              
+48ec53: ucomiss  xmm5, dword ptr [rip + 0x6d9bcd6]        ; -> 0x722a930  [.rdata]
+48ec5a: xorps    xmm5, xmm5                              
+48ec5d: jbe      0x48ec6a                                 ; -> 0x48ec6a
+48ec5f: maxss    xmm1, xmm3                              
+48ec63: divss    xmm1, xmm0                              
+48ec67: movaps   xmm5, xmm1                              
+48ec6a: minss    xmm5, xmm4                              
+48ec6e: movss    dword ptr [rsp + 0xb8], xmm5            
+48ec77: mulss    xmm0, dword ptr [rax + 0x24c8]          
+48ec7f: movss    dword ptr [rsp + 0x78], xmm0            
+48ec85: movss    xmm1, dword ptr [rsi + 0xc4c]           
+48ec8d: movss    xmm0, dword ptr [rsi + 0xc54]           
+48ec95: movaps   xmm3, xmm1                              
+48ec98: mulss    xmm3, xmm1                              
+48ec9c: movaps   xmm4, xmm0                              
+48ec9f: mulss    xmm4, xmm0                              
+48eca3: addss    xmm4, xmm3                              
+48eca7: xorps    xmm3, xmm3                              
+48ecaa: sqrtss   xmm3, xmm4                              
+48ecae: ucomiss  xmm3, dword ptr [rip + 0x6d9bc7b]        ; -> 0x722a930  [.rdata]
+48ecb5: jbe      0x48ecc3                                 ; -> 0x48ecc3
+48ecb7: movss    xmm2, dword ptr [rip + 0x672a89d]        ; -> 0x6bb955c  [.rdata]
+48ecbf: divss    xmm2, xmm3                              
+48ecc3: mulss    xmm1, xmm2                              
+48ecc7: mulss    xmm0, xmm2                              
+48eccb: call     0x6bac2a8                                ; -> 0x6bac2a8
+48ecd0: movss    dword ptr [rsp + 0xbc], xmm0            
+48ecd9: mov      qword ptr [rsp + 0x88], 0               
+48ece5: mov      dword ptr [rsp + 0x80], ebx             
+48ecec: mov      word ptr [rsp + 0x84], 9                
+48ecf6: mov      rcx, qword ptr [rip + 0x7c1d7ab]         ; -> 0x80ac4a8  [.data]
+48ecfd: test     rcx, rcx                                
+48ed00: je       0x48ed0c                                 ; -> 0x48ed0c
+48ed02: lea      rdx, [rsp + 0x60]                       
+48ed07: call     0x187fee0                                ; -> 0x187fee0
+48ed0c: mov      rax, qword ptr [rip + 0x7bb9ca5]         ; -> 0x80489b8  [.data]
+48ed13: mov      byte ptr [rsi + 0x2175], 1              
+48ed1a: mov      rdi, qword ptr [rax + 0x3e0]            
+48ed21: mov      rbx, qword ptr [rsi + 0x19f0]           
+48ed28: mov      eax, ebx                                
+48ed2a: and      eax, 1                                  
+48ed2d: or       eax, dword ptr [rip + 0x7b87d8d]         ; -> 0x8016ac0  [.data]
+48ed33: cmp      eax, dword ptr [rsi + 0x19fc]           
+48ed39: jne      0x48fa3d                                 ; -> 0x48fa3d
+48ed3f: test     rdi, rdi                                
+48ed42: sete     al                                      
+48ed45: test     ebp, ebp                                
+48ed47: sets     cl                                      
+48ed4a: and      rbx, 0xfffffffffffffffe                 
+48ed4e: sete     dl                                      
+48ed51: or       dl, cl                                  
+48ed53: or       dl, al                                  
+48ed55: jne      0x48eda7                                 ; -> 0x48eda7
+48ed57: cmp      dword ptr [rbx + 0x88], 0               
+48ed5e: jne      0x48ed6a                                 ; -> 0x48ed6a
+48ed60: cmp      word ptr [rbx + 0x8c], 0xd              
+48ed68: jne      0x48ed95                                 ; -> 0x48ed95
+48ed6a: mov      eax, dword ptr [rbx + 0x90]             
+48ed70: test     eax, 0x1000014                          
+48ed75: jne      0x48ed95                                 ; -> 0x48ed95
+48ed77: mov      dword ptr [rbx + 0x151c], 0x3f800000    
+48ed81: mov      dword ptr [rbx + 0x185c], 0             
+48ed8b: mov      dword ptr [rbx + 0x1654], 0x3f800000    
+48ed95: mov      rcx, qword ptr [rdi + 0xe8]             
+48ed9c: mov      rdx, rbx                                
+48ed9f: mov      r8, rsi                                 
+48eda2: call     0x13f9d00                                ; -> 0x13f9d00
+48eda7: lea      rdi, [rsi + 0x19e8]                     
+48edae: lea      rax, [rip + 0x72fe66e]                   ; -> 0x778d423 '..\\..\\skyquake\\prog\\technics\\groundModelES.cpp.inl' [.rdata]
+48edb5: movabs   rcx, 0x400000000003                     
+48edbf: nop                                              
+48edc0: movzx    edx, byte ptr [rax]                     
+48edc3: add      edx, -0x2e                              
+48edc6: cmp      edx, 0x2e                               
+48edc9: ja       0x48edd6                                 ; -> 0x48edd6
+48edcb: bt       rcx, rdx                                
+48edcf: jae      0x48edd6                                 ; -> 0x48edd6
+48edd1: inc      rax                                     
+48edd4: jmp      0x48edc0                                 ; -> 0x48edc0
+48edd6: mov      qword ptr [rsp + 0x68], rax             
+48eddb: mov      dword ptr [rsp + 0x60], 1               
+48ede3: mov      qword ptr [rsp + 0x78], 0x67f           
+48edec: mov      dword ptr [rsp + 0x70], 3               
+48edf4: lea      rdx, [rip + 0x73cd873]                   ; -> 0x785c66e 'cp: %s,%d' [.rdata]
+48edfb: lea      r8, [rsp + 0x60]                        
+48ee00: mov      ecx, 3                                  
+48ee05: mov      r9d, 2                                  
+48ee0b: call     0x3dabb10                                ; -> 0x3dabb10
+48ee10: test     byte ptr [rsi + 0x1a00], 2              
+48ee17: jne      0x48ee79                                 ; -> 0x48ee79
+48ee19: cmp      dword ptr [rsi + 0x1a0c], 0             
+48ee20: je       0x48ee79                                 ; -> 0x48ee79
+48ee22: cmp      qword ptr [rsi + 0xf10], 0              
+48ee2a: jne      0x48ee79                                 ; -> 0x48ee79
+48ee2c: mov      r12d, 0x38b8                            
+48ee32: add      r12, qword ptr [rip + 0x7bbbac7]         ; -> 0x804a900  [.data]
+48ee39: mov      rax, qword ptr [rsi + 0xf98]            
+48ee40: mov      rax, qword ptr [rax + 0x38]             
+48ee44: test     rax, rax                                
+48ee47: lea      r13, [rip + 0x75782ff]                   ; -> 0x7a0714d  [.rdata]
+48ee4e: cmovne   r13, rax                                
+48ee52: mov      rcx, r13                                
+48ee55: call     0x6b27de0                                ; -> 0x6b27de0
+48ee5a: mov      rbp, rax                                
+48ee5d: mov      rcx, r13                                
+48ee60: mov      rdx, rax                                
+48ee63: call     0x275600                                 ; -> 0x275600
+48ee68: mov      rcx, r12                                
+48ee6b: mov      rdx, r13                                
+48ee6e: mov      r8, rbp                                 
+48ee71: mov      r9d, eax                                
+48ee74: call     0xecd60                                  ; -> 0xecd60
+48ee79: mov      rax, qword ptr [rip + 0x7b90260]         ; -> 0x801f0e0  [.data]
+48ee80: test     rax, rax                                
+48ee83: je       0x48ee8f                                 ; -> 0x48ee8f
+48ee85: cmp      byte ptr [rax + 0x61], 0                
+48ee89: jne      0x48f31d                                 ; -> 0x48f31d
+48ee8f: mov      eax, dword ptr [rsi + 0x1a00]           
+48ee95: mov      ecx, 0x400                              
+48ee9a: test     eax, 0x800000                           
+48ee9f: jne      0x48eecc                                 ; -> 0x48eecc
+48eea1: mov      ecx, 0x200                              
+48eea6: test     eax, 0x400000                           
+48eeab: jne      0x48eecc                                 ; -> 0x48eecc
+48eead: mov      ecx, 0x100                              
+48eeb2: test     al, 2                                   
+48eeb4: jne      0x48eecc                                 ; -> 0x48eecc
+48eeb6: mov      ecx, 0x800                              
+48eebb: test     eax, 0x2000000                          
+48eec0: jne      0x48eecc                                 ; -> 0x48eecc
+48eec2: shr      eax, 0xe                                
+48eec5: and      eax, 0x1000                             
+48eeca: mov      ecx, eax                                
+48eecc: lea      rax, [rsi + 0xc70]                      
+48eed3: mov      qword ptr [rsp + 0x138], rax            
+48eedb: movzx    ebp, byte ptr [rsi + 0x1a18]            
+48eee2: or       ebp, ecx                                
+48eee4: mov      rax, qword ptr [rsi + 0xf10]            
+48eeeb: test     rax, rax                                
+48eeee: je       0x48efc1                                 ; -> 0x48efc1
+48eef4: mov      r12, rdi                                
+48eef7: movzx    r14d, word ptr [rsi + 8]                
+48eefc: movzx    r15d, byte ptr [rax + 8]                
+48ef01: mov      rcx, qword ptr [rsp + 0x138]            
+48ef09: mov      eax, dword ptr [rcx + 8]                
+48ef0c: mov      dword ptr [rsp + 0x68], eax             
+48ef10: mov      rax, qword ptr [rcx]                    
+48ef13: mov      qword ptr [rsp + 0x60], rax             
+48ef18: mov      edi, dword ptr [rip + 0x7ce7122]         ; -> 0x8176040  [.data]
+48ef1e: test     edi, edi                                
+48ef20: je       0x48ef2f                                 ; -> 0x48ef2f
+48ef22: lea      rcx, [rip + 0x7ce76ff]                   ; -> 0x8176628  [.data]
+48ef29: call     qword ptr [rip + 0x7585a79]              ; -> 0x7a149a8  [.rdata]
+48ef2f: inc      dword ptr [rip + 0x7ce76eb]              ; -> 0x8176620  [.data]
+48ef35: and      r14d, 0x7ff                             
+48ef3c: mov      eax, dword ptr [rip + 0x7ce76b2]         ; -> 0x81765f4  [.data]
+48ef42: mov      rcx, qword ptr [rip + 0x7ce76b7]         ; -> 0x8176600  [.data]
+48ef49: movzx    edx, ax                                 
+48ef4c: sub      eax, dword ptr [rcx]                    
+48ef4e: cmp      edx, eax                                
+48ef50: cmova    eax, edx                                
+48ef53: add      eax, 0x24                               
+48ef56: cmp      eax, 0x10001                            
+48ef5b: jae      0x48fa57                                 ; -> 0x48fa57
+48ef61: mov      rax, qword ptr [rip + 0x7ce7690]         ; -> 0x81765f8  [.data]
+48ef68: movzx    ecx, word ptr [rip + 0x7ce7685]          ; -> 0x81765f4  [.data]
+48ef6f: movabs   rdx, 0x569ba3c700000000                 
+48ef79: mov      qword ptr [rax + rcx], rdx              
+48ef7d: mov      dword ptr [rax + rcx + 8], 0x20020      
+48ef85: mov      byte ptr [rax + rcx + 0xc], r15b        
+48ef8a: mov      dword ptr [rax + rcx + 0x10], r14d      
+48ef8f: mov      rdx, qword ptr [rsp + 0x60]             
+48ef94: mov      qword ptr [rax + rcx + 0x14], rdx       
+48ef99: mov      edx, dword ptr [rsp + 0x68]             
+48ef9d: mov      dword ptr [rax + rcx + 0x1c], edx       
+48efa1: mov      dword ptr [rax + rcx + 0x20], ebp       
+48efa5: lock add dword ptr [rip + 0x7ce7647], 0x24        ; -> 0x81765f4  [.data]
+48efad: test     edi, edi                                
+48efaf: je       0x48efbe                                 ; -> 0x48efbe
+48efb1: lea      rcx, [rip + 0x7ce7670]                   ; -> 0x8176628  [.data]
+48efb8: call     qword ptr [rip + 0x7585dda]              ; -> 0x7a14d98  [.rdata]
+48efbe: mov      rdi, r12                                
+48efc1: cmp      qword ptr [rsi + 0x1a40], -1            
+48efc9: sete     al                                      
+48efcc: cmp      byte ptr [rsi + 0x1a08], 0xff           
+48efd3: sete     cl                                      
+48efd6: test     al, cl                                  
+48efd8: jne      0x48f31d                                 ; -> 0x48f31d
+48efde: cmp      byte ptr [rsi + 0x38d4], 0              
+48efe5: jne      0x48f31d                                 ; -> 0x48f31d
+48efeb: lea      rax, [rbx + 0xc70]                      
+48eff2: test     rbx, rbx                                
+48eff5: lea      rcx, [rip + 0x6e30b24]                   ; -> 0x72bfb20  [.rdata]
+48effc: cmovne   rcx, rax                                
+48f000: mov      eax, dword ptr [rcx + 8]                
+48f003: mov      dword ptr [rsp + 0x68], eax             
+48f007: mov      rax, qword ptr [rcx]                    
+48f00a: mov      qword ptr [rsp + 0x60], rax             
+48f00f: mov      rcx, rsi                                
+48f012: call     0x118bfd0                                ; -> 0x118bfd0
+48f017: movss    xmm1, dword ptr [rip + 0x672a53d]        ; -> 0x6bb955c  [.rdata]
+48f01f: xorps    xmm6, xmm6                              
+48f022: cmp      word ptr [rsi + 0x8c], 5                
+48f02a: mov      qword ptr [rsp + 0x150], rdi            
+48f032: jne      0x48f142                                 ; -> 0x48f142
+48f038: mov      ecx, dword ptr [rsi + 0x17b8]           
+48f03e: test     rcx, rcx                                
+48f041: je       0x48f153                                 ; -> 0x48f153
+48f047: mov      rax, qword ptr [rsi + 0x17a8]           
+48f04e: imul     rcx, rcx, 0x160                         
+48f055: mov      rdx, qword ptr [rsi + 0x1a40]           
+48f05c: cmp      rdx, -1                                 
+48f060: setne    r11b                                    
+48f064: movzx    r8d, word ptr [rsi + 0x19e8]            
+48f06c: movzx    r9d, byte ptr [rsi + 0x1a08]            
+48f074: cmp      r9b, 0xff                               
+48f078: setne    r10b                                    
+48f07c: or       r10b, r11b                              
+48f07f: movzx    r11d, word ptr [rsi + 0x1a3c]           
+48f087: xorps    xmm7, xmm7                              
+48f08a: xor      r14d, r14d                              
+48f08d: xorps    xmm8, xmm8                              
+48f091: jmp      0x48f0bb                                 ; -> 0x48f0bb
+48f093: nop      word ptr cs:[rax + rax]                 
+48f0a0: movaps   xmm2, xmm7                              
+48f0a3: movaps   xmm7, xmm2                              
+48f0a6: addss    xmm8, xmm0                              
+48f0ab: add      r14, 0x160                              
+48f0b2: cmp      rcx, r14                                
+48f0b5: je       0x48f15a                                 ; -> 0x48f15a
+48f0bb: movss    xmm0, dword ptr [rax + r14 + 0x134]     
+48f0c5: mov      rdi, qword ptr [rax + r14 + 0x58]       
+48f0ca: cmp      rdi, -1                                 
+48f0ce: setne    r12b                                    
+48f0d2: movzx    r15d, byte ptr [rax + r14 + 0x20]       
+48f0d8: cmp      r15b, 0xff                              
+48f0dc: setne    r13b                                    
+48f0e0: or       r13b, r12b                              
+48f0e3: cmp      r13b, r10b                              
+48f0e6: jne      0x48f0a6                                 ; -> 0x48f0a6
+48f0e8: test     r13b, r13b                              
+48f0eb: je       0x48f120                                 ; -> 0x48f120
+48f0ed: cmp      rdi, rdx                                
+48f0f0: sete     r12b                                    
+48f0f4: cmp      r15b, r9b                               
+48f0f7: sete     dil                                     
+48f0fb: or       dil, r12b                               
+48f0fe: cmp      word ptr [rax + r14 + 0x54], r11w       
+48f104: jne      0x48f131                                 ; -> 0x48f131
+48f106: movaps   xmm2, xmm0                              
+48f109: addss    xmm2, xmm7                              
+48f10d: test     dil, dil                                
+48f110: jne      0x48f0a3                                 ; -> 0x48f0a3
+48f112: jmp      0x48f0a0                                 ; -> 0x48f0a0
+48f114: nop      word ptr cs:[rax + rax]                 
+48f120: cmp      word ptr [rax + r14], r8w               
+48f125: sete     dil                                     
+48f129: cmp      word ptr [rax + r14 + 0x54], r11w       
+48f12f: je       0x48f106                                 ; -> 0x48f106
+48f131: movaps   xmm2, xmm7                              
+48f134: test     dil, dil                                
+48f137: jne      0x48f0a3                                 ; -> 0x48f0a3
+48f13d: jmp      0x48f0a0                                 ; -> 0x48f0a0
+48f142: movaps   xmm7, xmm1                              
+48f145: subss    xmm7, xmm0                              
+48f149: maxss    xmm7, xmm6                              
+48f14d: minss    xmm7, xmm1                              
+48f151: jmp      0x48f156                                 ; -> 0x48f156
+48f153: xorps    xmm7, xmm7                              
+48f156: xorps    xmm8, xmm8                              
+48f15a: movss    xmm0, dword ptr [rsi + 0x1540]          
+48f162: movaps   xmm2, xmmword ptr [rip + 0x6762907]      ; -> 0x6bf1a70 '................N%\\....N. g.F.P..' [.rdata]
+48f169: andps    xmm2, xmm0                              
+48f16c: ucomiss  xmm2, dword ptr [rip + 0x6d9b7bd]        ; -> 0x722a930  [.rdata]
+48f173: jbe      0x48f17c                                 ; -> 0x48f17c
+48f175: divss    xmm1, xmm0                              
+48f179: movaps   xmm6, xmm1                              
+48f17c: mov      rax, qword ptr [rsi + 0xf10]            
+48f183: mov      r14b, 0xff                              
+48f186: mov      r13b, 0xff                              
+48f189: test     rax, rax                                
+48f18c: je       0x48f193                                 ; -> 0x48f193
+48f18e: movzx    r13d, byte ptr [rax + 8]                
+48f193: mov      rax, qword ptr [rsi + 0x25b0]           
+48f19a: movzx    ecx, byte ptr [rsi + 0x1a08]            
+48f1a1: cmp      ecx, 0xff                               
+48f1a7: je       0x48f1e9                                 ; -> 0x48f1e9
+48f1a9: mov      rdx, qword ptr [rip + 0x7b8ff30]         ; -> 0x801f0e0  [.data]
+48f1b0: test     rdx, rdx                                
+48f1b3: je       0x48f1ca                                 ; -> 0x48f1ca
+48f1b5: xor      r8d, r8d                                
+48f1b8: cmp      byte ptr [rdx + 0x61], 0                
+48f1bc: cmove    r8d, ecx                                
+48f1c0: cmp      ecx, 0xfa                               
+48f1c6: cmove    ecx, r8d                                
+48f1ca: cmp      ecx, dword ptr [rip + 0x7b8da40]         ; -> 0x801cc10  [.data]
+48f1d0: jae      0x48f1e9                                 ; -> 0x48f1e9
+48f1d2: mov      rdx, qword ptr [rip + 0x7b8da27]         ; -> 0x801cc00  [.data]
+48f1d9: mov      ecx, ecx                                
+48f1db: mov      rcx, qword ptr [rdx + rcx*8]            
+48f1df: test     rcx, rcx                                
+48f1e2: je       0x48f1e9                                 ; -> 0x48f1e9
+48f1e4: movzx    r14d, byte ptr [rcx + 8]                
+48f1e9: movss    xmm9, dword ptr [rax + 0x34c]           
+48f1f2: movzx    r15d, word ptr [rsi + 8]                
+48f1f7: movzx    edi, word ptr [rsi + 0x19e8]            
+48f1fe: mov      eax, dword ptr [rsp + 0x68]             
+48f202: mov      dword ptr [rsp + 0x58], eax             
+48f206: mov      rax, qword ptr [rsp + 0x60]             
+48f20b: mov      qword ptr [rsp + 0x50], rax             
+48f210: mov      rcx, qword ptr [rsp + 0x138]            
+48f218: mov      rax, qword ptr [rcx]                    
+48f21b: mov      qword ptr [rsp + 0x140], rax            
+48f223: mov      eax, dword ptr [rcx + 8]                
+48f226: mov      dword ptr [rsp + 0x148], eax            
+48f22d: mov      r12d, dword ptr [rip + 0x7ce6e0c]        ; -> 0x8176040  [.data]
+48f234: test     r12d, r12d                              
+48f237: je       0x48f246                                 ; -> 0x48f246
+48f239: lea      rcx, [rip + 0x7ce73e8]                   ; -> 0x8176628  [.data]
+48f240: call     qword ptr [rip + 0x7585762]              ; -> 0x7a149a8  [.rdata]
+48f246: inc      dword ptr [rip + 0x7ce73d4]              ; -> 0x8176620  [.data]
+48f24c: and      r15d, 0x7ff                             
+48f253: and      edi, 0x7ff                              
+48f259: mov      eax, dword ptr [rip + 0x7ce7395]         ; -> 0x81765f4  [.data]
+48f25f: mov      rcx, qword ptr [rip + 0x7ce739a]         ; -> 0x8176600  [.data]
+48f266: movzx    edx, ax                                 
+48f269: sub      eax, dword ptr [rcx]                    
+48f26b: cmp      edx, eax                                
+48f26d: cmova    eax, edx                                
+48f270: mulss    xmm6, xmm9                              
+48f275: add      eax, 0x44                               
+48f278: cmp      eax, 0x10001                            
+48f27d: jae      0x48fa81                                 ; -> 0x48fa81
+48f283: mov      rax, qword ptr [rip + 0x7ce736e]         ; -> 0x81765f8  [.data]
+48f28a: movzx    ecx, word ptr [rip + 0x7ce7363]          ; -> 0x81765f4  [.data]
+48f291: movabs   rdx, 0x62ce1af300000000                 
+48f29b: mov      qword ptr [rax + rcx], rdx              
+48f29f: mov      dword ptr [rax + rcx + 8], 0x20040      
+48f2a7: mov      byte ptr [rax + rcx + 0xc], r14b        
+48f2ac: mov      dword ptr [rax + rcx + 0x10], edi       
+48f2b0: mov      byte ptr [rax + rcx + 0x14], r13b       
+48f2b5: mov      dword ptr [rax + rcx + 0x18], r15d      
+48f2ba: movss    dword ptr [rax + rcx + 0x1c], xmm7      
+48f2c0: movss    dword ptr [rax + rcx + 0x20], xmm8      
+48f2c7: movss    dword ptr [rax + rcx + 0x24], xmm6      
+48f2cd: mov      rdx, qword ptr [rsp + 0x50]             
+48f2d2: mov      qword ptr [rax + rcx + 0x28], rdx       
+48f2d7: mov      edx, dword ptr [rsp + 0x58]             
+48f2db: mov      dword ptr [rax + rcx + 0x30], edx       
+48f2df: mov      rdx, qword ptr [rsp + 0x140]            
+48f2e7: mov      qword ptr [rax + rcx + 0x34], rdx       
+48f2ec: mov      edx, dword ptr [rsp + 0x148]            
+48f2f3: mov      dword ptr [rax + rcx + 0x3c], edx       
+48f2f7: mov      dword ptr [rax + rcx + 0x40], ebp       
+48f2fb: lock add dword ptr [rip + 0x7ce72f1], 0x44        ; -> 0x81765f4  [.data]
+48f303: test     r12d, r12d                              
+48f306: je       0x48f315                                 ; -> 0x48f315
+48f308: lea      rcx, [rip + 0x7ce7319]                   ; -> 0x8176628  [.data]
+48f30f: call     qword ptr [rip + 0x7585a83]              ; -> 0x7a14d98  [.rdata]
+48f315: mov      rdi, qword ptr [rsp + 0x150]            
+48f31d: mov      eax, dword ptr [rsi + 0x90]             
+48f323: test     eax, 0x100                              
+48f328: je       0x48f37e                                 ; -> 0x48f37e
+48f32a: mov      r12, qword ptr [rip + 0x7beb387]         ; -> 0x807a6b8  [.data]
+48f331: test     r12, r12                                
+48f334: je       0x48f373                                 ; -> 0x48f373
+48f336: lea      r13, [rip + 0x7d0f4fb]                   ; -> 0x819e838  [.data]
+48f33d: mov      rcx, r13                                
+48f340: call     qword ptr [rip + 0x7585662]              ; -> 0x7a149a8  [.rdata]
+48f346: mov      dword ptr [r12 + 0x84], 0x7fffffff      
+48f352: mov      rcx, r12                                
+48f355: call     0x34dc230                                ; -> 0x34dc230
+48f35a: mov      rcx, qword ptr [rip + 0x7ce57f7]         ; -> 0x8174b58  [.data]
+48f361: mov      rax, qword ptr [rcx]                    
+48f364: mov      rdx, r12                                
+48f367: call     qword ptr [rax + 0x40]                  
+48f36a: mov      rcx, r13                                
+48f36d: call     qword ptr [rip + 0x7585a25]              ; -> 0x7a14d98  [.rdata]
+48f373: mov      qword ptr [rip + 0x7beb33a], 0           ; -> 0x807a6b8  [.data]
+48f37e: mov      rcx, rdi                                
+48f381: call     0x1131530                                ; -> 0x1131530
+48f386: mov      rcx, qword ptr [rip + 0x7b8fd53]         ; -> 0x801f0e0  [.data]
+48f38d: test     rcx, rcx                                
+48f390: sete     dl                                      
+48f393: and      dl, al                                  
+48f395: cmp      dl, 1                                   
+48f398: jne      0x48f43a                                 ; -> 0x48f43a
+48f39e: mov      rcx, qword ptr [rip + 0x7bffd8b]         ; -> 0x808f130  [.data]
+48f3a5: test     rcx, rcx                                
+48f3a8: je       0x48f4fc                                 ; -> 0x48f4fc
+48f3ae: mov      rax, qword ptr [rip + 0x7ce57ab]         ; -> 0x8174b60  [.data]
+48f3b5: mov      qword ptr [rsp + 0x60], 0               
+48f3be: mov      qword ptr [rsp + 0x68], rax             
+48f3c3: mov      qword ptr [rsp + 0x70], 0               
+48f3cc: cmp      word ptr [rsi + 0x8c], 0xe              
+48f3d4: mov      eax, 0x27                               
+48f3d9: mov      edx, 6                                  
+48f3de: cmove    edx, eax                                
+48f3e1: lea      rax, [rsp + 0x60]                       
+48f3e6: mov      qword ptr [rsp + 0x38], rax             
+48f3eb: mov      qword ptr [rsp + 0x30], rsi             
+48f3f0: mov      dword ptr [rsp + 0x48], 0               
+48f3f8: mov      dword ptr [rsp + 0x40], 0               
+48f400: mov      dword ptr [rsp + 0x28], 0               
+48f408: mov      dword ptr [rsp + 0x20], 0               
+48f410: mov      r8d, 4                                  
+48f416: xor      r9d, r9d                                
+48f419: call     0x1a205d0                                ; -> 0x1a205d0
+48f41e: mov      rdx, qword ptr [rsp + 0x60]             
+48f423: test     rdx, rdx                                
+48f426: je       0x48f433                                 ; -> 0x48f433
+48f428: mov      rcx, qword ptr [rsp + 0x68]             
+48f42d: mov      rax, qword ptr [rcx]                    
+48f430: call     qword ptr [rax + 0x40]                  
+48f433: mov      rcx, qword ptr [rip + 0x7b8fca6]         ; -> 0x801f0e0  [.data]
+48f43a: test     rcx, rcx                                
+48f43d: je       0x48f4fc                                 ; -> 0x48f4fc
+48f443: cmp      byte ptr [rcx + 0x60], 1                
+48f447: jne      0x48f4fc                                 ; -> 0x48f4fc
+48f44d: mov      eax, dword ptr [rsi + 0x90]             
+48f453: test     eax, 0x100                              
+48f458: jne      0x48f473                                 ; -> 0x48f473
+48f45a: mov      rax, qword ptr [rsi + 0xf10]            
+48f461: test     rax, rax                                
+48f464: je       0x48f4fc                                 ; -> 0x48f4fc
+48f46a: test     byte ptr [rax + 0x1d8], 0x80            
+48f471: jmp      0x48f48c                                 ; -> 0x48f48c
+48f473: mov      ecx, dword ptr [rsi + 0x94]             
+48f479: not      ecx                                     
+48f47b: mov      al, 1                                   
+48f47d: test     ecx, 0x8001                             
+48f483: jne      0x48f48f                                 ; -> 0x48f48f
+48f485: cmp      dword ptr [rsi + 0x32d0], 0             
+48f48c: sete     al                                      
+48f48f: test     rbx, rbx                                
+48f492: je       0x48f4fc                                 ; -> 0x48f4fc
+48f494: test     al, al                                  
+48f496: je       0x48f4fc                                 ; -> 0x48f4fc
+48f498: mov      eax, dword ptr [rip + 0x7bc2b86]         ; -> 0x8052024  [.data]
+48f49e: test     eax, 0x80000                            
+48f4a3: jne      0x48f4fc                                 ; -> 0x48f4fc
+48f4a5: test     eax, 0x1000000                          
+48f4aa: jne      0x48f4fc                                 ; -> 0x48f4fc
+48f4ac: movzx    eax, byte ptr [rbx + 0xf88]             
+48f4b3: cmp      byte ptr [rsi + 0xf88], al              
+48f4b9: jne      0x48f4fc                                 ; -> 0x48f4fc
+48f4bb: mov      rax, qword ptr [rbx + 0xf10]            
+48f4c2: test     rax, rax                                
+48f4c5: je       0x48f4fc                                 ; -> 0x48f4fc
+48f4c7: test     byte ptr [rax + 0x1d8], 0x80            
+48f4ce: jne      0x48f4fc                                 ; -> 0x48f4fc
+48f4d0: mov      ecx, dword ptr [rax + 0x780]            
+48f4d6: cmp      ecx, 7                                  
+48f4d9: je       0x48f4f1                                 ; -> 0x48f4f1
+48f4db: mov      ecx, dword ptr [rax + 0x780]            
+48f4e1: cmp      ecx, 6                                  
+48f4e4: je       0x48f4f1                                 ; -> 0x48f4f1
+48f4e6: mov      eax, dword ptr [rax + 0x780]            
+48f4ec: cmp      eax, 8                                  
+48f4ef: jne      0x48f4fc                                 ; -> 0x48f4fc
+48f4f1: mov      rcx, rsi                                
+48f4f4: mov      rdx, rbx                                
+48f4f7: call     0x39dff0                                 ; -> 0x39dff0
+48f4fc: test     byte ptr [rsi + 0x58], 4                
+48f500: mov      rax, qword ptr [rip + 0x7bb94b1]         ; -> 0x80489b8  [.data]
+48f507: jne      0x48f543                                 ; -> 0x48f543
+48f509: mov      rdi, qword ptr [rax + 0x3e0]            
+48f510: cmp      dword ptr [rdi + 0x128], 0              
+48f517: je       0x48f55a                                 ; -> 0x48f55a
+48f519: xor      r14d, r14d                              
+48f51c: nop      dword ptr [rax]                         
+48f520: mov      rax, qword ptr [rdi + 0x118]            
+48f527: mov      rcx, qword ptr [rax + r14*8]            
+48f52b: mov      rdx, rsi                                
+48f52e: call     0x13f18c0                                ; -> 0x13f18c0
+48f533: inc      r14                                     
+48f536: mov      eax, dword ptr [rdi + 0x128]            
+48f53c: cmp      r14, rax                                
+48f53f: jb       0x48f520                                 ; -> 0x48f520
+48f541: jmp      0x48f55a                                 ; -> 0x48f55a
+48f543: mov      rcx, qword ptr [rax + 0x598]            
+48f54a: mov      rdx, rsi                                
+48f54d: mov      r8, qword ptr [rsp + 0x158]             
+48f555: call     0x1326680                                ; -> 0x1326680
+48f55a: mov      rcx, rsi                                
+48f55d: call     0x490230                                 ; -> 0x490230
+48f562: mov      rdi, qword ptr [rsi + 0x2178]           
+48f569: test     rdi, rdi                                
+48f56c: je       0x48f594                                 ; -> 0x48f594
+48f56e: mov      rdx, qword ptr [rdi + 8]                
+48f572: test     rdx, rdx                                
+48f575: je       0x48f581                                 ; -> 0x48f581
+48f577: mov      rcx, qword ptr [rdi + 0x10]             
+48f57b: mov      rax, qword ptr [rcx]                    
+48f57e: call     qword ptr [rax + 0x40]                  
+48f581: mov      rcx, rdi                                
+48f584: call     0x2d63540                                ; -> 0x2d63540
+48f589: mov      qword ptr [rsi + 0x2178], 0             
+48f594: test     byte ptr [rsi + 0x58], 4                
+48f598: je       0x48f7a1                                 ; -> 0x48f7a1
+48f59e: cmp      qword ptr [rsi + 0xf10], 0              
+48f5a6: jne      0x48f5b5                                 ; -> 0x48f5b5
+48f5a8: cmp      dword ptr [rip + 0x7bc2a71], 2           ; -> 0x8052020  [.data]
+48f5af: jne      0x48f7a1                                 ; -> 0x48f7a1
+48f5b5: mov      rax, qword ptr [rip + 0x7bbb344]         ; -> 0x804a900  [.data]
+48f5bc: xorps    xmm0, xmm0                              
+48f5bf: ucomiss  xmm0, dword ptr [rax + 0x21a8]          
+48f5c6: jae      0x48f7a1                                 ; -> 0x48f7a1
+48f5cc: mov      rax, qword ptr [rip + 0x7bb8a15]         ; -> 0x8047fe8  [.data]
+48f5d3: cmp      dword ptr [rax + 0x1f0], 0              
+48f5da: je       0x48f7a1                                 ; -> 0x48f7a1
+48f5e0: movzx    eax, word ptr [rip + 0x7bc2a3f]          ; -> 0x8052026  [.data]
+48f5e7: test     eax, 0x308                              
+48f5ec: jne      0x48f7a1                                 ; -> 0x48f7a1
+48f5f2: mov      rax, qword ptr [rip + 0x7bb93bf]         ; -> 0x80489b8  [.data]
+48f5f9: mov      rcx, qword ptr [rax + 0x3e0]            
+48f600: mov      edx, dword ptr [rcx + 0x188]            
+48f606: test     rdx, rdx                                
+48f609: je       0x48f686                                 ; -> 0x48f686
+48f60b: mov      r8, qword ptr [rcx + 0x178]             
+48f612: xor      r9d, r9d                                
+48f615: xor      eax, eax                                
+48f617: xor      edi, edi                                
+48f619: jmp      0x48f626                                 ; -> 0x48f626
+48f61b: mov      rax, r10                                
+48f61e: inc      r9                                      
+48f621: cmp      rdx, r9                                 
+48f624: je       0x48f675                                 ; -> 0x48f675
+48f626: mov      r10, qword ptr [r8 + r9*8]              
+48f62a: mov      r11d, dword ptr [r10 + 0xa8]            
+48f631: and      r11d, 0xfffffffe                        
+48f635: cmp      r11d, 4                                 
+48f639: jne      0x48f61e                                 ; -> 0x48f61e
+48f63b: test     rdi, rdi                                
+48f63e: je       0x48f652                                 ; -> 0x48f652
+48f640: movss    xmm0, dword ptr [r10 + 0x100]           
+48f649: ucomiss  xmm0, dword ptr [rdi + 0x100]           
+48f650: jae      0x48f655                                 ; -> 0x48f655
+48f652: mov      rdi, r10                                
+48f655: cmp      byte ptr [r10 + 0x70], 0                
+48f65a: jne      0x48f61e                                 ; -> 0x48f61e
+48f65c: test     rax, rax                                
+48f65f: je       0x48f61b                                 ; -> 0x48f61b
+48f661: movss    xmm0, dword ptr [r10 + 0x100]           
+48f66a: ucomiss  xmm0, dword ptr [rax + 0x100]           
+48f671: jb       0x48f61b                                 ; -> 0x48f61b
+48f673: jmp      0x48f61e                                 ; -> 0x48f61e
+48f675: test     rax, rax                                
+48f678: jne      0x48f68d                                 ; -> 0x48f68d
+48f67a: cmp      edx, 0xfe                               
+48f680: jbe      0x48f688                                 ; -> 0x48f688
+48f682: xor      eax, eax                                
+48f684: jmp      0x48f68d                                 ; -> 0x48f68d
+48f686: xor      edi, edi                                
+48f688: call     0x1257030                                ; -> 0x1257030
+48f68d: test     rax, rax                                
+48f690: cmovne   rdi, rax                                
+48f694: test     rdi, rdi                                
+48f697: je       0x48f7a1                                 ; -> 0x48f7a1
+48f69d: mov      byte ptr [rsp + 0x60], 1                
+48f6a2: cmp      byte ptr [rdi + 0x70], 0                
+48f6a6: jne      0x48f6c1                                 ; -> 0x48f6c1
+48f6a8: lea      rcx, [rdi + 0x50]                       
+48f6ac: lea      r8, [rsp + 0x60]                        
+48f6b1: mov      rdx, rdi                                
+48f6b4: call     0x2f4fbf0                                ; -> 0x2f4fbf0
+48f6b9: movzx    eax, byte ptr [rsp + 0x60]              
+48f6be: mov      byte ptr [rdi + 0x70], al               
+48f6c1: mov      byte ptr [rdi + 0xa0], 0                
+48f6c8: mov      dword ptr [rdi + 0xa4], 0x3f800000      
+48f6d2: mov      rax, qword ptr [rip + 0x7bbb227]         ; -> 0x804a900  [.data]
+48f6d9: movzx    ecx, byte ptr [rax + 0x21ac]            
+48f6e0: mov      byte ptr [rdi + 0xa1], cl               
+48f6e6: mov      byte ptr [rsp + 0x60], 0                
+48f6eb: cmp      byte ptr [rdi + 0x98], 0                
+48f6f2: je       0x48f717                                 ; -> 0x48f717
+48f6f4: lea      rcx, [rdi + 0x78]                       
+48f6f8: lea      r8, [rsp + 0x60]                        
+48f6fd: mov      rdx, rdi                                
+48f700: call     0x2f4fbf0                                ; -> 0x2f4fbf0
+48f705: movzx    eax, byte ptr [rsp + 0x60]              
+48f70a: mov      byte ptr [rdi + 0x98], al               
+48f710: mov      rax, qword ptr [rip + 0x7bbb1e9]         ; -> 0x804a900  [.data]
+48f717: xor      ecx, ecx                                
+48f719: cmp      rbx, 1                                  
+48f71d: mov      edx, 0                                  
+48f722: adc      edx, 4                                  
+48f725: mov      dword ptr [rdi + 0xa8], edx             
+48f72b: mov      edx, 0x383f9ff8                         
+48f730: and      edx, dword ptr [rsi + 0xee0]            
+48f736: mov      dword ptr [rdi + 0xf8], edx             
+48f73c: movzx    edx, word ptr [rsi + 0x8c]              
+48f743: mov      dword ptr [rdi + 0xfc], edx             
+48f749: movzx    edx, byte ptr [rsi + 0xf88]             
+48f750: cmp      dl, 2                                   
+48f753: mov      r8d, 6                                  
+48f759: cmovne   r8d, ecx                                
+48f75d: cmp      dl, 1                                   
+48f760: mov      ecx, 5                                  
+48f765: cmovne   ecx, r8d                                
+48f769: mov      dword ptr [rdi + 0xac], ecx             
+48f76f: mov      ecx, dword ptr [rsi + 0xc70]            
+48f775: mov      edx, dword ptr [rsi + 0xc78]            
+48f77b: mov      dword ptr [rdi + 0xb0], ecx             
+48f781: mov      dword ptr [rdi + 0xb4], edx             
+48f787: movss    xmm0, dword ptr [rax + 0x21a8]          
+48f78f: movss    dword ptr [rdi + 0x100], xmm0           
+48f797: mov      rcx, rdi                                
+48f79a: mov      dl, 0xff                                
+48f79c: call     0x636c10                                 ; -> 0x636c10
+48f7a1: test     byte ptr [rsi + 0x58], 4                
+48f7a5: je       0x48f7de                                 ; -> 0x48f7de
+48f7a7: mov      rcx, rsi                                
+48f7aa: xor      edx, edx                                
+48f7ac: call     0x490310                                 ; -> 0x490310
+48f7b1: mov      byte ptr [rsp + 0x60], 0                
+48f7b6: cmp      byte ptr [rsi + 0x1d50], 0              
+48f7bd: je       0x48f7de                                 ; -> 0x48f7de
+48f7bf: lea      rcx, [rsi + 0x1d30]                     
+48f7c6: lea      r8, [rsp + 0x60]                        
+48f7cb: mov      rdx, rsi                                
+48f7ce: call     0x2f4fbf0                                ; -> 0x2f4fbf0
+48f7d3: movzx    eax, byte ptr [rsp + 0x60]              
+48f7d8: mov      byte ptr [rsi + 0x1d50], al             
+48f7de: mov      eax, dword ptr [rip + 0x7b5bde0]         ; -> 0x7feb5c4  [.data]
+48f7e4: mov      rcx, qword ptr gs:[0x58]                
+48f7ed: mov      rax, qword ptr [rcx + rax*8]            
+48f7f1: cmp      byte ptr [rax + 8], 0                   
+48f7f8: jne      0x48f7ff                                 ; -> 0x48f7ff
+48f7fa: call     0x6b2d638                                ; -> 0x6b2d638
+48f7ff: mov      eax, dword ptr [rip + 0x7b5bdbf]         ; -> 0x7feb5c4  [.data]
+48f805: mov      rcx, qword ptr gs:[0x58]                
+48f80e: mov      rax, qword ptr [rcx + rax*8]            
+48f812: mov      rax, qword ptr [rax + 0x180]            
+48f819: mov      qword ptr [rsp + 0x68], rsi             
+48f81e: mov      dword ptr [rsp + 0x70], 0xffffffff      
+48f826: mov      qword ptr [rsp + 0x78], rax             
+48f82b: mov      word ptr [rsp + 0x80], 0xf04b           
+48f835: mov      qword ptr [rsp + 0x88], 0               
+48f841: mov      dword ptr [rsp + 0x90], 0               
+48f84c: mov      qword ptr [rsp + 0x98], 0               
+48f858: mov      qword ptr [rsp + 0xa0], rax             
+48f860: xorps    xmm0, xmm0                              
+48f863: movups   xmmword ptr [rsp + 0xa8], xmm0          
+48f86b: movups   xmmword ptr [rsp + 0xb8], xmm0          
+48f873: movups   xmmword ptr [rsp + 0xc8], xmm0          
+48f87b: movups   xmmword ptr [rsp + 0xd8], xmm0          
+48f883: movups   xmmword ptr [rsp + 0xe8], xmm0          
+48f88b: movups   xmmword ptr [rsp + 0xf8], xmm0          
+48f893: movups   xmmword ptr [rsp + 0x108], xmm0         
+48f89b: movups   xmmword ptr [rsp + 0x118], xmm0         
+48f8a3: mov      word ptr [rsp + 0x128], 0               
+48f8ad: mov      rcx, qword ptr [rip + 0x7b8f82c]         ; -> 0x801f0e0  [.data]
+48f8b4: mov      al, 0xff                                
+48f8b6: test     rcx, rcx                                
+48f8b9: je       0x48f8d5                                 ; -> 0x48f8d5
+48f8bb: mov      al, 0xfa                                
+48f8bd: cmp      byte ptr [rcx + 0x60], 0                
+48f8c1: jne      0x48f8d5                                 ; -> 0x48f8d5
+48f8c3: mov      rcx, qword ptr [rip + 0x7b8d326]         ; -> 0x801cbf0  [.data]
+48f8ca: mov      al, 0xff                                
+48f8cc: test     rcx, rcx                                
+48f8cf: je       0x48f8d5                                 ; -> 0x48f8d5
+48f8d1: movzx    eax, byte ptr [rcx + 8]                 
+48f8d5: mov      byte ptr [rsp + 0x82], al               
+48f8dc: lea      rax, [rip + 0x694a815]                   ; -> 0x6dda0f8 ".p'@." [.rdata]
+48f8e3: mov      qword ptr [rsp + 0x60], rax             
+48f8e8: lea      rcx, [rsp + 0x60]                       
+48f8ed: mov      dl, 0xff                                
+48f8ef: call     0x2ee0580                                ; -> 0x2ee0580
+48f8f4: lea      rax, [rip + 0x69712fd]                   ; -> 0x6e00bf8 ".p'@." [.rdata]
+48f8fb: mov      qword ptr [rsp + 0x60], rax             
+48f900: cmp      dword ptr [rsp + 0x88], 0               
+48f908: jns      0x48f920                                 ; -> 0x48f920
+48f90a: mov      rdx, qword ptr [rsp + 0x98]             
+48f912: mov      rcx, qword ptr [rsp + 0xa0]             
+48f91a: mov      rax, qword ptr [rcx]                    
+48f91d: call     qword ptr [rax + 0x40]                  
+48f920: mov      eax, dword ptr [rsi + 0x94]             
+48f926: not      eax                                     
+48f928: test     eax, 0x18008                            
+48f92d: jne      0x48f9c3                                 ; -> 0x48f9c3
+48f933: mov      rax, qword ptr [rsi + 0xf10]            
+48f93a: test     rax, rax                                
+48f93d: je       0x48f99a                                 ; -> 0x48f99a
+48f93f: mov      ecx, dword ptr [rax + 0x2e8]            
+48f945: mov      r8d, dword ptr [rax + 0x2ec]            
+48f94c: mov      dword ptr [rsp + 0x68], ecx             
+48f950: mov      rdx, qword ptr [rax + 0x2e0]            
+48f957: mov      dword ptr [rsp + 0x6c], r8d             
+48f95c: mov      qword ptr [rsp + 0x60], rdx             
+48f961: mov      eax, edx                                
+48f963: and      eax, 1                                  
+48f966: or       eax, dword ptr [rip + 0x7b87154]         ; -> 0x8016ac0  [.data]
+48f96c: cmp      eax, r8d                                
+48f96f: jne      0x48faab                                 ; -> 0x48faab
+48f975: and      rdx, 0xfffffffffffffffe                 
+48f979: je       0x48f99a                                 ; -> 0x48f99a
+48f97b: cmp      word ptr [rdx + 0x8c], 3                
+48f983: jne      0x48f99a                                 ; -> 0x48f99a
+48f985: cmp      byte ptr [rdx + 0x14da], 0              
+48f98c: jne      0x48f99a                                 ; -> 0x48f99a
+48f98e: mov      rax, qword ptr [rdx]                    
+48f991: mov      rcx, rdx                                
+48f994: call     qword ptr [rax + 0x2d8]                 
+48f99a: mov      rcx, qword ptr [rsi + 0x4d78]           
+48f9a1: test     rcx, rcx                                
+48f9a4: je       0x48f9bb                                 ; -> 0x48f9bb
+48f9a6: mov      eax, dword ptr [rsi + 0x90]             
+48f9ac: test     eax, 0x100                              
+48f9b1: je       0x48f9bb                                 ; -> 0x48f9bb
+48f9b3: xorps    xmm1, xmm1                              
+48f9b6: call     0x34df090                                ; -> 0x34df090
+48f9bb: mov      rcx, rsi                                
+48f9be: call     0x521090                                 ; -> 0x521090
+48f9c3: xorps    xmm0, xmm0                              
+48f9c6: movups   xmmword ptr [rsi + 0xc28], xmm0         
+48f9cd: movups   xmmword ptr [rsi + 0xc1c], xmm0         
+48f9d4: mov      rcx, rsi                                
+48f9d7: call     0x490670                                 ; -> 0x490670
+48f9dc: mov      rcx, qword ptr [rsi + 0x2168]           
+48f9e3: test     rcx, rcx                                
+48f9e6: je       0x48f9ed                                 ; -> 0x48f9ed
+48f9e8: call     0x14db380                                ; -> 0x14db380
+48f9ed: mov      rcx, qword ptr [rsp + 0x160]            
+48f9f5: test     rcx, rcx                                
+48f9f8: je       0x48fa07                                 ; -> 0x48fa07
+48f9fa: mov      rdx, qword ptr [rsp + 0x168]            
+48fa02: call     0x2f26d30                                ; -> 0x2f26d30
+48fa07: movaps   xmm6, xmmword ptr [rsp + 0x170]         
+48fa0f: movaps   xmm7, xmmword ptr [rsp + 0x180]         
+48fa17: movaps   xmm8, xmmword ptr [rsp + 0x190]         
+48fa20: movaps   xmm9, xmmword ptr [rsp + 0x1a0]         
+48fa29: add      rsp, 0x1b8                              
+48fa30: pop      rbx                                     
+48fa31: pop      rbp                                     
+48fa32: pop      rdi                                     
+48fa33: pop      rsi                                     
+48fa34: pop      r12                                     
+48fa36: pop      r13                                     
+48fa38: pop      r14                                     
+48fa3a: pop      r15                                     
+48fa3c: ret                                              
+48fa3d: lea      r14, [rsi + 0x19f0]                     
+48fa44: mov      rcx, r14                                
+48fa47: mov      rdx, rbx                                
+48fa4a: call     0x295930                                 ; -> 0x295930
+48fa4f: mov      rbx, qword ptr [r14]                    
+48fa52: jmp      0x48ed3f                                 ; -> 0x48ed3f
+48fa57: lea      rcx, [rip + 0x7ce6b92]                   ; -> 0x81765f0  [.data]
+48fa5e: mov      edx, 0x24                               
+48fa63: call     0x270f20                                 ; -> 0x270f20
+48fa68: test     al, al                                  
+48fa6a: jne      0x48ef61                                 ; -> 0x48ef61
+48fa70: lea      rcx, [rip + 0x7ce6b79]                   ; -> 0x81765f0  [.data]
+48fa77: call     0x270dd0                                 ; -> 0x270dd0
+48fa7c: jmp      0x48ef61                                 ; -> 0x48ef61
+48fa81: lea      rcx, [rip + 0x7ce6b68]                   ; -> 0x81765f0  [.data]
+48fa88: mov      edx, 0x44                               
+48fa8d: call     0x270f20                                 ; -> 0x270f20
+48fa92: test     al, al                                  
+48fa94: jne      0x48f283                                 ; -> 0x48f283
+48fa9a: lea      rcx, [rip + 0x7ce6b4f]                   ; -> 0x81765f0  [.data]
+48faa1: call     0x270dd0                                 ; -> 0x270dd0
+48faa6: jmp      0x48f283                                 ; -> 0x48f283
+48faab: lea      rcx, [rsp + 0x60]                       
+48fab0: call     0x295930                                 ; -> 0x295930
+48fab5: mov      rdx, qword ptr [rsp + 0x60]             
+48faba: and      rdx, 0xfffffffffffffffe                 
+48fabe: jne      0x48f97b                                 ; -> 0x48f97b
+48fac4: jmp      0x48f99a                                 ; -> 0x48f99a

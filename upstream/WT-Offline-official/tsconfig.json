@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["apps/*/src/**/*.ts", "packages/*/src/**/*.ts", "scripts/**/*.ts"],
+  // The launcher is an Electron app with a window: it has its own tsconfig.node.json and
+  // tsconfig.web.json and its own typecheck script. The AI lab (apps/ai-lab) is a Vite page with
+  // its own tsconfig.json and typecheck script too.
+  "exclude": ["apps/launcher/**", "apps/ai-lab/**"]
+}

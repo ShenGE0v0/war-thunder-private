@@ -1,0 +1,28 @@
+FUNC 0x3d224b0..0x3d22bab
+3d224ee: call     qword ptr [rax + 8]                       
+3d2251a: call     qword ptr [r9 + 8]                        
+3d2252b: lea      r12, [rip + 0x2fc3e1e]                     ; -> 0x6ce6350 [.rdata] 'P9.A.'
+3d22563: call     0x4287c40                                  ; -> 0x4287c40 func=0x4287c40..0x4287d25
+3d22686: call     qword ptr [rax + 0x18]                    
+3d2269b: call     qword ptr [rax + 8]                       
+3d226f4: lea      r15, [rip + 0x2fc3c55]                     ; -> 0x6ce6350 [.rdata] 'P9.A.'
+3d2272c: call     0x4287c40                                  ; -> 0x4287c40 func=0x4287c40..0x4287d25
+3d22877: call     rbp                                       
+3d22888: lea      r12, [rip + 0x2fc3ac1]                     ; -> 0x6ce6350 [.rdata] 'P9.A.'
+3d228c0: call     0x4287c40                                  ; -> 0x4287c40 func=0x4287c40..0x4287d25
+3d229e2: call     qword ptr [rax + 0x18]                    
+3d229f7: call     qword ptr [rax + 8]                       
+3d22a0b: call     0x48b29b0                                  ; -> 0x48b29b0 func=0x48b29b0..0x48b2ab7
+3d22a82: call     rbp                                       
+3d22a9b: call     rbp                                       
+3d22af9: call     r15                                       
+3d22b06: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d22b0e: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d22b23: call     rbp                                       
+3d22b2d: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d22b35: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d22b47: call     r15                                       
+3d22b4f: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d22b57: call     0x6b43e1c                                  ; -> 0x6b43e1c func=0x6b43e1c..0x6b43e59
+3d22b5c: lea      r15, [rip + 0x2fc37ed]                     ; -> 0x6ce6350 [.rdata] 'P9.A.'
+3d22b9c: call     0x3d22bb0                                  ; -> 0x3d22bb0 func=0x3d22bb0..0x3d22c07

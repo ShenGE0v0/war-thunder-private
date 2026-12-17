@@ -1,0 +1,53 @@
+FUNC 0x3d23740..0x3d24192
+3d2375f: lea      rax, [rip + 0x3a32910]                     ; -> 0x7756076 [.rdata] 'load_vromfs_dump'
+3d2378c: lea      rdx, [rip + 0x3b996bd]                     ; -> 0x78bce50 [.rdata] '%s <%s>'
+3d237a9: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+3d237b8: call     rbx                                       
+3d23899: call     0x300f090                                  ; -> 0x300f090 func=0x300f090..0x300f932
+3d238c3: call     0x6b460e8                                  ; -> 0x6b460e8 func=0x6b460e8..0x6b4610e
+3d238d2: call     0x6b3ab50                                  ; -> 0x6b3ab50 func=0x6b3ab50..0x6b3ac36
+3d238f7: call     0x300fd70                                  ; -> 0x300fd70 func=0x300fd70..0x300fed8
+3d23966: call     0x300fd70                                  ; -> 0x300fd70 func=0x300fd70..0x300fed8
+3d239c0: call     0x277140                                   ; -> 0x277140 func=0x277140..0x277233
+3d239fc: call     0x300fd70                                  ; -> 0x300fd70 func=0x300fd70..0x300fed8
+3d23a4c: call     qword ptr [rax + 0x20]                    
+3d23ad3: call     qword ptr [rax + 0x20]                    
+3d23af3: call     0x300fd70                                  ; -> 0x300fd70 func=0x300fd70..0x300fed8
+3d23b62: call     0x53940d0                                  ; -> 0x53940d0 func=0x53940d0..0x539421b
+3d23b94: call     0x6b40640                                  ; -> 0x6b40640 func=0x6b40640..0x6b406a2
+3d23ba1: call     0x6b3bc60                                  ; -> 0x6b3bc60 func=0x6b3bc60..0x6b3bc80
+3d23bcf: lea      rdx, [rip + 0x3b1a2b0]                     ; -> 0x783de86 [.rdata] 'fclose(%p) returns error %d. Probably invalid pointer, IO error (disk '
+3d23be9: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+3d23bf3: call     0x300fbf0                                  ; -> 0x300fbf0 func=0x300fbf0..0x300fd67
+3d23c0d: call     qword ptr [rax + 0x40]                    
+3d23c28: call     0x9b1750                                   ; -> 0x9b1750 func=0x9b1750..0x9b181c
+3d23c53: call     rax                                       
+3d23c66: call     0x300fd70                                  ; -> 0x300fd70 func=0x300fd70..0x300fed8
+3d23ca6: call     qword ptr [rax + 0x40]                    
+3d23cb8: call     0x6b40640                                  ; -> 0x6b40640 func=0x6b40640..0x6b406a2
+3d23cc1: call     0x6b3bc60                                  ; -> 0x6b3bc60 func=0x6b3bc60..0x6b3bc80
+3d23cef: lea      rdx, [rip + 0x3b1a190]                     ; -> 0x783de86 [.rdata] 'fclose(%p) returns error %d. Probably invalid pointer, IO error (disk '
+3d23d09: call     0x3dabb10                                  ; -> 0x3dabb10 func=0x3dabb10..0x3dabf63
+3d23d13: call     0x300fbf0                                  ; -> 0x300fbf0 func=0x300fbf0..0x300fd67
+3d23d2a: call     qword ptr [rax + 0x40]                    
+3d23d47: call     rax                                       
+3d23d59: call     0x3d21be0                                  ; -> 0x3d21be0 func=None
+3d23d7e: call     0x4285ff0                                  ; -> 0x4285ff0 func=0x4285ff0..0x4286071
+3d23d99: call     0x3d21be0                                  ; -> 0x3d21be0 func=None
+3d23db4: call     0x300fd70                                  ; -> 0x300fd70 func=0x300fd70..0x300fed8
+3d23dd3: call     0x300fd70                                  ; -> 0x300fd70 func=0x300fd70..0x300fed8
+3d23ebf: movaps   xmm0, xmmword ptr [rip + 0x353671a]        ; -> 0x725a5e0 [.rdata] '.#Eg........vT2..'
+3d23ee2: call     0x3a6dc60                                  ; -> 0x3a6dc60 func=0x3a6dc60..0x3a6dd4c
+3d23ef2: call     0x3a6e5a0                                  ; -> 0x3a6e5a0 func=0x3a6e5a0..0x3a6e762
+3d23f39: call     0x3d241a0                                  ; -> 0x3d241a0 func=0x3d241a0..0x3d244c0
+3d23f4c: call     qword ptr [rax + 0x40]                    
+3d23f52: call     0x300fb50                                  ; -> 0x300fb50 func=0x300fb50..0x300fbee
+3d23f5c: call     0x3d21c30                                  ; -> 0x3d21c30 func=0x3d21c30..0x3d21e98
+3d2407e: call     0x3d22c10                                  ; -> 0x3d22c10 func=0x3d22c10..0x3d23679
+3d240a1: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+3d240d3: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+3d240f4: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+3d24114: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+3d2413e: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+3d24161: call     0x9b1820                                   ; -> 0x9b1820 func=0x9b1820..0x9b189f
+3d24180: call     0x9b18a0                                   ; -> 0x9b18a0 func=0x9b18a0..0x9b1935
