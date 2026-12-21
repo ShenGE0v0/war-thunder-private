@@ -54,7 +54,10 @@ function hasValidCrossFieldRules(effective: GroundAiTuningValues, patch: TuningP
   if (est.watchMaxSec < est.watchMinSec || est.velStableSpanSec <= est.velSampleMinSpanSec) return false;
   const fc = mergeSection(effective.fireControl, patch.fireControl);
   if (fc.midRangeM <= fc.closeRangeM || fc.longRangeM <= fc.midRangeM) return false;
-  return fc.minFireThreshold <= fc.fireThreshold;
+  if (fc.minFireThreshold > fc.fireThreshold) return false;
+  const sam = mergeSection(effective.splitSam, patch.splitSam);
+  if (sam.siteMaxDistFromSpawnM <= sam.siteMinDistFromSpawnM) return false;
+  return sam.launcherRadiusMaxM > sam.launcherRadiusMinM;
 }
 
 export function BotTuningPanel({ data, saving, onSave }: Props) {

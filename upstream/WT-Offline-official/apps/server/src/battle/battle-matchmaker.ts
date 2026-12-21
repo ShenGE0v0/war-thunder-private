@@ -38,6 +38,35 @@ import type { BattleTuning } from './battle-tuning.ts';
 /** BotSystem (`aces.exe 2.61.0.37 0x11b27b1`) treats -1 as unlimited bot respawns. */
 const BOT_UNLIMITED_RESPAWNS = -1;
 
+/** Ground Realistic opening SPAA counts are rolled independently per team in this inclusive range. */
+const INITIAL_SPAA_MIN = 2;
+const INITIAL_SPAA_MAX = 4;
+
+export interface InitialSpaa {
+  readonly teamA: number;
+  readonly teamB: number;
+}
+
+type RandomIntFn = (minInclusive: number, maxExclusive: number) => number;
+
+export function isInitialSpaaBattle(
+  declaration: Pick<OfferedGameMode['declaration'], 'difficulty' | 'requiredClass'>,
+  mission: Pick<MissionHeader, 'groundMode'>,
+  isPve: boolean,
+): boolean {
+  return !isPve
+    && declaration.difficulty === 'realistic'
+    && declaration.requiredClass === 'tank'
+    && mission.groundMode !== undefined;
+}
+
+export function rollInitialSpaa(pick: RandomIntFn = (min, max) => randomInt(min, max)): InitialSpaa {
+  return {
+    teamA: pick(INITIAL_SPAA_MIN, INITIAL_SPAA_MAX + 1),
+    teamB: pick(INITIAL_SPAA_MIN, INITIAL_SPAA_MAX + 1),
+  };
+}
+
 export interface BattleCrewSlot {
   readonly idInCountry: number;
   readonly unitName: string;
@@ -92,6 +121,8 @@ export interface BattleLaunchPlan {
   readonly useSpawnScore: boolean;
   readonly spawnScore?: BattleSpawnScore;
   readonly customBots: CustomBotsPool;
+  /** Opening SPAA unit counts per team; present only for Ground Realistic Battles. */
+  readonly initialSpaa?: InitialSpaa;
   readonly selectedSlot?: BattleCrewSlot;
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
 }
@@ -122,6 +153,7 @@ export class BattleMatchmaker {
   readonly #tankLoadouts: ReadonlyMap<string, BotTankLoadout> | undefined;
   readonly #filterMissions: MissionPoolFilter | undefined;
   readonly #supportVehicles: ReadonlySet<string> | undefined;
+  readonly #includeSplitSamMasters: boolean;
 
   constructor(
     gameModes: GameModes,
@@ -134,6 +166,7 @@ export class BattleMatchmaker {
     tankLoadouts?: ReadonlyMap<string, BotTankLoadout>,
     filterMissions?: MissionPoolFilter,
     supportVehicles?: ReadonlySet<string>,
+    includeSplitSamMasters = true,
   ) {
     this.#gameModes = gameModes;
     this.#vehicles = vehicles;
@@ -146,6 +179,7 @@ export class BattleMatchmaker {
     this.#tankLoadouts = tankLoadouts;
     this.#filterMissions = filterMissions;
     this.#supportVehicles = supportVehicles;
+    this.#includeSplitSamMasters = includeSplitSamMasters;
   }
 
   enqueue(input: EnqueueBattleInput): MatchmakeOutcome {
@@ -211,7 +245,7 @@ export class BattleMatchmaker {
       maxMrank,
       limitPerType: this.#tuning.botPoolLimitPerType,
     }, declaration.allowBotAircraftLoadouts === false ? undefined : this.#aircraftLoadouts, this.#tankWeights, this.#tankLoadouts,
-    this.#supportVehicles);
+    this.#supportVehicles, this.#includeSplitSamMasters);
     return {
       ok: true,
       launch: this.#buildLaunchPlan(input, chosenMode, mission, coalitions, playerMrank, minMrank, maxMrank, customBots, isPve),
@@ -286,6 +320,7 @@ export class BattleMatchmaker {
       && (declaration.difficulty === 'realistic' || declaration.difficulty === 'simulator')
       ? declaration.difficulty : undefined;
     const useSpawnScore = spawnScoreDifficulty !== undefined;
+    const initialSpaa = isInitialSpaaBattle(declaration, mission, isPve) ? rollInitialSpaa() : undefined;
     return {
       sessionId: session.sessionId,
       modeId: declaration.gameModeId,
@@ -334,6 +369,7 @@ export class BattleMatchmaker {
         ),
       } : {}),
       customBots,
+      ...(initialSpaa !== undefined ? { initialSpaa } : {}),
       ...(declaration.multiSlot === false && input.selectedSlot ? { selectedSlot: input.selectedSlot } : {}),
       extraBattleSlots,
     };

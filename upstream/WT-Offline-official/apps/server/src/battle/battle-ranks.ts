@@ -153,12 +153,13 @@ export function selectCustomBots(
   tankWeights?: TankLineupWeights,
   tankLoadouts?: ReadonlyMap<string, BotTankLoadout>,
   supportVehicles?: ReadonlySet<string>,
+  includeSplitSamMasters = true,
 ): CustomBotsPool {
   const allowed = new Set(query.allowedClasses);
   const orderedCountries = [...new Set(query.countries.map((c) => (c.startsWith(COUNTRY_PREFIX) ? c : `${COUNTRY_PREFIX}${c}`)))];
   const aircrafts = allowed.has('aircraft') ? pickCategoryPool(vehicles, orderedCountries, 'aircraft', query) : [];
   const rawTanks = allowed.has('tank')
-    ? pickCategoryPool(vehicles, orderedCountries, 'tank', query, tankWeights, supportVehicles)
+    ? pickCategoryPool(vehicles, orderedCountries, 'tank', query, tankWeights, supportVehicles, includeSplitSamMasters)
     : [];
   const tanks = tankLoadouts ? rawTanks.map((entry) => {
     const tankLoadout = tankLoadouts.get(entry.name);
@@ -184,9 +185,10 @@ function pickCategoryPool(
   query: BotPoolQuery,
   tankWeights?: TankLineupWeights,
   supportVehicles?: ReadonlySet<string>,
+  includeSplitSamMasters = true,
 ): BotPoolEntry[] {
   const countrySet = new Set(orderedCountries);
-  const byName = new Map(vehicles.map((vehicle) => [vehicle.name, vehicle]));
+  const slavePartNames = new Set(vehicles.flatMap((vehicle) => vehicle.parts));
   const eligible: CatalogueVehicle[] = [];
   const seen = new Set<string>();
   const add = (vehicle: CatalogueVehicle): void => {
@@ -199,17 +201,16 @@ function pickCategoryPool(
     if (!(vehicle.inTechTree && !vehicle.onlyShownWhenOwned && !vehicle.premiumPack && !vehicle.gift && !vehicle.event
       && vehicle.researchType === undefined && countrySet.has(vehicle.country)
       && unitClassOfExpClass(vehicle.unitClass) === category)) continue;
+    if (slavePartNames.has(vehicle.name)) continue;
     if (vehicle.parts.length === 0) {
       add(vehicle);
       continue;
     }
-    // Split air-defence systems (CLAWS/NASAMS): BotSystem cannot attach the slave launcher
-    // for a custom-AI slot bot, so put the armed launcher part itself into the AI pool.
-    if (category === 'tank' && vehicle.unitClass === 'exp_SPAA') {
-      for (const partName of vehicle.parts) {
-        const part = byName.get(partName);
-        if (part !== undefined && unitClassOfExpClass(part.unitClass) === 'tank') add(part);
-      }
+    // Split air-defence systems (radar FCS + slave launchers): put the radar master into the AI
+    // pool when split-SAM AI is enabled; the in-game script drives it to a rear site, deploys
+    // its slave launchers from supportPlanes, and binds the battery with set_sam_site.
+    if (includeSplitSamMasters && category === 'tank' && vehicle.unitClass === 'exp_SPAA') {
+      add(vehicle);
     }
   }
   if (eligible.length === 0) return [];

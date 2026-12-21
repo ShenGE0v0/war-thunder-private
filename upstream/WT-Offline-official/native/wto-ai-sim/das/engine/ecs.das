@@ -5,8 +5,25 @@ options indenting = 2
 module ecs shared public
 
 typedef EntityId = uint
+typedef EidList = array<EntityId>
 
 let INVALID_ENTITY_ID : EntityId = 0u
+
+struct ComponentsInitializer
+  _unused : int = 0
+
+def set(var init : ComponentsInitializer; name : string; val)
+  pass
+
+def createEntity(tmpl : string; blk : block<(var init : ComponentsInitializer) : void>) : EntityId
+  var init = ComponentsInitializer()
+  invoke(blk, init)
+  return INVALID_ENTITY_ID
+
+def using(blk : block<(var list : EidList) : void>)
+  var list : EidList
+  invoke(blk, list)
+  delete list
 
 def operator !(eid : EntityId) : bool
   return eid == 0u

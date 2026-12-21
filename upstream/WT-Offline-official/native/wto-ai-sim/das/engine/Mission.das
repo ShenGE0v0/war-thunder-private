@@ -5,6 +5,7 @@ module Mission shared public
 
 require math
 require strings
+require ecs
 require DagorDataBlock
 require wto_sim
 
@@ -59,4 +60,10 @@ def get_mp_team_tickets(team : int) : int
   return 0
 
 def get_respawn_points(blk : block<(active : bool; resptype : string; team : int; pos : float3) : void>)
+  pass
+
+def register_attack_counter(groupIdx : int)
+  pass
+
+def set_sam_site(launchers, trackers, detectors : EidList; missileChannelsMax, targetChannelsMax : int; shouldClearDetectors : bool)
   pass

@@ -179,7 +179,7 @@ def private wto_cmd_collect_army(world : WtoWorldSnap const&; army : int; bots :
   for c in range(WTO_MAX_CAPS)
     alliesNear[c] = 0
   for i in range(WTO_MAX_BOTS)
-    if !bots[i].used || bots[i].army != army
+    if !bots[i].used || bots[i].army != army || (WTO_AI_SPLIT_SAM_ENABLED && bots[i].spec.isSplitSam)
       continue
     let uIdx = wto_world_find_unit(world, bots[i].eid)
     if uIdx < 0

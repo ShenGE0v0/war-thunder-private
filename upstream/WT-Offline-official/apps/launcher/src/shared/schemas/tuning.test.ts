@@ -48,3 +48,28 @@ describe('launcher ground AI weak point tuning schema', () => {
     assert.throws(() => parseFireControl({ weakPointMaxCandidates: 31.5 }));
   });
 });
+
+describe('launcher ground AI split SAM tuning schema', () => {
+  it('accepts valid split SAM patches and rejects out-of-range values', () => {
+    const parsed = GroundAiTuningPatchSchema.parse({
+      splitSam: {
+        enabled: true,
+        maxEngageRangeM: 11000,
+        missileChannelsMax: 2,
+        targetChannelsMax: 2,
+        maxAttackersPerTarget: 1,
+        reactionDelaySec: 3,
+        relaunchCooldownSec: 10,
+        rearmTimeSec: 40,
+        siteMinDistFromSpawnM: 100,
+        siteMaxDistFromSpawnM: 320,
+        siteTravelTimeoutSec: 45,
+        launcherRadiusMinM: 15,
+        launcherRadiusMaxM: 35,
+      },
+    });
+    assert.equal(parsed.splitSam?.maxEngageRangeM, 11000);
+    assert.throws(() => GroundAiTuningPatchSchema.parse({ splitSam: { maxEngageRangeM: 500 } }));
+    assert.throws(() => GroundAiTuningPatchSchema.parse({ splitSam: { missileChannelsMax: 1.5 } }));
+  });
+});

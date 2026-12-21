@@ -11,7 +11,7 @@ import { emptyBlock, ensureBlock, findParam, setParam, appendParam, type BlkBloc
 import { UNLIMITED_RESPAWNS } from '../game-modes/mode-definition.ts';
 import type { ExtraBattleSlot } from './battle-extra-slots.ts';
 import type { BattleLaunchPlan } from './battle-matchmaker.ts';
-import type { CustomBotsPool } from './battle-ranks.ts';
+import { stripCountryPrefix, type CustomBotsPool } from './battle-ranks.ts';
 
 /** Mission localization keys the client reads from MissionSettings (missionsText.nut). */
 const LOCALIZATION_KEYS: readonly string[] = [
@@ -144,6 +144,13 @@ function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
   if (plan.maxRespawns === UNLIMITED_RESPAWNS) setParam(bots, 'wtoUnlimitedRespawns', text('1'));
   // Native last-respawn hook: selected tank-pool SPAA names, joined in pool order (may be empty).
   setParam(bots, 'wtoBotSpaa', text(plan.customBots.spaaTanks.join(';')));
+  if (plan.initialSpaa !== undefined) {
+    const names = initialSpaaNames(plan);
+    setParam(bots, 'wtoInitialSpaaA', text(String(plan.initialSpaa.teamA)));
+    setParam(bots, 'wtoInitialSpaaB', text(String(plan.initialSpaa.teamB)));
+    setParam(bots, 'wtoInitialSpaaNamesA', text(names.teamA));
+    setParam(bots, 'wtoInitialSpaaNamesB', text(names.teamB));
+  }
   setParam(bots, 'numBotRespawnsInMultiSlot', integer(plan.airBotRespawns));
   setParam(bots, 'numTankBotRespawnsInMultiSlot', integer(plan.tankBotRespawns));
   setParam(bots, 'numBotRespawnsInVersus', integer(plan.airBotRespawns));
@@ -159,6 +166,26 @@ function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
   if (humans.length > 0) bots.blocks.push(poolBlock('allowedHumans', 'human', humans));
   addTankAmmoParams(bots, plan.customBots.tanks);
   return bots;
+}
+
+/** Team-filtered SPAA candidate names in pool order; split-SAM FCS masters are single entries. */
+function initialSpaaNames(plan: BattleLaunchPlan): { readonly teamA: string; readonly teamB: string } {
+  const spaa = new Set(plan.customBots.spaaTanks);
+  const countryBySpaa = new Map<string, string>();
+  for (const entry of plan.customBots.tanks) {
+    if (spaa.has(entry.name)) countryBySpaa.set(entry.name, stripCountryPrefix(entry.country));
+  }
+  const teamA = new Set(plan.countriesAllies.map(stripCountryPrefix));
+  const teamB = new Set(plan.countriesAxis.map(stripCountryPrefix));
+  const namesA: string[] = [];
+  const namesB: string[] = [];
+  for (const name of plan.customBots.spaaTanks) {
+    const country = countryBySpaa.get(name);
+    if (country === undefined) continue;
+    if (teamA.has(country)) namesA.push(name);
+    if (teamB.has(country)) namesB.push(name);
+  }
+  return { teamA: namesA.join(';'), teamB: namesB.join(';') };
 }
 
 function poolBlock(name: string, entryName: string, entries: CustomBotsPool['tanks']): BlkBlock {

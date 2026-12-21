@@ -115,6 +115,27 @@ def private wto_ensure_phys_owner(gm : IGroundModel const?; var actor : VehicleP
     st.routeBOwned = true
   return true
 
+// Holds a stationary deployed vehicle (e.g. a parked split SAM FCS) completely still without
+// throttle twitching, steering jitter, or dead-echo faults so its radar never folds back up.
+[never_inline]
+def public wto_drive_park_phys(var gm : IGroundModel?; var actor : VehiclePhysActor&; var slot : WtoBotSlot&)
+  if actor.physEdit == null
+    return
+  assume st = slot.drive
+  st.prevThr = 0.0
+  st.prevStr = 0.0
+  st.deadEchoSec = 0.0
+  st.failLogged = false
+  let vel = vehicle_phys_getCurrentStateVelocity(actor.phys)
+  if length_sq(vel) <= 0.04
+    if gm != null && gm.moveSys != null
+      gm.moveSys.inactive = true
+    wto_set_phys_axes(actor, 0.0, 0.0, 1.0, 1.0)
+    vehicle_actor_set_allow_move_control(actor, false)
+  else
+    vehicle_actor_set_allow_move_control(actor, true)
+    wto_set_phys_axes(actor, 0.0, 0.0, 1.0, 1.0)
+
 [never_inline]
 def public wto_drive_step_phys(var unit : Unit?; unitMissionName : string;
                                gm : IGroundModel const?; var actor : VehiclePhysActor&;

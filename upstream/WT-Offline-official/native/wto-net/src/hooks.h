@@ -11,3 +11,4 @@ int install_resolver_hooks(void);
 int install_connection_hooks(void);
 void install_local_mp_hooks(void);
 int install_local_mp_bot_respawn_hooks(void);
+void local_mp_bot_respawn_reset(void);

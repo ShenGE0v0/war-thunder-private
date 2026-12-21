@@ -417,6 +417,22 @@ const GroundAiFireControlSchema = z.object({
   rangeErrLaserRf: z.number().min(0).max(0.05),
 });
 
+const GroundAiSplitSamSchema = z.object({
+  enabled: z.boolean(),
+  maxEngageRangeM: z.number().min(2000).max(40000),
+  missileChannelsMax: z.number().int().min(1).max(16),
+  targetChannelsMax: z.number().int().min(1).max(16),
+  maxAttackersPerTarget: z.number().int().min(1).max(8),
+  reactionDelaySec: z.number().min(0).max(15),
+  relaunchCooldownSec: z.number().min(0).max(60),
+  rearmTimeSec: z.number().min(5).max(180),
+  siteMinDistFromSpawnM: z.number().min(20).max(600),
+  siteMaxDistFromSpawnM: z.number().min(50).max(1200),
+  siteTravelTimeoutSec: z.number().min(5).max(180),
+  launcherRadiusMinM: z.number().min(8).max(40),
+  launcherRadiusMaxM: z.number().min(12).max(80),
+});
+
 const GroundAiDiagnosticsSchema = z.object({
   telemetry: z.boolean(),
   telemetryIntervalSec: z.number().min(0.5).max(60),
@@ -451,6 +467,7 @@ export const GroundAiTuningSchema = z.object({
   turret: GroundAiTurretSchema,
   behavior: GroundAiBehaviorSchema,
   fireControl: GroundAiFireControlSchema,
+  splitSam: GroundAiSplitSamSchema,
   diagnostics: GroundAiDiagnosticsSchema,
 });
 
@@ -476,6 +493,7 @@ export const GroundAiTuningPatchSchema = z.object({
   turret: GroundAiTurretSchema.partial().optional(),
   behavior: GroundAiBehaviorSchema.partial().optional(),
   fireControl: GroundAiFireControlSchema.partial().optional(),
+  splitSam: GroundAiSplitSamSchema.partial().optional(),
   diagnostics: GroundAiDiagnosticsSchema.partial().optional(),
 });
 

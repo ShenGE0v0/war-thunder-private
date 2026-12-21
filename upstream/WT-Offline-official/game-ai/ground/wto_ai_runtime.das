@@ -50,10 +50,12 @@ require %appGame.wtoai.wto_ai_slots_common
 require %appGame.wtoai.wto_ai_threat_common
 require %appGame.wtoai.wto_ai_trace_common
 require %appGame.wtoai.wto_ai_weak_point_live
+require %appGame.wtoai.wto_ai_split_sam_common
 
 var private @safe_when_uninitialized g_world : WtoWorldSnap
 var private @safe_when_uninitialized g_lanes : WtoTeamLanes
 var private @safe_when_uninitialized g_bots : WtoBotSlot[64]
+var private @safe_when_uninitialized g_split_sam : WtoSplitSamState
 var private g_last_world_frame : float = -1.0
 var private g_next_cmd_at : float = 0.0
 var private g_cmd_dirty : bool = true
@@ -96,6 +98,7 @@ def private wto_reset_runtime()
   g_pve_mode = false
   wto_navmesh_battle_reset(g_navmesh)
   wto_drive_reset_bots(g_bots)
+  wto_split_sam_reset(g_split_sam)
 
 [es(tag=server, on_event=(EventMissionUnload, EventEntityManagerBeforeClear, EventEcsMissionLoaded))]
 def wto_ai_mission_reset_es(evt : Event)
@@ -134,10 +137,12 @@ def wto_ai_unit_dead_es(evt : Event; eid : EntityId; unit__ref : UnitRef)
       wto_hazard_report_death(g_world, g_navmesh.state, int(u.army), u.pos, now, g_bots)
     wto_trace_death(now, eid, int(u.army), u.pos)
     wto_route_report_wreck(g_world, g_navmesh.state, now, u.pos, g_bots)
+  wto_split_sam_on_unit_dead(eid, g_split_sam)
   wto_forget_fire_and_drive(eid)
 
 [es(tag=server, on_disappear, on_event=EventUnitRespawn)]
 def wto_ai_unit_cleanup_es(evt : Event; eid : EntityId)
+  wto_split_sam_on_unit_dead(eid, g_split_sam)
   wto_forget_fire_and_drive(eid)
 
 [es(tag=server)]
@@ -215,6 +220,8 @@ def wto_ai_pipeline_es(act : UpdateStageInfoAct; eid : EntityId; var unit__ref :
   var unit = unit__ref.unit
   if unit == null || !unit.isAlive || unit.isDelayed || unit.isHumanPlayer
     return
+  if wto_split_sam_is_managed_launcher(g_split_sam, eid)
+    return
   let army = int(unit.army)
   let gm = as_gm(unit)
   // In Ground Assault PvE, only friendly defenders (army 1) use custom AI; enemy waves keep stock AI.
@@ -230,18 +237,24 @@ def wto_ai_pipeline_es(act : UpdateStageInfoAct; eid : EntityId; var unit__ref :
   if !slot.prepared
     slot.prepared = true
     wto_specs_load(eid, unit__className, unit, gm, slot.spec)
+  let isSplitSam = WTO_AI_SPLIT_SAM_ENABLED && slot.spec.isSplitSam
   if now >= slot.nextTacticsAt
     slot.nextTacticsAt = now + WTO_AI_TACTICS_TICK_SEC
-    if WTO_AI_LAYER_TACTICS || WTO_AI_LAYER_FIRE_CONTROL
-      wto_fire_sample_sight(unit, slot.fire)
-      wto_weak_point_update(g_world, now, unit, slot)
-      wto_sense_update(g_world, now, WTO_AI_TACTICS_TICK_SEC, unit.pos, unit.unitTm[0], slot)
-    wto_tactics_update(g_world, now, WTO_AI_TACTICS_TICK_SEC, unit.pos, unit.unitTm[0], unit.isBurn, repair_system_remaining_repair_time, slot)
-  wto_fire_update(g_world, unit, unit__className, now, act.curTime, act.dt, idx, slot, g_fire_budget)
-  if WTO_AI_LAYER_FIRE_CONTROL
-    wto_fire_budget_release_unused(idx, g_fire_budget)
+    if isSplitSam
+      let _sam = wto_split_sam_tick(g_world, unit, now, idx, slot, g_split_sam)
+    else
+      if WTO_AI_LAYER_TACTICS || WTO_AI_LAYER_FIRE_CONTROL
+        wto_fire_sample_sight(unit, slot.fire)
+        wto_weak_point_update(g_world, now, unit, slot)
+        wto_sense_update(g_world, now, WTO_AI_TACTICS_TICK_SEC, unit.pos, unit.unitTm[0], slot)
+      wto_tactics_update(g_world, now, WTO_AI_TACTICS_TICK_SEC, unit.pos, unit.unitTm[0], unit.isBurn, repair_system_remaining_repair_time, slot)
+  if !isSplitSam
+    wto_fire_update(g_world, unit, unit__className, now, act.curTime, act.dt, idx, slot, g_fire_budget)
+    if WTO_AI_LAYER_FIRE_CONTROL
+      wto_fire_budget_release_unused(idx, g_fire_budget)
   // A failed pack with navEngine.allowFallback off leaves every bot standing for the battle.
-  if now >= slot.nextNavAt && g_navmesh.state != WTO_NAVMESH_FAILED
+  let samParked = isSplitSam && wto_split_sam_wants_parked(g_split_sam, eid)
+  if !samParked && now >= slot.nextNavAt && g_navmesh.state != WTO_NAVMESH_FAILED
     slot.nextNavAt = now + WTO_AI_NAV_TICK_SEC
     wto_nav_update(g_world, g_navmesh.state, idx, now, unit.pos, unit.unitTm[0], unit.vel, slot)
   wto_stats_bot_frame(g_world, now, act.dt, unit.pos, unit.unitTm[0], slot, g_stats)
@@ -256,8 +269,13 @@ def wto_ai_phys_tick_es(act : UpdateStageInfoAct; eid : EntityId; var unit__ref 
   var unit = unit__ref.unit
   if unit == null || !unit.isAlive || unit.isDelayed || unit.isHumanPlayer || vehicle_net_phys.physEdit == null
     return
+  if wto_split_sam_is_managed_launcher(g_split_sam, eid)
+    return
   let idx = wto_slots_find(g_bots, eid)
   if idx < 0
+    return
+  if WTO_AI_SPLIT_SAM_ENABLED && g_bots[idx].spec.isSplitSam && wto_split_sam_wants_parked(g_split_sam, eid)
+    wto_drive_park_phys(as_gm(unit), vehicle_net_phys, g_bots[idx])
     return
   if !g_bots[idx].drive.routeBOwned && !wto_slots_phys_available(g_bots)
     return

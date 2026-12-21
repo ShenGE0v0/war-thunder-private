@@ -88,6 +88,11 @@ struct public WtoVehicleSpec
   snapRangeM : float = 260.0
   specialAtgmOptical : bool = false
   primaryCartridge : int = 0
+  // Split air-defence master vehicle metadata (from unit blk supportPlanes[isSlave=yes]).
+  isSplitSam : bool = false
+  splitSamSlaveClass : string = ""
+  splitSamSlaveCount : int = 0
+  splitSamDeploySec : float = 3.0
 
 [safe_when_uninitialized]
 struct public WtoCrowdInfo

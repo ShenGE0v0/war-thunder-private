@@ -52,7 +52,13 @@ def query(blk)
 def has(eid : EntityId; tag : string) : bool
   return false
 
+def get_unit_by_eid(eid : EntityId) : Unit?
+  return null
+
 def set_unit_attack_type(unit : Unit?; attackType : string)
+  pass
+
+def changeSensorPowerModeByCond(var unit : Unit&; powerOff : bool)
   pass
 
 def unit_single_shot(unit : Unit?; group : int)

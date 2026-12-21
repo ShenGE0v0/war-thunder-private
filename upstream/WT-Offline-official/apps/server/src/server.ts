@@ -205,6 +205,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     botTankLoadouts,
     (ctx) => modRuntime.runBattleFilterMissions(ctx),
     botSupportVehicles,
+    tuning.groundAi.mode !== 'stock' && tuning.groundAi.splitSam.enabled,
   );
   const economy = new BattleEconomy(
     economyData,

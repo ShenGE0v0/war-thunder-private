@@ -232,6 +232,28 @@ def private wto_parse_unit_blk(className : string; isLightTag : bool; var spec :
         let mName = modBlk |> datablock_getBlockName()
         spec.hasLaserRf = spec.hasLaserRf || find(mName, "laser_rangefinder") >= 0
         spec.hasOpticalRf = spec.hasOpticalRf || (find(mName, "laser_rangefinder") < 0 && find(mName, "rangefinder") >= 0)
+    // Generic split air-defence detection: any vehicle whose supportPlanes declare slave
+    // tankModels launchers (e.g. IRIS-T SLM, CLAWS, NASAMS, Sky Sabre, SAMP/T, Buk-M3,
+    // Type 81/03, and future multi-vehicle SAMs).
+    let supportBlk = mBlk |> datablock_get_block_by_name("supportPlanes")
+    if supportBlk != null
+      var slaveClass = ""
+      var slaveCount = 0
+      datablock_for_each_block(*supportBlk, "plane") <| $(planeBlk)
+        if !datablock_getBool(planeBlk, "isSlave", false)
+          return
+        let cls = datablock_getStr(planeBlk, "class", "")
+        if starts_with(cls, "tankModels/")
+          let bare = slice(cls, 11)
+          if !empty(bare)
+            if empty(slaveClass)
+              slaveClass = bare
+            slaveCount += max(1, datablock_getInt(planeBlk, "count", 1))
+      if !empty(slaveClass) && slaveCount > 0
+        spec.isSplitSam = true
+        spec.splitSamSlaveClass = slaveClass
+        spec.splitSamSlaveCount = clamp(slaveCount, 1, 4)
+        spec.splitSamDeploySec = clamp(mBlk |> datablock_getReal("radarDeployTime", 3.0), 0.5, 10.0)
   return loaded
 
 [never_inline]

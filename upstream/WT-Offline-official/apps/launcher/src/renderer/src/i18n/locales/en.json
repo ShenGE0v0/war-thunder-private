@@ -580,6 +580,7 @@
       "turret": "Focus and turret: one enemy at a time; without one the turret holds the believed threat direction",
       "behavior": "Hull behavior",
       "fireControl": "Fire control & fire gate",
+      "splitSam": "Split SAM batteries",
       "navigation": "Driving & navigation",
       "navEngine": "Map navigation mesh & path costs",
       "pathFollow": "Path following & unstick",
@@ -601,6 +602,7 @@
       "turret": "Where the turret looks without a target: threats, cues and scanning along the route",
       "behavior": "Scores of the hull behaviors, commitment, facing the main threat and driving backwards",
       "fireControl": "Hit probability and fire threshold, weak-point aiming, autocannon bursts, secondary weapons, barrel settle and ballistic safety",
+      "splitSam": "Rear site deployment, slave launcher placement and anti-air engagement cadence for multi-vehicle SAM systems",
       "navigation": "Drive backend, pivot turns and tactical reverse",
       "navEngine": "Baked map navigation packs, their fallback, and path costs per surface for tracked and wheeled vehicles",
       "pathFollow": "Replanning, lookahead steering, corner and arrival braking, narrow passages, bumper rays, passing stopped vehicles and wrecks, giving way, three-level unstick and temporary path costs",
@@ -1023,6 +1025,21 @@
         "statsRearArcDeg": "Rear arc counted as showing the rear",
         "trace": "Log the AI replay trace",
         "traceIntervalSec": "AI replay trace sampling interval"
+      },
+      "splitSam": {
+        "enabled": "Enable split SAM battery AI (radar FCS + deployed launchers)",
+        "maxEngageRangeM": "Max anti-air engagement range",
+        "missileChannelsMax": "Max simultaneous guided missiles per battery",
+        "targetChannelsMax": "Max simultaneous air targets per battery",
+        "maxAttackersPerTarget": "Max launchers attacking the same air target",
+        "reactionDelaySec": "Delay before opening fire after target enters range",
+        "relaunchCooldownSec": "Cooldown after a missile launch before another idle launcher fires",
+        "rearmTimeSec": "Launcher field rearm duration",
+        "siteMinDistFromSpawnM": "Min rear-site distance from friendly spawn",
+        "siteMaxDistFromSpawnM": "Max rear-site distance from friendly spawn",
+        "siteTravelTimeoutSec": "Max travel time before deploying in place",
+        "launcherRadiusMinM": "Min launcher placement distance from radar vehicle",
+        "launcherRadiusMaxM": "Max launcher placement distance from radar vehicle"
       }
     },
     "shared": "These settings apply to all saves in this client.",

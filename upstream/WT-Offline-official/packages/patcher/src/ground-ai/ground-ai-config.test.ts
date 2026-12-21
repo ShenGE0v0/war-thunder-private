@@ -73,3 +73,29 @@ describe('compileGroundAiConfigDas weak point constants', () => {
     }
   });
 });
+
+describe('compileGroundAiConfigDas split SAM constants', () => {
+  it('emits every shipped split SAM constant exactly once with its daScript type', () => {
+    const das = compileGroundAiConfigDas(shippedConfig());
+    const expected: ReadonlyArray<readonly [string, string]> = [
+      ['WTO_AI_SPLIT_SAM_ENABLED', 'let public WTO_AI_SPLIT_SAM_ENABLED : bool = true'],
+      ['WTO_AI_SPLIT_SAM_MAX_RANGE_M', 'let public WTO_AI_SPLIT_SAM_MAX_RANGE_M : float = 11000.0'],
+      ['WTO_AI_SPLIT_SAM_MISSILE_CHANNELS', 'let public WTO_AI_SPLIT_SAM_MISSILE_CHANNELS : int = 2'],
+      ['WTO_AI_SPLIT_SAM_TARGET_CHANNELS', 'let public WTO_AI_SPLIT_SAM_TARGET_CHANNELS : int = 2'],
+      ['WTO_AI_SPLIT_SAM_MAX_ATTACKERS', 'let public WTO_AI_SPLIT_SAM_MAX_ATTACKERS : int = 1'],
+      ['WTO_AI_SPLIT_SAM_REACTION_SEC', 'let public WTO_AI_SPLIT_SAM_REACTION_SEC : float = 3.0'],
+      ['WTO_AI_SPLIT_SAM_RELAUNCH_CD_SEC', 'let public WTO_AI_SPLIT_SAM_RELAUNCH_CD_SEC : float = 10.0'],
+      ['WTO_AI_SPLIT_SAM_REARM_SEC', 'let public WTO_AI_SPLIT_SAM_REARM_SEC : float = 40.0'],
+      ['WTO_AI_SPLIT_SAM_SITE_MIN_M', 'let public WTO_AI_SPLIT_SAM_SITE_MIN_M : float = 100.0'],
+      ['WTO_AI_SPLIT_SAM_SITE_MAX_M', 'let public WTO_AI_SPLIT_SAM_SITE_MAX_M : float = 320.0'],
+      ['WTO_AI_SPLIT_SAM_TRAVEL_TIMEOUT_SEC', 'let public WTO_AI_SPLIT_SAM_TRAVEL_TIMEOUT_SEC : float = 45.0'],
+      ['WTO_AI_SPLIT_SAM_LAUNCHER_MIN_M', 'let public WTO_AI_SPLIT_SAM_LAUNCHER_MIN_M : float = 15.0'],
+      ['WTO_AI_SPLIT_SAM_LAUNCHER_MAX_M', 'let public WTO_AI_SPLIT_SAM_LAUNCHER_MAX_M : float = 35.0'],
+    ];
+    for (const [name, line] of expected) {
+      assert.equal(dasLine(das, name), line);
+      const count = das.split('\n').filter((entry) => entry.startsWith(`let public ${name} :`)).length;
+      assert.equal(count, 1, name);
+    }
+  });
+});

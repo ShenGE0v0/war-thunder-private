@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { findBlock, findParam, type BlkBlock } from '@wto/blk';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import { tuningFiles } from '../tuning/tuning-loader.ts';
-import type { BattleLaunchPlan } from './battle-matchmaker.ts';
+import { isInitialSpaaBattle, rollInitialSpaa, type BattleLaunchPlan } from './battle-matchmaker.ts';
 import { battleMissionSettings } from './battle-mission-settings.ts';
 import { selectCustomBots, type TankLineupWeights } from './battle-ranks.ts';
 import { readBattleTuning } from './battle-tuning.ts';
@@ -43,6 +43,15 @@ const vehicles = [
   vehicle('us_spaa', 'usa', 'exp_SPAA'),
   vehicle('de_heavy', 'germany', 'exp_heavy_tank'),
   vehicle('de_spaa', 'germany', 'exp_SPAA'),
+];
+
+const splitVehicles: CatalogueVehicle[] = [
+  ...vehicles,
+  { ...vehicle('de_future_sam_fcs', 'germany', 'exp_SPAA'), parts: ['de_future_sam_launcher'] },
+  { ...vehicle('de_future_sam_launcher', 'germany', 'exp_SPAA'), onlyShownWhenOwned: true },
+  { ...vehicle('us_future_sam_fcs', 'usa', 'exp_SPAA'), parts: ['us_future_sam_launcher'] },
+  // Even if a future slave launcher were not marked onlyShownWhenOwned, it must never enter standalone.
+  { ...vehicle('us_future_sam_launcher', 'usa', 'exp_SPAA'), onlyShownWhenOwned: false },
 ];
 
 const weights: TankLineupWeights = {
@@ -85,6 +94,50 @@ function entryNames(block: BlkBlock | undefined): string[] {
   });
 }
 
+function basePlan(overrides: Record<string, unknown> = {}): BattleLaunchPlan {
+  return {
+    sessionId: 'spaa-pool-test',
+    modeId: 1,
+    modeName: 'tank_event_in_random_battles',
+    economicName: 'test',
+    missionName: 'test_mission',
+    mission: { name: 'test_mission', path: 'test_mission.blk', missionParams: [], difficultyParams: {} },
+    missionRuleKeys: [],
+    missionFile: 'test_mission.blk',
+    missionType: 'domination',
+    difficulty: 'realistic',
+    country: 'usa',
+    playerTeam: 1,
+    countryAllies: 'usa',
+    countryAxis: 'germany',
+    countriesAllies: ['usa'],
+    countriesAxis: ['germany'],
+    symmetricTeams: false,
+    isPve: false,
+    minMrank: 4,
+    maxMrank: 8,
+    maxPlayers: 16,
+    maxBots: 15,
+    allowSpares: true,
+    tankBotRespawns: 4,
+    airBotRespawns: 2,
+    useTankBots: true,
+    useShipBots: false,
+    useSpawnScore: false,
+    customBots: selectGroundPool(6),
+    extraBattleSlots: [],
+    ...overrides,
+  } as unknown as BattleLaunchPlan;
+}
+
+function customBotsOf(settings: BlkBlock): BlkBlock {
+  const customRules = findBlock(settings, 'customRules');
+  if (!customRules) throw new Error('missing customRules');
+  const bots = findBlock(customRules, 'customBots');
+  if (!bots) throw new Error('missing customBots');
+  return bots;
+}
+
 describe('customBots SPAA pool', () => {
   it('is the selected tank pool SPAA subset, preserving weight, country and loadout', () => {
     const pool = selectGroundPool();
@@ -105,38 +158,7 @@ describe('customBots SPAA pool', () => {
 
   it('serializes wtoBotSpaa names without adding a block or changing allowedTanks', () => {
     const pool = selectGroundPool(6);
-    const plan = {
-      sessionId: 'spaa-pool-test',
-      modeId: 1,
-      modeName: 'tank_event_in_random_battles',
-      economicName: 'test',
-      missionName: 'test_mission',
-      mission: { name: 'test_mission', path: 'test_mission.blk', missionParams: [], difficultyParams: {} },
-      missionRuleKeys: [],
-      missionFile: 'test_mission.blk',
-      missionType: 'domination',
-      difficulty: 'realistic',
-      country: 'usa',
-      playerTeam: 1,
-      countryAllies: 'usa',
-      countryAxis: 'germany',
-      countriesAllies: ['usa'],
-      countriesAxis: ['germany'],
-      symmetricTeams: false,
-      isPve: false,
-      minMrank: 4,
-      maxMrank: 8,
-      maxPlayers: 16,
-      maxBots: 15,
-      allowSpares: true,
-      tankBotRespawns: 4,
-      airBotRespawns: 2,
-      useTankBots: true,
-      useShipBots: false,
-      useSpawnScore: false,
-      customBots: pool,
-      extraBattleSlots: [],
-    } as unknown as BattleLaunchPlan;
+    const plan = basePlan({ customBots: pool });
     const settings = battleMissionSettings(plan, {});
     assert.deepEqual(findParam(settings, 'numTankBotRespawns')?.value, { type: 'int', value: 4 });
     assert.deepEqual(findParam(settings, 'numBotRespawns')?.value, { type: 'int', value: 2 });
@@ -158,9 +180,157 @@ describe('customBots SPAA pool', () => {
   });
 });
 
+describe('initial SPAA settings', () => {
+  it('enables opening SPAA only for Ground Realistic battles', () => {
+    const cases = [
+      { name: 'ground realistic dom', declaration: { difficulty: 'realistic', requiredClass: 'tank' }, mission: { groundMode: 'dom' }, isPve: false, expected: true },
+      { name: 'ground realistic conq', declaration: { difficulty: 'realistic', requiredClass: 'tank' }, mission: { groundMode: 'conq' }, isPve: false, expected: true },
+      { name: 'ground realistic bttl', declaration: { difficulty: 'realistic', requiredClass: 'tank' }, mission: { groundMode: 'bttl' }, isPve: false, expected: true },
+      { name: 'ground arcade', declaration: { difficulty: 'arcade', requiredClass: 'tank' }, mission: { groundMode: 'dom' }, isPve: false, expected: false },
+      { name: 'ground simulator', declaration: { difficulty: 'simulator', requiredClass: 'tank' }, mission: { groundMode: 'dom' }, isPve: false, expected: false },
+      { name: 'realistic tank without ground mode', declaration: { difficulty: 'realistic', requiredClass: 'tank' }, mission: {}, isPve: false, expected: false },
+      { name: 'air realistic', declaration: { difficulty: 'realistic', requiredClass: 'aircraft' }, mission: {}, isPve: false, expected: false },
+      { name: 'naval realistic', declaration: { difficulty: 'realistic', requiredClass: 'ship' }, mission: {}, isPve: false, expected: false },
+      { name: 'ground PvE', declaration: { difficulty: 'realistic', requiredClass: 'tank' }, mission: { groundMode: 'dom' }, isPve: true, expected: false },
+    ] as const;
+    for (const entry of cases) {
+      assert.equal(isInitialSpaaBattle(entry.declaration, entry.mission, entry.isPve), entry.expected, entry.name);
+    }
+  });
+
+  it('rolls each team independently in the inclusive 2..4 range', () => {
+    const calls: Array<[number, number]> = [];
+    const rolls = [2, 4];
+    const counts = rollInitialSpaa((min, max) => {
+      calls.push([min, max]);
+      return rolls.shift()!;
+    });
+    assert.deepEqual(calls, [[2, 5], [2, 5]]);
+    assert.deepEqual(counts, { teamA: 2, teamB: 4 });
+    assert.deepEqual(rollInitialSpaa((min) => min), { teamA: 2, teamB: 2 });
+    assert.deepEqual(rollInitialSpaa((_min, max) => max - 1), { teamA: 4, teamB: 4 });
+    for (let i = 0; i < 200; i++) {
+      const rolled = rollInitialSpaa();
+      for (const count of [rolled.teamA, rolled.teamB]) {
+        assert.equal(Number.isInteger(count), true);
+        assert.ok(count >= 2 && count <= 4, `count ${count} out of range`);
+      }
+    }
+  });
+
+  it('writes counts and team-filtered candidate names when initialSpaa is present', () => {
+    const plan = basePlan({
+      mission: { name: 'test_mission', path: 'test_mission.blk', missionParams: [], difficultyParams: {}, groundMode: 'dom' },
+      countriesAllies: ['usa'],
+      countriesAxis: ['germany'],
+      customBots: selectGroundPool(6),
+      initialSpaa: { teamA: 2, teamB: 4 },
+    });
+    const bots = customBotsOf(battleMissionSettings(plan, {}));
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaA')?.value, { type: 'string', value: '2' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaB')?.value, { type: 'string', value: '4' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaNamesA')?.value, { type: 'string', value: 'us_spaa' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaNamesB')?.value, { type: 'string', value: 'de_spaa' });
+    assert.deepEqual(findParam(bots, 'wtoBotSpaa')?.value, { type: 'string', value: 'de_spaa;us_spaa' });
+  });
+
+  it('omits all four initial SPAA params when the plan has none', () => {
+    const bots = customBotsOf(battleMissionSettings(basePlan({ customBots: selectGroundPool(6) }), {}));
+    for (const name of ['wtoInitialSpaaA', 'wtoInitialSpaaB', 'wtoInitialSpaaNamesA', 'wtoInitialSpaaNamesB']) {
+      assert.equal(findParam(bots, name), undefined, name);
+    }
+  });
+
+  it('keeps counts and writes an empty list when a team has no SPAA candidate', () => {
+    const plan = basePlan({
+      mission: { name: 'test_mission', path: 'test_mission.blk', missionParams: [], difficultyParams: {}, groundMode: 'dom' },
+      countriesAllies: ['usa'],
+      countriesAxis: ['germany'],
+      customBots: selectGroundPool(4),
+      initialSpaa: { teamA: 2, teamB: 3 },
+    });
+    const bots = customBotsOf(battleMissionSettings(plan, {}));
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaNamesA')?.value, { type: 'string', value: '' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaNamesB')?.value, { type: 'string', value: 'de_spaa' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaA')?.value, { type: 'string', value: '2' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaB')?.value, { type: 'string', value: '3' });
+  });
+
+  it('keeps split-SAM FCS masters as one candidate per system and excludes slave launchers', () => {
+    const pool = selectCustomBots(splitVehicles, {
+      difficulty: 'realistic',
+      requiredClass: 'tank',
+      allowedClasses: ['tank', 'aircraft'],
+      countries: ['usa', 'germany'],
+      centerMrank: 6,
+      minMrank: 4,
+      maxMrank: 8,
+      limitPerType: 12,
+    }, undefined, weights, loadouts, new Set(), true);
+    assert.deepEqual(pool.spaaTanks, ['us_future_sam_fcs', 'de_future_sam_fcs', 'de_spaa', 'us_spaa']);
+    assert.equal(pool.spaaTanks.filter((name) => name === 'us_future_sam_fcs').length, 1);
+    assert.equal(pool.spaaTanks.filter((name) => name === 'de_future_sam_fcs').length, 1);
+    for (const slave of ['us_future_sam_launcher', 'de_future_sam_launcher']) {
+      assert.equal(pool.spaaTanks.includes(slave), false, slave);
+    }
+    const plan = basePlan({
+      mission: { name: 'test_mission', path: 'test_mission.blk', missionParams: [], difficultyParams: {}, groundMode: 'dom' },
+      countriesAllies: ['usa'],
+      countriesAxis: ['germany'],
+      customBots: pool,
+      initialSpaa: { teamA: 3, teamB: 3 },
+    });
+    const bots = customBotsOf(battleMissionSettings(plan, {}));
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaNamesA')?.value, { type: 'string', value: 'us_future_sam_fcs;us_spaa' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaNamesB')?.value, { type: 'string', value: 'de_future_sam_fcs;de_spaa' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaA')?.value, { type: 'string', value: '3' });
+    assert.deepEqual(findParam(bots, 'wtoInitialSpaaB')?.value, { type: 'string', value: '3' });
+  });
+});
+
 describe('battle tuning defaults', () => {
   it('ships four ground bot lives', () => {
     const battle = readBattleTuning(tuningFiles(null, () => {}).read('battle'));
     assert.equal(battle.tankBotRespawns, 4);
+  });
+});
+
+describe('split SAM master pool selection', () => {
+  it('includes split SAM FCS masters in tanks and spaaTanks and excludes slave launchers', () => {
+    const pool = selectCustomBots(splitVehicles, {
+      difficulty: 'realistic',
+      requiredClass: 'tank',
+      allowedClasses: ['tank', 'aircraft'],
+      countries: ['usa', 'germany'],
+      centerMrank: 6,
+      minMrank: 4,
+      maxMrank: 8,
+      limitPerType: 12,
+    }, undefined, weights, loadouts, new Set(), true);
+    const names = pool.tanks.map((entry) => entry.name);
+    assert.ok(names.includes('de_future_sam_fcs'));
+    assert.ok(names.includes('us_future_sam_fcs'));
+    assert.ok(!names.includes('de_future_sam_launcher'));
+    assert.ok(!names.includes('us_future_sam_launcher'));
+    assert.ok(pool.spaaTanks.includes('de_future_sam_fcs'));
+    assert.ok(pool.spaaTanks.includes('us_future_sam_fcs'));
+  });
+
+  it('excludes split SAM FCS masters when split SAM AI is disabled', () => {
+    const pool = selectCustomBots(splitVehicles, {
+      difficulty: 'realistic',
+      requiredClass: 'tank',
+      allowedClasses: ['tank', 'aircraft'],
+      countries: ['usa', 'germany'],
+      centerMrank: 6,
+      minMrank: 4,
+      maxMrank: 8,
+      limitPerType: 12,
+    }, undefined, weights, loadouts, new Set(), false);
+    const names = pool.tanks.map((entry) => entry.name);
+    assert.ok(!names.includes('de_future_sam_fcs'));
+    assert.ok(!names.includes('us_future_sam_fcs'));
+    assert.ok(!names.includes('de_future_sam_launcher'));
+    assert.ok(!names.includes('us_future_sam_launcher'));
   });
 });

@@ -129,6 +129,7 @@ static void __fastcall hook_mplayer_init_from_matching(uint8_t *mplayer, uint8_t
             *(int32_t *)(info + LMP_MATCH_INFO_OFF_SQUAD_ID) = 1;
         local_mp_events_reset();
         local_mp_zones_reset();
+        local_mp_bot_respawn_reset();
         g_accept_pending = 0;
         clear_pending_spawn();
         log_line("local_mp: initialized local player team=%d squad=%d",

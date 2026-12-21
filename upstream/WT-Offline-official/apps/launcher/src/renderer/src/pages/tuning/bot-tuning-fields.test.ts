@@ -35,6 +35,12 @@ describe('weak point tuning UI fields', () => {
       assert.ok(ALL_BOT_FIELDS.some((spec) => spec.id === `groundAi.fireControl.${field}`), field);
     }
   });
+
+  it('exposes the splitSam group with all 13 fields', () => {
+    const group = BOT_TUNING_GROUPS.find((candidate) => candidate.id === 'splitSam');
+    assert.ok(group);
+    assert.equal(group.fields.length, 13);
+  });
 });
 
 describe('bot tuning localisation coverage', () => {

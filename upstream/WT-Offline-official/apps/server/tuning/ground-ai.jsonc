@@ -639,6 +639,26 @@
     "rangeErrLaserRf": 0.004
   },
 
+  // Split air-defence systems (radar FCS vehicle + deployed slave launcher vehicles, detected
+  // generically from slaveUnit / supportPlanes isSlave). Strictly anti-air only: moves to a
+  // rear site, deploys full launcher complement, binds via set_sam_site, never caps or fights
+  // ground vehicles. Tuned for moderate gameplay intensity.
+  "splitSam": {
+    "enabled": true,
+    "maxEngageRangeM": 11000.0,
+    "missileChannelsMax": 2,
+    "targetChannelsMax": 2,
+    "maxAttackersPerTarget": 1,
+    "reactionDelaySec": 3.0,
+    "relaunchCooldownSec": 10.0,
+    "rearmTimeSec": 40.0,
+    "siteMinDistFromSpawnM": 100.0,
+    "siteMaxDistFromSpawnM": 320.0,
+    "siteTravelTimeoutSec": 45.0,
+    "launcherRadiusMinM": 15.0,
+    "launcherRadiusMaxM": 35.0
+  },
+
   "diagnostics": {
     "telemetry": true,
     "telemetryIntervalSec": 5.0,

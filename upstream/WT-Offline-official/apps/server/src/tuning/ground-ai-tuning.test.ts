@@ -73,3 +73,42 @@ describe('ground AI weak point tuning', () => {
     assert.match(das, /^let public WTO_AI_FC_WEAK_POINT_MAX_RANGE_M : float = 1500.0$/m);
   });
 });
+
+function readWithSplitSam(patch: Record<string, unknown>) {
+  const raw = { ...shipped, splitSam: { ...shipped.splitSam, ...patch } };
+  return readGroundAiTuning(new TuningReader('ground-ai.jsonc', raw));
+}
+
+describe('ground AI split SAM tuning', () => {
+  it('reads the shipped moderate-gameplay split SAM defaults', () => {
+    assert.equal(shipped.splitSam.enabled, true);
+    assert.equal(shipped.splitSam.maxEngageRangeM, 11000);
+    assert.equal(shipped.splitSam.missileChannelsMax, 2);
+    assert.equal(shipped.splitSam.targetChannelsMax, 2);
+    assert.equal(shipped.splitSam.maxAttackersPerTarget, 1);
+    assert.equal(shipped.splitSam.reactionDelaySec, 3);
+    assert.equal(shipped.splitSam.relaunchCooldownSec, 10);
+    assert.equal(shipped.splitSam.rearmTimeSec, 40);
+    assert.equal(shipped.splitSam.siteMinDistFromSpawnM, 100);
+    assert.equal(shipped.splitSam.siteMaxDistFromSpawnM, 320);
+    assert.equal(shipped.splitSam.siteTravelTimeoutSec, 45);
+    assert.equal(shipped.splitSam.launcherRadiusMinM, 15);
+    assert.equal(shipped.splitSam.launcherRadiusMaxM, 35);
+  });
+
+  it('rejects invalid ranges and inverted min/max split SAM radii', () => {
+    assert.throws(() => readWithSplitSam({ maxEngageRangeM: 1500 }), /maxEngageRangeM must be at least 2000/);
+    assert.throws(() => readWithSplitSam({ missileChannelsMax: 0 }), /missileChannelsMax must be at least 1/);
+    assert.throws(() => readWithSplitSam({ siteMinDistFromSpawnM: 300, siteMaxDistFromSpawnM: 300 }), /siteMaxDistFromSpawnM must exceed siteMinDistFromSpawnM/);
+    assert.throws(() => readWithSplitSam({ launcherRadiusMinM: 25, launcherRadiusMaxM: 20 }), /launcherRadiusMaxM must exceed launcherRadiusMinM/);
+  });
+
+  it('compiles split SAM settings to WTO_AI_SPLIT_SAM_* DAS constants', () => {
+    const tuning = readWithSplitSam({ enabled: false, maxEngageRangeM: 9500, missileChannelsMax: 1 });
+    const das = compileGroundAiConfigDas(tuning);
+    assert.match(das, /^let public WTO_AI_SPLIT_SAM_ENABLED : bool = false$/m);
+    assert.match(das, /^let public WTO_AI_SPLIT_SAM_MAX_RANGE_M : float = 9500.0$/m);
+    assert.match(das, /^let public WTO_AI_SPLIT_SAM_MISSILE_CHANNELS : int = 1$/m);
+    assert.match(das, /^let public WTO_AI_SPLIT_SAM_REACTION_SEC : float = 3.0$/m);
+  });
+});

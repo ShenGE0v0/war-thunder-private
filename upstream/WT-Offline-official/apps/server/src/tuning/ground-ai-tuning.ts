@@ -61,6 +61,7 @@ export function readGroundAiTuning(reader: TuningReader): GroundAiTuning {
     turret: readTurretSection(reader.object('turret')),
     behavior: readBehaviorSection(reader.object('behavior')),
     fireControl: readFireControlSection(reader.object('fireControl')),
+    splitSam: readSplitSamSection(reader.object('splitSam')),
     diagnostics: {
       telemetry: diag.bool('telemetry'),
       telemetryIntervalSec: diag.number('telemetryIntervalSec', { min: 0.5, max: 60 }),
@@ -597,5 +598,33 @@ function readFireControlSection(fc: TuningReader): GroundAiTuning['fireControl']
     rangeErrNoRf: fc.number('rangeErrNoRf', { min: 0.01, max: 0.35 }),
     rangeErrOpticalRf: fc.number('rangeErrOpticalRf', { min: 0.005, max: 0.2 }),
     rangeErrLaserRf: fc.number('rangeErrLaserRf', { min: 0.0, max: 0.05 }),
+  };
+}
+
+function readSplitSamSection(sam: TuningReader): GroundAiTuning['splitSam'] {
+  const siteMinDistFromSpawnM = sam.number('siteMinDistFromSpawnM', { min: 20, max: 600 });
+  const siteMaxDistFromSpawnM = sam.number('siteMaxDistFromSpawnM', { min: 50, max: 1200 });
+  if (siteMaxDistFromSpawnM <= siteMinDistFromSpawnM) {
+    throw new TuningError('tuning file ground-ai.jsonc: splitSam.siteMaxDistFromSpawnM must exceed siteMinDistFromSpawnM');
+  }
+  const launcherRadiusMinM = sam.number('launcherRadiusMinM', { min: 8, max: 40 });
+  const launcherRadiusMaxM = sam.number('launcherRadiusMaxM', { min: 12, max: 80 });
+  if (launcherRadiusMaxM <= launcherRadiusMinM) {
+    throw new TuningError('tuning file ground-ai.jsonc: splitSam.launcherRadiusMaxM must exceed launcherRadiusMinM');
+  }
+  return {
+    enabled: sam.bool('enabled'),
+    maxEngageRangeM: sam.number('maxEngageRangeM', { min: 2000, max: 40000 }),
+    missileChannelsMax: sam.int('missileChannelsMax', { min: 1, max: 16 }),
+    targetChannelsMax: sam.int('targetChannelsMax', { min: 1, max: 16 }),
+    maxAttackersPerTarget: sam.int('maxAttackersPerTarget', { min: 1, max: 8 }),
+    reactionDelaySec: sam.number('reactionDelaySec', { min: 0, max: 15 }),
+    relaunchCooldownSec: sam.number('relaunchCooldownSec', { min: 0, max: 60 }),
+    rearmTimeSec: sam.number('rearmTimeSec', { min: 5, max: 180 }),
+    siteMinDistFromSpawnM,
+    siteMaxDistFromSpawnM,
+    siteTravelTimeoutSec: sam.number('siteTravelTimeoutSec', { min: 5, max: 180 }),
+    launcherRadiusMinM,
+    launcherRadiusMaxM,
   };
 }

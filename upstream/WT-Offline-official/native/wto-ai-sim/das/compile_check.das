@@ -14,8 +14,9 @@ options indenting = 2
 require wto_sim
 require %appGame.wtoai.wto_ai_weak_point_live
 require %appGame.wtoai.wto_ai_aim_pick_common
+require %appGame.wtoai.wto_ai_split_sam_common
 require %appGame.wtoai.wto_ai_runtime
 
 [export]
 def main
-  print("WTO_COMPILE_CHECK|OK|weak_point+runtime\n")
+  print("WTO_COMPILE_CHECK|OK|weak_point+split_sam+runtime\n")

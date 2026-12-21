@@ -580,6 +580,7 @@
       "turret": "炮塔关注方向",
       "behavior": "车体行为",
       "fireControl": "火控与开火许可",
+      "splitSam": "分体防空阵地",
       "navigation": "机动与寻路控制",
       "navEngine": "地图导航网格与通行代价",
       "pathFollow": "跟路驾驶与脱困",
@@ -601,6 +602,7 @@
       "turret": "处置对象与炮塔：同时只处置一个敌人；没有对象时炮塔守住判断的威胁方向",
       "behavior": "车体各行为的得分、承诺时间、车头对主威胁与倒车跟路",
       "fireControl": "命中概率与开火门槛、弱点瞄准、机炮点射、副武器、炮管稳定和弹道安全",
+      "splitSam": "多车分体防空系统的后排选址、发射车展开部署与对空火力节奏控制",
       "navigation": "驱动方式、原地转向与战术倒车",
       "navEngine": "离线地图导航包的启用与降级，以及履带 / 轮式车在各类地表上的寻路代价",
       "pathFollow": "重新寻路、前瞻跟路、弯道与到达前减速、窄路限速、车头射线、绕过停车和残骸、会车让路、三级脱困与临时寻路代价",
@@ -1023,6 +1025,21 @@
         "statsRearArcDeg": "算作车尾对敌的后方扇区角度",
         "trace": "输出 AI 回放轨迹",
         "traceIntervalSec": "回放轨迹的采样间隔"
+      },
+      "splitSam": {
+        "enabled": "启用分体防空连 AI（雷达车 + 部署发射车）",
+        "maxEngageRangeM": "对空最大有效交战距离",
+        "missileChannelsMax": "单套防空同时引导导弹上限",
+        "targetChannelsMax": "单套防空同时接战空中目标上限",
+        "maxAttackersPerTarget": "同一空中目标最多被几辆发射车同时攻击",
+        "reactionDelaySec": "敌机进入射程后的反应延迟",
+        "relaunchCooldownSec": "发射导弹后空闲发射车的冷却间隔",
+        "rearmTimeSec": "发射车阵地补弹时长",
+        "siteMinDistFromSpawnM": "后排阵地距己方出生点最小距离",
+        "siteMaxDistFromSpawnM": "后排阵地距己方出生点最大距离",
+        "siteTravelTimeoutSec": "前往阵地超时后就地展开的时间",
+        "launcherRadiusMinM": "发射车距雷达车最小部署半径",
+        "launcherRadiusMaxM": "发射车距雷达车最大部署半径"
       }
     },
     "shared": "这些数值适用于此客户端的全部存档。",

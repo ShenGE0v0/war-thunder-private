@@ -425,6 +425,21 @@ export interface GroundAiConfig {
     readonly rangeErrOpticalRf: number;
     readonly rangeErrLaserRf: number;
   };
+  readonly splitSam: {
+    readonly enabled: boolean;
+    readonly maxEngageRangeM: number;
+    readonly missileChannelsMax: number;
+    readonly targetChannelsMax: number;
+    readonly maxAttackersPerTarget: number;
+    readonly reactionDelaySec: number;
+    readonly relaunchCooldownSec: number;
+    readonly rearmTimeSec: number;
+    readonly siteMinDistFromSpawnM: number;
+    readonly siteMaxDistFromSpawnM: number;
+    readonly siteTravelTimeoutSec: number;
+    readonly launcherRadiusMinM: number;
+    readonly launcherRadiusMaxM: number;
+  };
   readonly diagnostics: {
     readonly telemetry: boolean;
     readonly telemetryIntervalSec: number;
@@ -766,6 +781,19 @@ function collectConfigEntries(c: GroundAiConfig): readonly DasEntry[] {
     ['WTO_AI_FC_RANGE_ERR_NO_RF', 'float', c.fireControl.rangeErrNoRf],
     ['WTO_AI_FC_RANGE_ERR_OPTICAL_RF', 'float', c.fireControl.rangeErrOpticalRf],
     ['WTO_AI_FC_RANGE_ERR_LASER_RF', 'float', c.fireControl.rangeErrLaserRf],
+    ['WTO_AI_SPLIT_SAM_ENABLED', 'bool', c.splitSam.enabled],
+    ['WTO_AI_SPLIT_SAM_MAX_RANGE_M', 'float', c.splitSam.maxEngageRangeM],
+    ['WTO_AI_SPLIT_SAM_MISSILE_CHANNELS', 'int', c.splitSam.missileChannelsMax],
+    ['WTO_AI_SPLIT_SAM_TARGET_CHANNELS', 'int', c.splitSam.targetChannelsMax],
+    ['WTO_AI_SPLIT_SAM_MAX_ATTACKERS', 'int', c.splitSam.maxAttackersPerTarget],
+    ['WTO_AI_SPLIT_SAM_REACTION_SEC', 'float', c.splitSam.reactionDelaySec],
+    ['WTO_AI_SPLIT_SAM_RELAUNCH_CD_SEC', 'float', c.splitSam.relaunchCooldownSec],
+    ['WTO_AI_SPLIT_SAM_REARM_SEC', 'float', c.splitSam.rearmTimeSec],
+    ['WTO_AI_SPLIT_SAM_SITE_MIN_M', 'float', c.splitSam.siteMinDistFromSpawnM],
+    ['WTO_AI_SPLIT_SAM_SITE_MAX_M', 'float', c.splitSam.siteMaxDistFromSpawnM],
+    ['WTO_AI_SPLIT_SAM_TRAVEL_TIMEOUT_SEC', 'float', c.splitSam.siteTravelTimeoutSec],
+    ['WTO_AI_SPLIT_SAM_LAUNCHER_MIN_M', 'float', c.splitSam.launcherRadiusMinM],
+    ['WTO_AI_SPLIT_SAM_LAUNCHER_MAX_M', 'float', c.splitSam.launcherRadiusMaxM],
     ['WTO_AI_DIAG_TELEMETRY', 'bool', c.diagnostics.telemetry],
     ['WTO_AI_DIAG_INTERVAL_SEC', 'float', c.diagnostics.telemetryIntervalSec],
     ['WTO_AI_STATS_ENABLED', 'bool', c.diagnostics.battleStats],
