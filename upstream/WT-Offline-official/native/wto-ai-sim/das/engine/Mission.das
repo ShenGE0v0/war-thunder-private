@@ -3,6 +3,8 @@
 options indenting = 2
 module Mission shared public
 
+require math
+require strings
 require DagorDataBlock
 require wto_sim
 
@@ -36,3 +38,25 @@ def call_mission_action(name : string; var blk : DataBlock)
       add(blk, "simBoundaryMaxZ", "{g_area_max.y}")
     let reply = wto_sim_nav_request(sim_datablock_text(blk))
     sim_datablock_read(blk, reply)
+// Live world-zone reads (wto_ai_world_zones_common). The compile-check stubs report no zones,
+// areas or spawn points; the types keep the scripts' block signatures.
+[safe_when_uninitialized]
+struct CaptureZone
+  id : int = 0
+  isEnabled : bool = false
+  captureProgressVal : int = 0
+
+def for_each_capture_zone(blk : block<(zone : CaptureZone) : void>)
+  pass
+
+def get_area_id(name : string) : int
+  return -1
+
+def get_area_limits_xz(areaId : int) : float4
+  return float4(0.0, 0.0, 0.0, 0.0)
+
+def get_mp_team_tickets(team : int) : int
+  return 0
+
+def get_respawn_points(blk : block<(active : bool; resptype : string; team : int; pos : float3) : void>)
+  pass

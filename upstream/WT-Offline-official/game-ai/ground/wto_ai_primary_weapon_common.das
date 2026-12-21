@@ -51,6 +51,10 @@ def private wto_sync_active_shell(gun : WTGun const?; spec : WtoVehicleSpec cons
 def private wto_select_next_shell(var gun : WTGun?; spec : WtoVehicleSpec const&; wantSoft : bool; fc : WtoFireState const&)
   if gun == null || spec.isAutocannon
     return
+  // Ground targets keep the shell the spawn loadout selected (APFSDS for tanks).
+  // The old auto-selection could overwrite that with a soft HEAT/HE round.
+  if !wantSoft
+    return
   let setCount = length(gun.properties.bulletSets)
   if setCount < 2
     return

@@ -34,6 +34,7 @@ $sources = Quote @(
   "$src\local_mp_bot_tank_ammo.c",
   "$src\local_mp_atgm_launch.c", "$src\local_mp_ground_aim.c",
   "$src\local_mp_damage_notifications.c", "$src\local_mp_ground_part_feedback.c", "$src\local_mp_hit_feedback.c", "$src\local_mp_air_events.c", "$src\local_mp_ground_ai.c", "$src\local_mp_nav.c", "$src\local_mp_zones.c", "$src\local_mp_captures.c", "$src\local_mp_air_ai_sync.c", "$src\local_mp_human_navmesh.c",
+  "$src\local_mp_bot_respawns.c",
   "$nav\wto_nav_runtime.cpp", "$nav\wto_nav_paths.cpp", "$nav\wto_nav_queries.cpp", "$nav\wto_nav_vantage.cpp", "$nav\wto_nav_protocol.c",
   "$mh\src\hook.c", "$mh\src\buffer.c", "$mh\src\trampoline.c", "$mh\src\hde\hde64.c"
 )

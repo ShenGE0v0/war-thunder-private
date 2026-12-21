@@ -593,6 +593,14 @@
     "aimPickKeepM": 1.2,
     "aimSwitchAfterHits": 2,
     "aimSwitchAfterShots": 3,
+    // Weak point aim: candidates are taken from the target's real damage model (armour and internal
+    // modules), rebuilt every weakPointRefreshSec, at most weakPointMaxCandidates per target, and
+    // only within weakPointMaxRangeM. With weakPointAim false, or when no better candidate is
+    // found, the exposed-part aim pick above is kept.
+    "weakPointAim": true,
+    "weakPointRefreshSec": 1.5,
+    "weakPointMaxCandidates": 16,
+    "weakPointMaxRangeM": 2000.0,
     "autocannonMinShotsPerSec": 1.5,
     "retreatThresholdPenalty": 0.2,
     "minShotIntervalSec": 0.65,

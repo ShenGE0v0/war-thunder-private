@@ -395,6 +395,11 @@ export interface GroundAiConfig {
     readonly aimPickKeepM: number;
     readonly aimSwitchAfterHits: number;
     readonly aimSwitchAfterShots: number;
+    /** Aim at weak points found on the target's real damage model (falls back to the exposed-part pick). */
+    readonly weakPointAim: boolean;
+    readonly weakPointRefreshSec: number;
+    readonly weakPointMaxCandidates: number;
+    readonly weakPointMaxRangeM: number;
     readonly retreatThresholdPenalty: number;
     readonly minShotIntervalSec: number;
     readonly autocannonAimSlack: number;
@@ -733,6 +738,10 @@ function collectConfigEntries(c: GroundAiConfig): readonly DasEntry[] {
     ['WTO_AI_FC_AIM_PICK_KEEP_M', 'float', c.fireControl.aimPickKeepM],
     ['WTO_AI_FC_AIM_SWITCH_HITS', 'int', c.fireControl.aimSwitchAfterHits],
     ['WTO_AI_FC_AIM_SWITCH_SHOTS', 'int', c.fireControl.aimSwitchAfterShots],
+    ['WTO_AI_FC_WEAK_POINT_AIM', 'bool', c.fireControl.weakPointAim],
+    ['WTO_AI_FC_WEAK_POINT_REFRESH_SEC', 'float', c.fireControl.weakPointRefreshSec],
+    ['WTO_AI_FC_WEAK_POINT_MAX_CANDIDATES', 'int', c.fireControl.weakPointMaxCandidates],
+    ['WTO_AI_FC_WEAK_POINT_MAX_RANGE_M', 'float', c.fireControl.weakPointMaxRangeM],
     ['WTO_AI_FC_RETREAT_PENALTY', 'float', c.fireControl.retreatThresholdPenalty],
     ['WTO_AI_FC_MIN_SHOT_INTERVAL_SEC', 'float', c.fireControl.minShotIntervalSec],
     ['WTO_AI_FC_AC_AIM_SLACK', 'float', c.fireControl.autocannonAimSlack],

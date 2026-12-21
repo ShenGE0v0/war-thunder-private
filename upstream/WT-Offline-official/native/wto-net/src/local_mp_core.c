@@ -215,6 +215,8 @@ void install_local_mp_hooks(void)
         return;
     }
     use_core_values();
+    if (install_local_mp_bot_respawn_hooks())
+        installed++;
     for (i = 0; i < sizeof(MODULES) / sizeof(MODULES[0]); i++) {
         if (!lmp_values_load(MODULES[i].name))
             continue;

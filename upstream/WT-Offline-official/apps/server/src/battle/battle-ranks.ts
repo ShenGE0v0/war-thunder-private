@@ -4,7 +4,9 @@
  *
  * `BotSystem` (`aces.exe` `0x11af3f0`) reads `MissionSettings.customBots` using bare country
  * names (`"usa"`, `"germany"`, ...) and three sub-blocks: `allowedTanks` (`tank`),
- * `allowedAircrafts` (`aircraft`), and `allowedShips` (`ship`).
+ * `allowedAircrafts` (`aircraft`), and `allowedShips` (`ship`). The selected tank pool also keeps
+ * its `exp_SPAA` vehicle names in `spaaTanks`, serialized as the custom `wtoBotSpaa` string for
+ * the native last-respawn selector.
  */
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { GameModeDeclaration, ModeDifficulty, UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
@@ -29,6 +31,8 @@ export interface BotPoolEntry {
 
 export interface CustomBotsPool {
   readonly tanks: readonly BotPoolEntry[];
+  /** `exp_SPAA` names from `tanks`, in pool order; the custom `wtoBotSpaa` list. */
+  readonly spaaTanks: readonly string[];
   readonly aircrafts: readonly BotPoolEntry[];
   readonly ships: readonly BotPoolEntry[];
   /** Infantry squads, filled only by a server mod script (config/bots.blk has no human list). */
@@ -156,11 +160,15 @@ export function selectCustomBots(
   const rawTanks = allowed.has('tank')
     ? pickCategoryPool(vehicles, orderedCountries, 'tank', query, tankWeights, supportVehicles)
     : [];
+  const tanks = tankLoadouts ? rawTanks.map((entry) => {
+    const tankLoadout = tankLoadouts.get(entry.name);
+    return tankLoadout === undefined ? entry : { ...entry, tankLoadout };
+  }) : rawTanks;
+  const spaaNames = new Set(vehicles.filter((vehicle) => vehicle.unitClass === 'exp_SPAA').map((vehicle) => vehicle.name));
+  const spaaTanks = tanks.filter((entry) => spaaNames.has(entry.name)).map((entry) => entry.name);
   return {
-    tanks: tankLoadouts ? rawTanks.map((entry) => {
-      const tankLoadout = tankLoadouts.get(entry.name);
-      return tankLoadout === undefined ? entry : { ...entry, tankLoadout };
-    }) : rawTanks,
+    tanks,
+    spaaTanks,
     aircrafts: query.requiredClass === 'aircraft' && aircraftLoadouts ? aircrafts.map((entry) => {
       const aircraftLoadout = aircraftLoadouts.get(entry.name);
       return aircraftLoadout === undefined ? entry : { ...entry, aircraftLoadout };
@@ -178,16 +186,32 @@ function pickCategoryPool(
   supportVehicles?: ReadonlySet<string>,
 ): BotPoolEntry[] {
   const countrySet = new Set(orderedCountries);
-  const eligible = vehicles.filter((vehicle) =>
-    vehicle.inTechTree
-    && !vehicle.onlyShownWhenOwned
-    && !vehicle.premiumPack
-    && !vehicle.gift
-    && !vehicle.event
-    && vehicle.researchType === undefined
-    && vehicle.parts.length === 0
-    && countrySet.has(vehicle.country)
-    && unitClassOfExpClass(vehicle.unitClass) === category);
+  const byName = new Map(vehicles.map((vehicle) => [vehicle.name, vehicle]));
+  const eligible: CatalogueVehicle[] = [];
+  const seen = new Set<string>();
+  const add = (vehicle: CatalogueVehicle): void => {
+    if (!seen.has(vehicle.name)) {
+      seen.add(vehicle.name);
+      eligible.push(vehicle);
+    }
+  };
+  for (const vehicle of vehicles) {
+    if (!(vehicle.inTechTree && !vehicle.onlyShownWhenOwned && !vehicle.premiumPack && !vehicle.gift && !vehicle.event
+      && vehicle.researchType === undefined && countrySet.has(vehicle.country)
+      && unitClassOfExpClass(vehicle.unitClass) === category)) continue;
+    if (vehicle.parts.length === 0) {
+      add(vehicle);
+      continue;
+    }
+    // Split air-defence systems (CLAWS/NASAMS): BotSystem cannot attach the slave launcher
+    // for a custom-AI slot bot, so put the armed launcher part itself into the AI pool.
+    if (category === 'tank' && vehicle.unitClass === 'exp_SPAA') {
+      for (const partName of vehicle.parts) {
+        const part = byName.get(partName);
+        if (part !== undefined && unitClassOfExpClass(part.unitClass) === 'tank') add(part);
+      }
+    }
+  }
   if (eligible.length === 0) return [];
 
   const sortedByCloseness = [...eligible].sort((a, b) => {

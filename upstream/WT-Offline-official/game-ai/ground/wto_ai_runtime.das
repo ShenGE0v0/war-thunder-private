@@ -49,6 +49,7 @@ require %appGame.wtoai.wto_ai_stats_common
 require %appGame.wtoai.wto_ai_slots_common
 require %appGame.wtoai.wto_ai_threat_common
 require %appGame.wtoai.wto_ai_trace_common
+require %appGame.wtoai.wto_ai_weak_point_live
 
 var private @safe_when_uninitialized g_world : WtoWorldSnap
 var private @safe_when_uninitialized g_lanes : WtoTeamLanes
@@ -233,6 +234,7 @@ def wto_ai_pipeline_es(act : UpdateStageInfoAct; eid : EntityId; var unit__ref :
     slot.nextTacticsAt = now + WTO_AI_TACTICS_TICK_SEC
     if WTO_AI_LAYER_TACTICS || WTO_AI_LAYER_FIRE_CONTROL
       wto_fire_sample_sight(unit, slot.fire)
+      wto_weak_point_update(g_world, now, unit, slot)
       wto_sense_update(g_world, now, WTO_AI_TACTICS_TICK_SEC, unit.pos, unit.unitTm[0], slot)
     wto_tactics_update(g_world, now, WTO_AI_TACTICS_TICK_SEC, unit.pos, unit.unitTm[0], unit.isBurn, repair_system_remaining_repair_time, slot)
   wto_fire_update(g_world, unit, unit__className, now, act.curTime, act.dt, idx, slot, g_fire_budget)

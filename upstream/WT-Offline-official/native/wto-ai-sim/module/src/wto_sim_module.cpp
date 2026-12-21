@@ -63,12 +63,26 @@ static char * wto_sim_nav_request(const char * request, Context * context, LineI
     return context->allocateString(reply, at);
 }
 
+// The live runtime's ECS glue marks its event handlers and unit-query lambdas with [es(...)].
+// The simulator has no entity managers, so the compile check of the live runtime only needs the
+// annotation to accept its arguments: it leaves the function or block unchanged.
+struct SimEsAnnotation : FunctionAnnotation {
+    SimEsAnnotation() : FunctionAnnotation("es") {}
+    bool apply(const FunctionPtr &, ModuleGroup &, AnnotationArgumentList &, string &) override { return true; }
+    bool finalize(const FunctionPtr &, ModuleGroup &, AnnotationArgumentList &,
+                  const AnnotationArgumentList &, string &) override { return true; }
+    bool apply(ExprBlock *, ModuleGroup &, AnnotationArgumentList &, string &) override { return true; }
+    bool finalize(ExprBlock *, ModuleGroup &, AnnotationArgumentList &,
+                  const AnnotationArgumentList &, string &) override { return true; }
+};
+
 class Module_WtoSim : public Module {
 public:
     Module_WtoSim() : Module("wto_sim") {
         ModuleLibrary lib;
         lib.addModule(this);
         lib.addBuiltInModule();
+        addAnnotation(new SimEsAnnotation());
         addConstant(*this, "WTO_SIM_RAY_TERRAIN", int32_t(wto_sim::RAY_TERRAIN));
         addConstant(*this, "WTO_SIM_RAY_HARD", int32_t(wto_sim::RAY_HARD));
         addConstant(*this, "WTO_SIM_RAY_BRIDGE", int32_t(wto_sim::RAY_BRIDGE));

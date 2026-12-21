@@ -10,6 +10,7 @@ require %appGame.wtoai.wto_ai_combat_types_common
 require %appGame.wtoai.wto_ai_nav_types_common
 
 let public WTO_MAX_BOTS = 64
+let public WTO_MAX_WEAK_POINTS = 32
 
 let public WTO_ROLE_MEDIUM = 0
 let public WTO_ROLE_LIGHT = 1
@@ -250,6 +251,20 @@ struct public WtoAimPick
   hitsHere : int = 0
   epochAtPick : int = 0
   switches : int = 0
+  // Weak-point candidates chosen by the live damage-model scan, highest score first.
+  // Offsets use the target hull frame, so they follow target movement and hull rotation.
+  // They are refreshed on a timer or when the hull turns; turret-mounted points can drift
+  // slightly while the target turret rotates independently between refreshes.
+  weakCount : int = 0
+  weakIndex : int = 0
+  weakOff : float3[32]
+  weakNextAt : float = -100.0
+  weakBulletIdx : int = -1
+  weakTurretNo : int = -1
+  weakHullFwd : float3 = float3(0.0, 0.0, 0.0)
+  weakSpeedMps : float = 0.0
+  weakMassKg : float = 0.0
+  weakCaliberM : float = 0.0
 
 [safe_when_uninitialized]
 struct public WtoBotSlot

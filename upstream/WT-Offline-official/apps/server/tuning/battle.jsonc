@@ -55,8 +55,9 @@
   "strikeUcavSessionMrankAllowance": 0,
   "strikeUcavSpawnScore": 750,
 
-  // AI bot respawn limits per battle in multi-slot versus modes.
-  "tankBotRespawns": 3,
+  // AI bot respawn limits per battle in multi-slot versus modes (ground bots: 4; the server also
+  // emits customBots.wtoBotSpaa for the native last-respawn selector).
+  "tankBotRespawns": 4,
   "airBotRespawns": 2,
 
   // Offer a stage-3 megaton strategic bomber (B-52H / Tu-95M) alongside the tactical nuclear

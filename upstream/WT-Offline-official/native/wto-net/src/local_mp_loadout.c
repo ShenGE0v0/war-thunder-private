@@ -145,7 +145,7 @@ static void apply_mplayer_spawn_base(uint8_t *mplayer, int32_t req_base_id)
 
 static uint8_t __fastcall hook_unit_change_aircraft(void *unit, void *refl, uint8_t async)
 {
-    if (local_mp_is_host() && unit != NULL && refl != NULL && async == 0)
+    if (local_mp_is_host() && unit != NULL && refl != NULL)
         local_mp_apply_bot_tank_ammo((const uint8_t *)unit, (uint8_t *)refl);
     return orig_unit_change_aircraft(unit, refl, async);
 }

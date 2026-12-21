@@ -42,6 +42,12 @@ def module_get(req, from : string) : module_info {
         let own = "{here}replace/{name}.das"
         return (name, exists(own) ? own : "{repo}/game-ai/ground/{name}.das", name)
     }
+    // Other %appGame modules the live runtime loads (events of the game's AI glue) have stand-ins
+    // under engine/game/ as well.
+    if (starts_with(req, "%appGame.")) {
+        let path = replace(slice(req, 9), ".", "/")
+        return (last_part(req), "{here}engine/game/{path}.das", last_part(req))
+    }
     if (starts_with(req, "%wtosim.")) {
         let name = last_part(req)
         return (name, "{here}sim/{name}.das", name)

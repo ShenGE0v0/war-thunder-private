@@ -26,8 +26,9 @@ def public wto_fire_has_engagement(slot : WtoBotSlot const&) : bool
 def public wto_fire_wants_soft(world : WtoWorldSnap const&; slot : WtoBotSlot const&) : bool
   if !slot.perceive.hasClearLos || slot.perceive.targetIsAir
     return false
-  let idx = wto_world_find_unit(world, slot.perceive.targetEid)
-  return idx >= 0 && (world.units[idx].isLightTag || world.units[idx].halfWid < 1.35)
+  // Ground bots keep their APFSDS/anti-armour belt loaded. Switching to a soft
+  // HEAT/HE round against light vehicles or SPAA threw away the primary dart.
+  return false
 
 def public wto_fire_clear_aim_tracking(var fc : WtoFireState&)
   fc.aimTargetEid = INVALID_ENTITY_ID

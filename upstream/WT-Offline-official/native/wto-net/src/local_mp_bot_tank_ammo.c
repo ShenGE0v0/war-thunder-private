@@ -136,10 +136,18 @@ static int merge_ammo(uint8_t *vec, const ReflBulletEntry *overrides, size_t cou
 
 void local_mp_apply_bot_tank_ammo(const uint8_t *unit, uint8_t *refl)
 {
-    if (!g_local_mp_mission_settings || !g_lmp_datablock_get_str || !is_bot_unit(unit))
+    if (!g_local_mp_mission_settings || !g_lmp_datablock_get_str)
         return;
     const char *name = *(const char *const *)(refl + LMP_REFL_OFF_UNIT_NAME);
     if (name == NULL || *name == '\0')
+        return;
+    {
+        const uint8_t *probe_owner = *(const uint8_t *const *)(unit + LMP_UNIT_OFF_MPLAYER);
+        log_line("local_mp: tank ammo probe unit='%s' owner=%p local=%d uid=%lld", name, (const void *)probe_owner,
+                 probe_owner ? local_mp_is_local_mplayer(probe_owner) : -1,
+                 probe_owner ? (long long)*(const int64_t *)(probe_owner + LMP_MP_OFF_USER_ID) : 0ll);
+    }
+    if (!is_bot_unit(unit))
         return;
     if (strncmp(name, "tankModels/", 11) == 0)
         name += 11;

@@ -55,6 +55,11 @@ def traceray_normalized(p, dir : float3; var t : float&; var mat : int&; var nor
   desc = sim_rendinst_desc(kind)
   return true
 
+// Straight down from `p` within `t` (the live world-zone sampler uses this shorter form).
+def tracedown_normalized(p : float3; var t : float&; flags : int) : bool
+  var norm = float3(0.0, 1.0, 0.0)
+  return tracedown_normalized(p, t, norm, flags)
+
 // Straight down from `p` within `t`.
 def tracedown_normalized(p : float3; var t : float&; var norm : float3&; flags : int) : bool
   var kind = 0

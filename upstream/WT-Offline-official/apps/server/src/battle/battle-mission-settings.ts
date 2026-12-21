@@ -142,6 +142,8 @@ function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
   setParam(bots, 'wtoVariant', text(vantageVariant(plan.difficulty)));
   if (plan.isPve) setParam(bots, 'wtoPveMode', text('1'));
   if (plan.maxRespawns === UNLIMITED_RESPAWNS) setParam(bots, 'wtoUnlimitedRespawns', text('1'));
+  // Native last-respawn hook: selected tank-pool SPAA names, joined in pool order (may be empty).
+  setParam(bots, 'wtoBotSpaa', text(plan.customBots.spaaTanks.join(';')));
   setParam(bots, 'numBotRespawnsInMultiSlot', integer(plan.airBotRespawns));
   setParam(bots, 'numTankBotRespawnsInMultiSlot', integer(plan.tankBotRespawns));
   setParam(bots, 'numBotRespawnsInVersus', integer(plan.airBotRespawns));
