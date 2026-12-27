@@ -131,9 +131,19 @@ def private wto_nav_visible_target(navState : int; myPos : float3; lookM : float
   let useMesh = navState == WTO_NAVMESH_LOADED && rt.tier >= 0 && rt.source == WTO_ROUTE_SRC_MESH
   for _try in range(3)
     var frac = 0.0
-    if (wto_boundary_segment_allowed(slot.army, myPos, target) &&
-        (!useMesh || wto_navq_raycast(rt.tier, rt.filter, myPos, target, frac) != 0))
-      return target
+    if wto_boundary_segment_allowed(slot.army, myPos, target)
+      if useMesh
+        if wto_navq_raycast(rt.tier, rt.filter, myPos, target, frac) != 0
+          return target
+      else
+        let seg = target - myPos
+        let segDist = wto_xz_len(seg)
+        if segDist <= 2.5
+          return target
+        let segDir = wto_xz_normalize(seg, float3(1.0, 0.0, 0.0))
+        if (wto_terrain_hard_ray(myPos + float3(0.0, 1.0, 0.0), segDir, segDist) >= segDist - 0.5 &&
+            !wto_terrain_has_cliff_ahead(myPos, segDir, min(segDist, 16.0)))
+          return target
     look *= 0.5
     target = wto_follow_target(rt, look)
   let minSq = wto_sq(max(2.5, slot.spec.halfLen))

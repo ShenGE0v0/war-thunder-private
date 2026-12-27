@@ -18,6 +18,7 @@ require %appGame.wtoai.wto_ai_terrain_common
 require %appGame.wtoai.wto_ai_cover_common
 require %appGame.wtoai.wto_ai_navquery_common
 require %appGame.wtoai.wto_ai_world_common
+require %appGame.wtoai.wto_ai_crowd_common
 
 [never_inline]
 def public wto_sm_set_state(now : float; newState : int; goalPos : float3; speedMps : float;
@@ -46,21 +47,72 @@ def public wto_friendly_retreat_dir(world : WtoWorldSnap const&; army : int;
     return wto_xz_normalize(blended, toSpawn)
   return wto_xz_normalize(-threatDir, float3(1.0, 0.0, 0.0))
 
+// En-route hard jam (an ally within 7 m while both stand): a short dispersion step, otherwise the
+// SPAA would push a teammate uphill forever. Soft crowding never earns one.
+[never_inline]
+def private wto_spaa_unjam(world : WtoWorldSnap const&; now : float; myPos, threatDir : float3;
+                           distXZ : float; var slot : WtoBotSlot&) : bool
+  assume tac = slot.tactics
+  if tac.state == WTO_STATE_DISPERSE && (now - tac.stateEnteredAt) < WTO_AI_CROWD_DISPERSE_HOLD_SEC && slot.crowd.isCrowded && wto_xz_dist_sq(myPos, tac.moveGoal) > 12.25
+    wto_sm_set_state(now, WTO_STATE_DISPERSE, tac.moveGoal, min(slot.spec.vMaxFwd * 0.65, 7.0), "spaa_unjam", distXZ, slot)
+    return true
+  if !slot.crowd.isCrowded || slot.crowd.nearestAllyDistM >= 7.0 || abs(slot.drive.lastVFwd) >= 1.5
+    return false
+  let goal = wto_crowd_pick_disperse_pos(world, slot.army, slot.eid, myPos, threatDir, slot.crowd)
+  if wto_xz_dist_sq(myPos, goal) <= 9.0
+    return false
+  wto_sm_set_state(now, WTO_STATE_DISPERSE, goal, min(slot.spec.vMaxFwd * 0.65, 7.0), "spaa_unjam", distXZ, slot)
+  return true
+
+// The whole hull channel of a single SPAA (split SAM sites run their own module). In priority
+// order: back off from a ground target inside 220 m, stop for aircraft across the air-defense
+// range, hold the hull at the post, otherwise march straight to the post. Tank-style hull
+// behaviors (duel, cover, reposition, ridge withdrawal, soft crowd dispersion) never apply.
 [never_inline]
 def public wto_sm_handle_spaa(world : WtoWorldSnap const&; now : float;
                               myPos, threatDir : float3; distXZ : float; var slot : WtoBotSlot&) : bool
+  if slot.spec.role != WTO_ROLE_SPAA
+    return false
   assume p = slot.perceive
-  if slot.spec.role != WTO_ROLE_SPAA || !p.hasClearLos || !p.targetEid
-    return false
-  if p.targetIsAir
-    slot.tactics.spaaYieldAir = true
-    wto_sm_set_state(now, WTO_STATE_MARCH, myPos, 0.0, "spaa_air_engage", distXZ, slot)
+  let hasGroundThreat = p.hasClearLos && !!p.targetEid && !p.targetIsAir
+  if hasGroundThreat && distXZ < 220.0
+    let backDir = wto_friendly_retreat_dir(world, slot.army, myPos, threatDir)
+    let goal = wto_clamp_battle_xz(myPos + backDir * 70.0, world.battleCenter, world.battleRadius, 40.0)
+    wto_sm_set_state(now, WTO_STATE_DISABLED, goal, slot.spec.vMaxFwd, "spaa_evade_tank", distXZ, slot)
     return true
-  if distXZ >= 220.0
-    return false
-  let backDir = wto_friendly_retreat_dir(world, slot.army, myPos, threatDir)
-  let goal = wto_clamp_battle_xz(myPos + backDir * 70.0, world.battleCenter, world.battleRadius, 40.0)
-  wto_sm_set_state(now, WTO_STATE_DISABLED, goal, slot.spec.vMaxFwd, "spaa_evade_tank", distXZ, slot)
+  // Scan world.units directly for enemy aircraft/helicopters/drones across full air-defense range,
+  // independent of the 2600 m ground-barrel perception cone (which also skips VLS/missile SPAAs).
+  let isSamSpaa = slot.spec.hasAtgm || slot.spec.isPureLauncher || !slot.fire.hasBarrelSight
+  let airRangeM = isSamSpaa ? max(WTO_AI_SPLIT_SAM_MAX_RANGE_M, 10000.0) : 5500.0
+  let airRangeSq = airRangeM * airRangeM
+  var nearestAirDistSq = 1.0e12
+  for ui in range(world.unitCount)
+    assume u = world.units[ui]
+    if u.isAlive && u.isAir && u.army != slot.army
+      let dSq = length_sq(u.pos - myPos)
+      if dSq <= airRangeSq && dSq < nearestAirDistSq
+        nearestAirDistSq = dSq
+  if nearestAirDistSq <= airRangeSq || (p.hasClearLos && !!p.targetEid && p.targetIsAir)
+    let airDist = nearestAirDistSq <= airRangeSq ? sqrt(nearestAirDistSq) : distXZ
+    slot.tactics.spaaYieldAir = true
+    wto_sm_set_state(now, WTO_STATE_MARCH, myPos, 0.0, "spaa_air_engage", airDist, slot)
+    return true
+  // At its post (the assigned one reached, or one adopted in place): the hull stays put and the
+  // sky watch is left to fire control. SAM units yield to stock air-defense fire_at_will + radar;
+  // gun SPAAs keep custom fire control, which engages aircraft as well as ground targets.
+  let postSq = wto_sq(slot.order.spaaSettleArrive ? WTO_ORDER_SPAA_ARRIVE_M : WTO_ORDER_SPAA_HOLD_RADIUS_M)
+  if slot.order.valid && slot.order.role == WTO_CMD_SPAA && wto_xz_dist_sq(myPos, slot.order.goalPos) <= postSq
+    if isSamSpaa
+      slot.tactics.spaaYieldAir = true
+    wto_sm_set_state(now, WTO_STATE_MARCH, myPos, 0.0, "spaa_air_watch", 9999.0, slot)
+    return true
+  if wto_spaa_unjam(world, now, myPos, threatDir, distXZ, slot)
+    return true
+  let goal = slot.order.valid ? slot.order.goalPos : myPos
+  let distGoal = sqrt(wto_xz_dist_sq(myPos, goal))
+  // The hull stops inside the 25 m post radius, so the last stretch is taken at walking pace.
+  let speed = distGoal < 60.0 ? min(slot.spec.vMaxFwd * 0.55, 6.0) : slot.spec.vMaxFwd * 0.98
+  wto_sm_set_state(now, WTO_STATE_MARCH, goal, speed, "spaa_advance", distXZ, slot)
   return true
 
 [never_inline]

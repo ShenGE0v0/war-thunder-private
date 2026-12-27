@@ -19,6 +19,7 @@ require dm
 require WTDamageModel
 require CollRes
 require PropsManager
+require %game.utils.utils_common
 require %appGame.wtoai.wto_ai_config_common
 require %appGame.wtoai.wto_ai_math_common
 require %appGame.wtoai.wto_ai_combat_types_common
@@ -58,8 +59,8 @@ def private wto_wp_category_priority(cat : int) : float
     return 0.78
   return 0.45
 
-// Current loaded projectile of the first usable primary gun.  WTGun.bulletSets[i].bullet[0]
-// is a nullable PropsId pointer (same access pattern as wto_ai_primary_weapon_common).
+// Current loaded projectile of the first usable primary gun.  The real engine exposes PropsId
+// on weapon.prop.shellProps.shellPropsId (BaseShellProperties), not on WTBulletSet.bullet[i].
 def private wto_wp_primary_shell(unit : Unit?; var outShell : PropsId&; var outBulletIdx : int&; var outTurretNo : int&) : bool
   var found = false
   if unit == null || unit.weap == null
@@ -73,10 +74,10 @@ def private wto_wp_primary_shell(unit : Unit?; var outShell : PropsId&; var outB
     let idx = int(gun.loadedBulletType)
     if idx < 0 || idx >= length(gun.properties.bulletSets)
       return
-    assume bs = gun.properties.bulletSets[idx]
-    if length(bs.bullet) == 0 || bs.bullet[0] == null
+    if weapon.prop.shellProps == null
       return
-    let shell = *bs.bullet[0]
+    let packed = weapon.prop.shellProps.shellPropsId.spacked
+    let shell = PropsId(packed)
     if !shell.valid
       return
     outShell = shell

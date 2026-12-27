@@ -242,4 +242,4 @@ def public wto_cmd_no_caps(world : WtoWorldSnap const&; army : int; now : float;
     ord.expiresAt = now + 30.0
     ord.valid = true
   for si in range(spaaCount)
-    wto_cmd_assign_spaa(world, now, spaaPos[si], world.battleCenter, airActive, bots[spaaIdx[si]])
+    wto_cmd_assign_spaa(world, now, spaaPos[si], world.battleCenter, airActive, spaaIdx[si], bots)

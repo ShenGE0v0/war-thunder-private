@@ -9,7 +9,7 @@
 import { randomInt } from 'node:crypto';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { ModeDifficulty, UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
-import { stripCountryPrefix, unitClassOfExpClass, vehicleMrank } from './battle-ranks.ts';
+import { modernSplitSamCountries, stripCountryPrefix, unitClassOfExpClass, vehicleMrank } from './battle-ranks.ts';
 import type { BattleTuning } from './battle-tuning.ts';
 
 const SIM_WW2_ALLIES: readonly string[] = ['usa', 'ussr', 'britain', 'china', 'france', 'israel'];
@@ -76,6 +76,47 @@ export function selectPveAssaultCoalition(
     countryAxis: enemyCountry,
     countriesAllies,
     countriesAxis: [enemyCountry],
+    symmetricTeams: false,
+  };
+}
+
+/**
+ * Top-tier Ground RB air-defence guarantee: if the enemy coalition has no country with a modern
+ * split-SAM radar master (mrank >= 34), replace one enemy country (preferring not the player's
+ * own country in mixed battles, and never a player-team country) with a battery-capable country.
+ * Countries already on the player's side are left untouched. No-op when the enemy already has
+ * a battery candidate or no battery-capable country can be added.
+ */
+export function ensureEnemyModernAirDefenceCountry(
+  coalitions: CoalitionPairing,
+  vehicles: readonly CatalogueVehicle[],
+  difficulty: ModeDifficulty,
+  requiredClass: UnitClass,
+  playerCountry: string,
+  pick: (maxExclusive: number) => number = randomInt,
+): CoalitionPairing {
+  const batteryCountries = modernSplitSamCountries(vehicles, difficulty, requiredClass);
+  const enemyOnAxis = coalitions.playerTeam === 1;
+  const enemyCountries = enemyOnAxis ? coalitions.countriesAxis : coalitions.countriesAllies;
+  const playerCountries = enemyOnAxis ? coalitions.countriesAllies : coalitions.countriesAxis;
+  if (enemyCountries.some((country) => batteryCountries.has(country))) return coalitions;
+  const playerSet = new Set([...playerCountries, stripCountryPrefix(playerCountry)]);
+  const enemySet = new Set(enemyCountries);
+  const choices = [...batteryCountries].filter((country) => !playerSet.has(country) && !enemySet.has(country)).sort();
+  if (choices.length === 0) return coalitions;
+  const ownCountry = stripCountryPrefix(playerCountry);
+  const replaceIndex = enemyCountries.findIndex((country) => country !== ownCountry);
+  if (replaceIndex < 0) return coalitions;
+  const replacement = choices[pick(choices.length)]!;
+  const nextEnemy = enemyCountries.map((country, index) => (index === replaceIndex ? replacement : country));
+  const countriesAllies = enemyOnAxis ? coalitions.countriesAllies : nextEnemy;
+  const countriesAxis = enemyOnAxis ? nextEnemy : coalitions.countriesAxis;
+  return {
+    ...coalitions,
+    countriesAllies,
+    countriesAxis,
+    countryAllies: countriesAllies[0] ?? coalitions.countryAllies,
+    countryAxis: countriesAxis[0] ?? coalitions.countryAxis,
     symmetricTeams: false,
   };
 }

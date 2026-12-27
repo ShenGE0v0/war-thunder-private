@@ -12,7 +12,12 @@ import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.t
 import type { GameModes, OfferedGameMode } from '../game-modes/game-modes.ts';
 import { MISSION_DIFFICULTY, SINGLE_SPAWN, UNLIMITED_RESPAWNS, modeMaxRespawns } from '../game-modes/mode-definition.ts';
 import { serverTimeNow, serverTimeToUnixSeconds } from '../profile/server-time.ts';
-import { selectBattleCoalitions, selectPveAssaultCoalition, type CoalitionPairing } from './battle-coalitions.ts';
+import {
+  ensureEnemyModernAirDefenceCountry,
+  selectBattleCoalitions,
+  selectPveAssaultCoalition,
+  type CoalitionPairing,
+} from './battle-coalitions.ts';
 import { selectExtraBattleSlots, type ExtraBattleSlot } from './battle-extra-slots.ts';
 import {
   eligibleMissionsOf,
@@ -24,6 +29,7 @@ import {
 import {
   activeVehiclesForMode,
   isModeEligibleForLineup,
+  isTopTierAirDefenceBattle,
   lineupMrank,
   selectCustomBots,
   type TankLineupWeights,
@@ -38,9 +44,11 @@ import type { BattleTuning } from './battle-tuning.ts';
 /** BotSystem (`aces.exe 2.61.0.37 0x11b27b1`) treats -1 as unlimited bot respawns. */
 const BOT_UNLIMITED_RESPAWNS = -1;
 
-/** Ground Realistic opening SPAA counts are rolled independently per team in this inclusive range. */
+/** Ground Realistic opening SPAA counts: player team rolled in 2..4, top-tier enemy in 3..4. */
 const INITIAL_SPAA_MIN = 2;
 const INITIAL_SPAA_MAX = 4;
+const TOP_TIER_ENEMY_SPAA_MIN = 3;
+const TOP_TIER_ENEMY_SPAA_MAX = 4;
 
 export interface InitialSpaa {
   readonly teamA: number;
@@ -60,11 +68,16 @@ export function isInitialSpaaBattle(
     && mission.groundMode !== undefined;
 }
 
-export function rollInitialSpaa(pick: RandomIntFn = (min, max) => randomInt(min, max)): InitialSpaa {
-  return {
-    teamA: pick(INITIAL_SPAA_MIN, INITIAL_SPAA_MAX + 1),
-    teamB: pick(INITIAL_SPAA_MIN, INITIAL_SPAA_MAX + 1),
-  };
+export function rollInitialSpaa(
+  pick: RandomIntFn = (min, max) => randomInt(min, max),
+  topTierPlayerTeam?: 1 | 2,
+): InitialSpaa {
+  const teamA = pick(INITIAL_SPAA_MIN, INITIAL_SPAA_MAX + 1);
+  const teamB = pick(INITIAL_SPAA_MIN, INITIAL_SPAA_MAX + 1);
+  if (topTierPlayerTeam === undefined) return { teamA, teamB };
+  // Top-tier enemy: 3 units = 1 battery + 2 singles, 4 units = 2 batteries + 2 singles.
+  const enemyCount = pick(TOP_TIER_ENEMY_SPAA_MIN, TOP_TIER_ENEMY_SPAA_MAX + 1);
+  return topTierPlayerTeam === 1 ? { teamA, teamB: enemyCount } : { teamA: enemyCount, teamB };
 }
 
 export interface BattleCrewSlot {
@@ -121,7 +134,10 @@ export interface BattleLaunchPlan {
   readonly useSpawnScore: boolean;
   readonly spawnScore?: BattleSpawnScore;
   readonly customBots: CustomBotsPool;
-  /** Opening SPAA unit counts per team; present only for Ground Realistic Battles. */
+  /**
+   * Opening air-defence unit counts per team; present only for Ground Realistic Battles. There
+   * the in-game script fields the air defence as mission AI and `customBots.tanks` has no SPAA.
+   */
   readonly initialSpaa?: InitialSpaa;
   readonly selectedSlot?: BattleCrewSlot;
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
@@ -235,20 +251,24 @@ export class BattleMatchmaker {
     const coalitions = isPve
       ? selectPveAssaultCoalition(coalitionInput, mission.countryAxis)
       : selectBattleCoalitions(coalitionInput);
+    const plannedCoalitions = isInitialSpaaBattle(declaration, mission, isPve) && isTopTierAirDefenceBattle(playerMrank)
+      ? ensureEnemyModernAirDefenceCountry(
+          coalitions, this.#vehicles, declaration.difficulty, declaration.requiredClass, input.country)
+      : coalitions;
     const customBots = selectCustomBots(this.#vehicles, {
       difficulty: declaration.difficulty,
       requiredClass: declaration.requiredClass,
       allowedClasses: declaration.allowedClasses,
-      countries: isPve ? coalitions.countriesAllies : [...coalitions.countriesAllies, ...coalitions.countriesAxis],
+      countries: isPve ? plannedCoalitions.countriesAllies : [...plannedCoalitions.countriesAllies, ...plannedCoalitions.countriesAxis],
       centerMrank: playerMrank,
       minMrank,
       maxMrank,
       limitPerType: this.#tuning.botPoolLimitPerType,
     }, declaration.allowBotAircraftLoadouts === false ? undefined : this.#aircraftLoadouts, this.#tankWeights, this.#tankLoadouts,
-    this.#supportVehicles, this.#includeSplitSamMasters);
+    this.#supportVehicles, this.#includeSplitSamMasters, isInitialSpaaBattle(declaration, mission, isPve));
     return {
       ok: true,
-      launch: this.#buildLaunchPlan(input, chosenMode, mission, coalitions, playerMrank, minMrank, maxMrank, customBots, isPve),
+      launch: this.#buildLaunchPlan(input, chosenMode, mission, plannedCoalitions, playerMrank, minMrank, maxMrank, customBots, isPve),
     };
   }
 
@@ -320,7 +340,9 @@ export class BattleMatchmaker {
       && (declaration.difficulty === 'realistic' || declaration.difficulty === 'simulator')
       ? declaration.difficulty : undefined;
     const useSpawnScore = spawnScoreDifficulty !== undefined;
-    const initialSpaa = isInitialSpaaBattle(declaration, mission, isPve) ? rollInitialSpaa() : undefined;
+    const initialSpaa = isInitialSpaaBattle(declaration, mission, isPve)
+      ? rollInitialSpaa(undefined, isTopTierAirDefenceBattle(playerMrank) ? coalitions.playerTeam : undefined)
+      : undefined;
     return {
       sessionId: session.sessionId,
       modeId: declaration.gameModeId,

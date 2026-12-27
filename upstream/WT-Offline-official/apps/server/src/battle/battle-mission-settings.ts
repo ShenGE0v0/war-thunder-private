@@ -8,6 +8,7 @@
  * difficulty. `_gameMode` is left to the client, which takes it from its own native constants.
  */
 import { emptyBlock, ensureBlock, findParam, setParam, appendParam, type BlkBlock, type BlkParam, type BlkValue } from '@wto/blk';
+import { randomInt } from 'node:crypto';
 import { UNLIMITED_RESPAWNS } from '../game-modes/mode-definition.ts';
 import type { ExtraBattleSlot } from './battle-extra-slots.ts';
 import type { BattleLaunchPlan } from './battle-matchmaker.ts';
@@ -33,11 +34,23 @@ const VERSUS_SWITCHES: readonly string[] = [
 ];
 
 /**
+ * Team tickets a lost script-deployed air-defence vehicle costs, through the stock
+ * `on_death_substract_team_tickets_num` of a mission unit (stock SAM sites charge 20..100). Offline
+ * battles lose no tickets over it until a value is chosen.
+ */
+const AIR_DEF_TICKET_COST = 0;
+
+/**
  * `scores`: the scoreboard score table (BattleEconomy.missionScores) for the native LocalMP bridge,
  * written into the stock mission block customScoreParams, which the client copies into its
  * MissionSettings without reading it (native/wto-net/src/local_mp_scores.c).
  */
-export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<Record<string, number>>): BlkBlock {
+export function battleMissionSettings(
+  plan: BattleLaunchPlan,
+  scores: Readonly<Record<string, number>>,
+  /** Random source for the per-battle air-defence candidate shuffle; tests pass a deterministic one. */
+  pick: (maxExclusive: number) => number = randomInt,
+): BlkBlock {
   const settings = emptyBlock();
   copyMissionParams(settings, plan);
   // Enable Ground Arcade air events when the mission allows killstreaks; the LocalMP host preserves
@@ -102,7 +115,7 @@ export function battleMissionSettings(plan: BattleLaunchPlan, scores: Readonly<R
   }
   // The 2.61.0.37 mission loader copies customRules at 0x126db82 and reads customBots
   // from that block at 0x126f074.
-  ensureBlock(settings, 'customRules').blocks.push(customBotsBlock(plan));
+  ensureBlock(settings, 'customRules').blocks.push(customBotsBlock(plan, pick));
   return settings;
 }
 
@@ -130,7 +143,7 @@ function addPersistentSpawnCosts(settings: BlkBlock, slots: readonly ExtraBattle
 }
 
 /** AI vehicle pool in the layout of config/bots.blk; repeated entries are separate blocks. */
-function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
+function customBotsBlock(plan: BattleLaunchPlan, pick: (maxExclusive: number) => number): BlkBlock {
   const bots = emptyBlock('customBots');
   setParam(bots, 'wtoPlayerTeam', text(String(plan.playerTeam)));
   setParam(bots, 'wtoTeamACountries', text(plan.countriesAllies.join(';')));
@@ -142,21 +155,29 @@ function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
   setParam(bots, 'wtoVariant', text(vantageVariant(plan.difficulty)));
   if (plan.isPve) setParam(bots, 'wtoPveMode', text('1'));
   if (plan.maxRespawns === UNLIMITED_RESPAWNS) setParam(bots, 'wtoUnlimitedRespawns', text('1'));
-  // Native last-respawn hook: selected tank-pool SPAA names, joined in pool order (may be empty).
-  setParam(bots, 'wtoBotSpaa', text(plan.customBots.spaaTanks.join(';')));
+  // In a Ground Realistic Battle the in-game script fields the air defence as mission AI. Bots then
+  // get no SPAA, so there is nothing for the native opening quota or last-respawn selector to
+  // force; the same candidates and the opening counts go to the script instead (wtoAirDef*).
+  const scriptAirDefence = plan.initialSpaa !== undefined;
+  const spaa = new Set(plan.customBots.spaaTanks);
+  const botTanks = scriptAirDefence
+    ? plan.customBots.tanks.filter((entry) => !spaa.has(entry.name))
+    : plan.customBots.tanks;
+  setParam(bots, 'wtoBotSpaa', text(scriptAirDefence ? '' : plan.customBots.spaaTanks.join(';')));
   if (plan.initialSpaa !== undefined) {
-    const names = initialSpaaNames(plan);
-    setParam(bots, 'wtoInitialSpaaA', text(String(plan.initialSpaa.teamA)));
-    setParam(bots, 'wtoInitialSpaaB', text(String(plan.initialSpaa.teamB)));
-    setParam(bots, 'wtoInitialSpaaNamesA', text(names.teamA));
-    setParam(bots, 'wtoInitialSpaaNamesB', text(names.teamB));
+    const names = initialSpaaNames(plan, pick);
+    setParam(bots, 'wtoAirDefCountA', text(String(plan.initialSpaa.teamA)));
+    setParam(bots, 'wtoAirDefCountB', text(String(plan.initialSpaa.teamB)));
+    setParam(bots, 'wtoAirDefNamesA', text(names.teamA));
+    setParam(bots, 'wtoAirDefNamesB', text(names.teamB));
+    setParam(bots, 'wtoAirDefTicketCost', text(String(AIR_DEF_TICKET_COST)));
   }
   setParam(bots, 'numBotRespawnsInMultiSlot', integer(plan.airBotRespawns));
   setParam(bots, 'numTankBotRespawnsInMultiSlot', integer(plan.tankBotRespawns));
   setParam(bots, 'numBotRespawnsInVersus', integer(plan.airBotRespawns));
   setParam(bots, 'numTankBotRespawnsInVersus', integer(plan.tankBotRespawns));
   bots.blocks.push(
-    poolBlock('allowedTanks', 'tank', plan.customBots.tanks),
+    poolBlock('allowedTanks', 'tank', botTanks),
     poolBlock('allowedAircrafts', 'aircraft', plan.customBots.aircrafts),
     poolBlock('allowedShips', 'ship', plan.customBots.ships),
   );
@@ -164,26 +185,55 @@ function customBotsBlock(plan: BattleLaunchPlan): BlkBlock {
   // block is written only when it is not empty and stock battles keep their exact settings.
   const humans = plan.customBots.humans ?? [];
   if (humans.length > 0) bots.blocks.push(poolBlock('allowedHumans', 'human', humans));
-  addTankAmmoParams(bots, plan.customBots.tanks);
+  addTankAmmoParams(bots, botTanks);
   return bots;
 }
 
-/** Team-filtered SPAA candidate names in pool order; split-SAM FCS masters are single entries. */
-function initialSpaaNames(plan: BattleLaunchPlan): { readonly teamA: string; readonly teamB: string } {
-  const spaa = new Set(plan.customBots.spaaTanks);
-  const countryBySpaa = new Map<string, string>();
-  for (const entry of plan.customBots.tanks) {
-    if (spaa.has(entry.name)) countryBySpaa.set(entry.name, stripCountryPrefix(entry.country));
+
+/**
+ * Team-filtered air-defence candidate names, split-SAM FCS masters being single entries. Each
+ * country's own candidate list is shuffled per battle (Fisher-Yates), then the country lists
+ * are laid out round-robin as in the bot pool they came from: the k-th unit of a kind is no
+ * longer always the same vehicle, and a country with several split systems offers them in
+ * random order. Countries are never mixed by the shuffle itself.
+ */
+function initialSpaaNames(plan: BattleLaunchPlan, pick: (maxExclusive: number) => number): { readonly teamA: string; readonly teamB: string } {
+  // The candidates are not part of customBots.tanks when the script fields them, so their
+  // country comes from the parallel spaaPool entries (the same pool order as spaaTanks).
+  const countryBySpaa = new Map(plan.customBots.spaaPool.map((entry) => [entry.name, entry.country] as const));
+  const countryOrder: string[] = [];
+  const byCountry = new Map<string, string[]>();
+  for (const name of plan.customBots.spaaTanks) {
+    const country = countryBySpaa.get(name);
+    if (country === undefined) continue;
+    let list = byCountry.get(country);
+    if (list === undefined) {
+      list = [];
+      byCountry.set(country, list);
+      countryOrder.push(country);
+    }
+    list.push(name);
+  }
+  for (const list of byCountry.values()) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = pick(i + 1);
+      const tmp = list[i]!;
+      list[i] = list[j]!;
+      list[j] = tmp;
+    }
   }
   const teamA = new Set(plan.countriesAllies.map(stripCountryPrefix));
   const teamB = new Set(plan.countriesAxis.map(stripCountryPrefix));
   const namesA: string[] = [];
   const namesB: string[] = [];
-  for (const name of plan.customBots.spaaTanks) {
-    const country = countryBySpaa.get(name);
-    if (country === undefined) continue;
-    if (teamA.has(country)) namesA.push(name);
-    if (teamB.has(country)) namesB.push(name);
+  const maxLen = Math.max(0, ...countryOrder.map((country) => byCountry.get(country)!.length));
+  for (let i = 0; i < maxLen; i++) {
+    for (const country of countryOrder) {
+      const name = byCountry.get(country)![i];
+      if (name === undefined) continue;
+      if (teamA.has(country)) namesA.push(name);
+      if (teamB.has(country)) namesB.push(name);
+    }
   }
   return { teamA: namesA.join(';'), teamB: namesB.join(';') };
 }

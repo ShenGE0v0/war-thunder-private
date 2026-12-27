@@ -17,12 +17,50 @@ require %appGame.wtoai.wto_ai_world_common
 require %appGame.wtoai.wto_ai_polyline_common
 require %appGame.wtoai.wto_ai_navquery_common
 require %appGame.wtoai.wto_ai_navmesh_common
+require %appGame.wtoai.wto_ai_terrain_common
+require %appGame.wtoai.wto_ai_boundary_common
 require %appGame.wtoai.wto_ai_follow_common
+
+// Probe an escape step along `dir`: rejects boundary violations, occupied spots, walls, and cliffs.
+[never_inline]
+def private wto_unstick_probe_escape(world : WtoWorldSnap const&; navState : int; myPos, dir : float3;
+                                     stepM : float; slot : WtoBotSlot const&; var outTarget : float3&) : bool
+  var cand = myPos + dir * stepM
+  if !wto_boundary_segment_allowed(slot.army, myPos, cand)
+    return false
+  let mid = lerp(myPos, cand, 0.5)
+  for i in range(world.unitCount)
+    assume u = world.units[i]
+    if !u.isAlive || !u.isGround || u.eid == slot.eid
+      continue
+    let minSepSq = wto_sq(slot.spec.halfWid + u.halfWid + 0.9)
+    if wto_xz_dist_sq(cand, u.pos) < minSepSq || wto_xz_dist_sq(mid, u.pos) < minSepSq
+      return false
+  if navState == WTO_NAVMESH_LOADED && slot.route.tier >= 0
+    var frac = 0.0
+    if wto_navq_raycast(slot.route.tier, slot.route.filter, myPos, cand, frac) != 0
+      outTarget = cand
+      return true
+    if frac * stepM >= 1.8
+      outTarget = lerp(myPos, cand, frac * 0.9)
+      return true
+    return false
+  var destY = myPos.y
+  if !wto_terrain_drivable_y(myPos, cand.x, cand.z, destY)
+    return false
+  if wto_terrain_has_cliff_ahead(myPos, dir, min(stepM, 12.0))
+    return false
+  if wto_terrain_hard_ray(myPos + float3(0.0, 1.0, 0.0), dir, stepM) < max(2.2, stepM - 0.4)
+    return false
+  cand.y = destY
+  outTarget = cand
+  return true
 
 // Move against the previous direction of travel along the corridor, cut short
 // where the mesh ends; false when there is no room behind.
 [never_inline]
-def private wto_unstick_reverse_target(navState : int; myPos, hullFwd : float3; forward : bool; slot : WtoBotSlot const&;
+def private wto_unstick_reverse_target(navState : int; myPos, hullFwd : float3; forward : bool;
+                                       revLimitM : float; slot : WtoBotSlot const&;
                                        var target : float3&) : bool
   let clear = forward ? slot.nav.frontClearM : slot.nav.rearClearM
   let gap = clear - slot.spec.halfLen
@@ -30,12 +68,22 @@ def private wto_unstick_reverse_target(navState : int; myPos, hullFwd : float3; 
     return false
   assume rt = slot.route
   let leaveDir = forward ? hullFwd : -hullFwd
-  let stepM = min(WTO_AI_PF_UNSTICK_REV_M, max(1.5, gap - 0.35))
+  let stepM = min(revLimitM, max(1.5, gap - 0.35))
   let straightBack = myPos + leaveDir * stepM
   target = rt.corridorLen >= 2 ? wto_poly_walk_back(rt.corridor, rt.corridorLen, rt.segIdx, rt.segT, stepM) : straightBack
   if wto_xz_dist_sq(myPos, target) < 2.25 || dot(target - myPos, leaveDir) <= 0.0
     target = straightBack
   if navState != WTO_NAVMESH_LOADED || rt.tier < 0
+    let dir = wto_xz_normalize(target - myPos, leaveDir)
+    let dist = wto_xz_len(target - myPos)
+    var destY = myPos.y
+    if !wto_boundary_segment_allowed(slot.army, myPos, target) || !wto_terrain_drivable_y(myPos, target.x, target.z, destY)
+      return false
+    if wto_terrain_has_cliff_ahead(myPos, dir, min(dist, 12.0))
+      return false
+    if wto_terrain_hard_ray(myPos + float3(0.0, 1.0, 0.0), dir, dist) < max(1.5, dist - 0.4)
+      return false
+    target.y = destY
     return true
   var frac = 0.0
   if wto_navq_raycast(rt.tier, rt.filter, myPos, target, frac) != 0
@@ -45,11 +93,42 @@ def private wto_unstick_reverse_target(navState : int; myPos, hullFwd : float3; 
   target = lerp(myPos, target, frac * 0.9)
   return true
 
+def private wto_unstick_rot_dir(baseDir : float3; angRad : float) : float3
+  let c = cos(angRad)
+  let s = sin(angRad)
+  return float3(baseDir.x * c - baseDir.z * s, 0.0, baseDir.x * s + baseDir.z * c)
+
 [never_inline]
-def private wto_unstick_start_reverse(navState : int; now : float; myPos, hullFwd : float3; var slot : WtoBotSlot&)
+def private wto_unstick_start_reverse(world : WtoWorldSnap const&; navState : int; now : float; myPos, hullFwd : float3; var slot : WtoBotSlot&)
   var target = myPos
-  let forward = slot.tactics.reverseTravel
-  if !wto_unstick_reverse_target(navState, myPos, hullFwd, forward, slot, target)
+  var forward = slot.tactics.reverseTravel
+  let revLimitM = slot.crowd.nearPersonalCount > 0 ? max(WTO_AI_PF_UNSTICK_REV_M, 8.5) : WTO_AI_PF_UNSTICK_REV_M
+  var found = wto_unstick_reverse_target(navState, myPos, hullFwd, forward, revLimitM, slot, target)
+  let leaveDir = wto_xz_normalize(forward ? hullFwd : -hullFwd, float3(-1.0, 0.0, 0.0))
+  let repLeft = float3(-leaveDir.z, 0.0, leaveDir.x)
+  let sideBias = (slot.crowd.nearPersonalCount > 0 && dot(slot.crowd.repulseDirXZ, repLeft) < 0.0) ? -1.0 : 1.0
+  // Try 2: oblique reverse fan (±35°, ±65° around -hullFwd)
+  if !found
+    let revAngles = fixed_array<float>(0.61, -0.61, 1.13, -1.13)
+    for k in range(4)
+      let d = wto_unstick_rot_dir(leaveDir, revAngles[k] * sideBias)
+      if wto_unstick_probe_escape(world, navState, myPos, d, 5.5, slot, target) || wto_unstick_probe_escape(world, navState, myPos, d, 3.5, slot, target)
+        found = true
+        break
+  // Try 3: oblique forward/lateral fan (±45°, ±75° around hullFwd) when rear is blocked
+  if !found
+    let fwdBase = wto_xz_normalize(-leaveDir, hullFwd)
+    let fwdAngles = fixed_array<float>(0.78, -0.78, 1.31, -1.31)
+    for k in range(4)
+      let d = wto_unstick_rot_dir(fwdBase, fwdAngles[k] * sideBias)
+      if wto_unstick_probe_escape(world, navState, myPos, d, 5.5, slot, target)
+        forward = !forward
+        found = true
+        break
+  // Try 4: completely boxed in — yield/brake briefly so outer tanks can clear room
+  if !found
+    slot.nav.yieldUntil = max(slot.nav.yieldUntil, now + 1.5)
+    slot.nav.avoidSpeedCap = 0.0
     return
   slot.nav.passUntil = -100.0
   slot.nav.avoidActive = false
@@ -112,7 +191,7 @@ def public wto_unstick_contact(var world : WtoWorldSnap&; navState : int; now : 
   else
     nav.contactRepeats = 0
   print("WTO_AI|NAV_CONTACT|eid={uint(slot.eid)}|repeat={nav.contactRepeats}|pos={myPos}|body={nav.contactBodyPos}\n")
-  wto_unstick_start_reverse(navState, now, myPos, hullFwd, slot)
+  wto_unstick_start_reverse(world, navState, now, myPos, hullFwd, slot)
 
 // True while moving away from a blockage, with the drive command set.
 [never_inline]
@@ -176,7 +255,7 @@ def public wto_unstick_orbit_watch(var world : WtoWorldSnap&; navState : int; no
   else
     wto_unstick_mark(world, navState, now, ahead, WTO_AI_PF_JAM_RADIUS_M, WTO_AI_PF_JAM_COST_MUL)
   slot.route.replanRequested = true
-  wto_unstick_start_reverse(navState, now, myPos, hullFwd, slot)
+  wto_unstick_start_reverse(world, navState, now, myPos, hullFwd, slot)
   wto_unstick_reversing(now, myPos, slot)
 
 // Per nav tick while following: detects no progress and escalates through the three levels.
@@ -210,5 +289,5 @@ def public wto_unstick_watch(var world : WtoWorldSnap&; navState : int; now : fl
   elif nav.unstickLevel >= 2
     wto_unstick_mark(world, navState, now, ahead, WTO_AI_PF_JAM_RADIUS_M, WTO_AI_PF_JAM_COST_MUL)
     slot.route.replanRequested = true
-  wto_unstick_start_reverse(navState, now, myPos, hullFwd, slot)
+  wto_unstick_start_reverse(world, navState, now, myPos, hullFwd, slot)
   wto_unstick_reversing(now, myPos, slot)

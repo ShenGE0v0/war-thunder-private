@@ -51,13 +51,18 @@ require %appGame.wtoai.wto_ai_threat_common
 require %appGame.wtoai.wto_ai_trace_common
 require %appGame.wtoai.wto_ai_weak_point_live
 require %appGame.wtoai.wto_ai_split_sam_common
+require %appGame.wtoai.wto_ai_air_defence_common
 
 var private @safe_when_uninitialized g_world : WtoWorldSnap
 var private @safe_when_uninitialized g_lanes : WtoTeamLanes
 var private @safe_when_uninitialized g_bots : WtoBotSlot[64]
 var private @safe_when_uninitialized g_split_sam : WtoSplitSamState
+var private @safe_when_uninitialized g_airdef : WtoAirDefState
+var private g_next_sam_sites_at : float = 0.0
+var private @safe_when_uninitialized g_crowd : WtoCrowdSummary
 var private g_last_world_frame : float = -1.0
 var private g_next_cmd_at : float = 0.0
+var private g_next_crowd_at : float = 0.0
 var private g_cmd_dirty : bool = true
 var private g_last_zone_ver : int = -1
 var private @safe_when_uninitialized g_fire_budget : WtoFireBudget
@@ -90,6 +95,8 @@ def private wto_reset_runtime()
   g_fire_budget = WtoFireBudget()
   g_last_world_frame = -1.0
   g_next_cmd_at = 0.0
+  g_next_crowd_at = 0.0
+  g_crowd = WtoCrowdSummary()
   g_cmd_dirty = true
   g_last_zone_ver = -1
   g_next_diag_at = 0.0
@@ -99,6 +106,8 @@ def private wto_reset_runtime()
   wto_navmesh_battle_reset(g_navmesh)
   wto_drive_reset_bots(g_bots)
   wto_split_sam_reset(g_split_sam)
+  g_airdef = WtoAirDefState()
+  g_next_sam_sites_at = 0.0
 
 [es(tag=server, on_event=(EventMissionUnload, EventEntityManagerBeforeClear, EventEcsMissionLoaded))]
 def wto_ai_mission_reset_es(evt : Event)
@@ -178,9 +187,18 @@ def wto_ai_world_tick_es(act : UpdateStageInfoAct)
     g_world.pveMode = g_pve_mode
     print("WTO_AI|RUNTIME_READY|pve={g_pve_mode ? 1 : 0}\n")
   wto_world_refresh(now, wto_trace_is_due(now, g_next_trace_at), g_world)
+  if now >= g_next_crowd_at
+    g_next_crowd_at = now + 0.4
+    wto_crowd_update_all(g_world, g_bots, g_crowd)
   if WTO_AI_LAYER_NAVIGATION
     wto_navmesh_battle_tick(g_world, now, g_navmesh)
     g_lanes.navState = g_navmesh.state
+  // Air defence the ground AI fields itself: deployed-site batteries at the tactics rate, the
+  // deployment and its replacements once a second.
+  if now >= g_next_sam_sites_at
+    g_next_sam_sites_at = now + WTO_AI_TACTICS_TICK_SEC
+    wto_split_sam_tick_sites(g_world, now, g_split_sam)
+  wto_airdef_tick(g_world, now, g_airdef, g_split_sam)
   let zoneChanged = g_world.zoneVersion != g_last_zone_ver
   if zoneChanged
     g_last_zone_ver = g_world.zoneVersion
@@ -191,8 +209,7 @@ def wto_ai_world_tick_es(act : UpdateStageInfoAct)
     wto_commander_update_all(g_world, now, zoneChanged, g_lanes, g_bots)
   if WTO_AI_DIAG_TELEMETRY && now >= g_next_diag_at
     g_next_diag_at = now + WTO_AI_DIAG_INTERVAL_SEC
-    let emptyCrowd = WtoCrowdSummary()
-    wto_diag_log_telemetry(g_world, now, g_bots, emptyCrowd)
+    wto_diag_log_telemetry(g_world, now, g_bots, g_crowd)
     wto_navmesh_log_stats(g_navmesh)
   g_trace_due = wto_trace_tick(g_world, now, g_bots, g_next_trace_at)
   wto_stats_tick(now, g_stats)
@@ -220,7 +237,9 @@ def wto_ai_pipeline_es(act : UpdateStageInfoAct; eid : EntityId; var unit__ref :
   var unit = unit__ref.unit
   if unit == null || !unit.isAlive || unit.isDelayed || unit.isHumanPlayer
     return
-  if wto_split_sam_is_managed_launcher(g_split_sam, eid)
+  // Vehicles the ground AI spawned itself (air-defence units, battery launchers) are mission AI:
+  // they never enter the bot pipeline.
+  if wto_split_sam_is_managed_launcher(g_split_sam, eid) || wto_airdef_is_managed(g_airdef, eid)
     return
   let army = int(unit.army)
   let gm = as_gm(unit)
@@ -237,11 +256,12 @@ def wto_ai_pipeline_es(act : UpdateStageInfoAct; eid : EntityId; var unit__ref :
   if !slot.prepared
     slot.prepared = true
     wto_specs_load(eid, unit__className, unit, gm, slot.spec)
+    wto_fire_prepare_spaa(unit, slot.spec)
   let isSplitSam = WTO_AI_SPLIT_SAM_ENABLED && slot.spec.isSplitSam
   if now >= slot.nextTacticsAt
     slot.nextTacticsAt = now + WTO_AI_TACTICS_TICK_SEC
     if isSplitSam
-      let _sam = wto_split_sam_tick(g_world, unit, now, idx, slot, g_split_sam)
+      let _sam = wto_split_sam_tick(g_world, unit, unit__className, now, idx, slot, g_split_sam)
     else
       if WTO_AI_LAYER_TACTICS || WTO_AI_LAYER_FIRE_CONTROL
         wto_fire_sample_sight(unit, slot.fire)
@@ -269,7 +289,7 @@ def wto_ai_phys_tick_es(act : UpdateStageInfoAct; eid : EntityId; var unit__ref 
   var unit = unit__ref.unit
   if unit == null || !unit.isAlive || unit.isDelayed || unit.isHumanPlayer || vehicle_net_phys.physEdit == null
     return
-  if wto_split_sam_is_managed_launcher(g_split_sam, eid)
+  if wto_split_sam_is_managed_launcher(g_split_sam, eid) || wto_airdef_is_managed(g_airdef, eid)
     return
   let idx = wto_slots_find(g_bots, eid)
   if idx < 0

@@ -13,6 +13,18 @@ require %appGame.wtoai.wto_ai_math_common
 require %appGame.wtoai.wto_ai_order_common
 require %appGame.wtoai.wto_ai_types_common
 require %appGame.wtoai.wto_ai_terrain_common
+require %appGame.wtoai.wto_ai_boundary_common
+require %appGame.wtoai.wto_ai_navquery_common
+
+// Friendly SPAA posts keep at least this spacing so two vehicles are never sent to one spot.
+let public WTO_AI_CMD_SPAA_POST_SPACING_M : float = 40.0
+// En-route watchdog of a SPAA driving to its post: closing in by less than this is no progress.
+// Without progress for this long, while having barely moved and not sitting in a traffic jam,
+// the SPAA switches to another post once and then takes root where it stands.
+let public WTO_AI_CMD_SPAA_PROGRESS_M : float = 5.0
+let public WTO_AI_CMD_SPAA_SETTLE_AFTER_SEC : float = 20.0
+let public WTO_AI_CMD_SPAA_SETTLE_MOVE_M : float = 15.0
+let public WTO_AI_CMD_SPAA_SETTLE_RING_M : float = 12.0
 
 [never_inline]
 def public wto_cmd_is_sniper_candidate(spec : WtoVehicleSpec const&) : bool
@@ -116,41 +128,161 @@ def private wto_cmd_has_open_sky(pos : float3) : bool
   let up = float3(0.0, 1.0, 0.0)
   return !rayhit_normalized(p0, up, 45.0, ETF_ALL, PHYSMAT_INVALID)
 
+// How well the vehicle can be expected to reach a post: 2 = straight drivable line on the
+// navigation mesh, 1 = on the mesh (the path may bend), 0 = off the mesh or no mesh to tell.
+[never_inline]
+def private wto_cmd_spaa_post_reach(start, cand : float3; filter : int) : int
+  var frac = 0.0
+  if wto_navq_raycast(1, filter, start, cand, frac) > 0
+    return 2
+  var snapped = cand
+  return wto_navq_nearest(1, filter, cand, 12.0, snapped) ? 1 : 0
+
+// Squared distance from `cand` to the closest post already held by another friendly SPAA.
+[never_inline]
+def private wto_cmd_spaa_post_gap_sq(army : int; cand : float3; selfIdx : int; bots : WtoBotSlot[64] const&) : float
+  var gapSq = 1.0e12
+  for i in range(WTO_MAX_BOTS)
+    if i == selfIdx || !bots[i].used || bots[i].army != army
+      continue
+    assume other = bots[i].order
+    if other.spaaAnchorValid && other.role == WTO_CMD_SPAA
+      gapSq = min(gapSq, wto_xz_dist_sq(cand, other.spaaAnchorPos))
+  return gapSq
+
+// One sky-clear air-defense post for a single SPAA: five lateral slots on the rear line, ranked by
+// how well this vehicle can reach it, then open sky, then spacing from the posts other friendly
+// SPAAs hold. Candidates inside `avoid` (a post that just failed or drew fire) rank below the rest.
 [never_inline]
 def private wto_cmd_pick_spaa_anchor(world : WtoWorldSnap const&; army : int; eid : EntityId;
-                                     now : float; myPos, frontPt : float3; airActive : bool) : float3
+                                     offsetStep : int; myPos, frontPt : float3; airActive : bool;
+                                     filter, selfIdx : int; bots : WtoBotSlot[64] const&;
+                                     avoidSq : float; avoid : float3) : float3
   let spawnPt = world.teamSpawnValid[army] ? world.teamSpawnCenter[army] : myPos
   let toFront = wto_xz_normalize(frontPt - spawnPt, float3(1.0, 0.0, 0.0))
   let lat = float3(-toFront.z, 0.0, toFront.x)
   let followOff = airActive ? (WTO_AI_CMD_SPAA_FOLLOW_OFFSET_M * 1.15) : WTO_AI_CMD_SPAA_FOLLOW_OFFSET_M
   let base = lerp(spawnPt, frontPt, 0.32) - toFront * (followOff * 0.25)
-  let tickIdx = max(0, int(now / max(5.0, WTO_AI_MACRO_SPAA_RELOCATE_SEC)))
+  let spacingSq = wto_sq(WTO_AI_CMD_SPAA_POST_SPACING_M)
   var picked = myPos
-  var foundOpen = false
+  var pickedKey = -1000000
   for attempt in range(5)
-    let phase = int((uint(eid) + uint(tickIdx) + uint(attempt)) % 5u)
+    let phase = int((uint(eid) + uint(offsetStep) + uint(attempt)) % 5u)
     var cand = wto_clamp_battle_xz(base + lat * (float(phase - 2) * 44.0), world.battleCenter, world.battleRadius, 45.0)
     cand = wto_cmd_clamp_away_enemy_spawn(world, army, cand)
     if !wto_terrain_point_valid(army, cand)
       continue
-    if !foundOpen
-      picked = cand
+    var key = wto_cmd_spaa_post_reach(myPos, cand, filter) * 100
     if wto_cmd_has_open_sky(cand)
+      key += 10
+    if wto_cmd_spaa_post_gap_sq(army, cand, selfIdx, bots) >= spacingSq
+      key += 1
+    if avoidSq > 0.0 && wto_xz_dist_sq(cand, avoid) <= avoidSq
+      key -= 100000
+    if key > pickedKey
       picked = cand
-      foundOpen = true
-      break
+      pickedKey = key
   return picked
+
+// Where a SPAA takes root after failing to reach its post: its own spot, or the closest point of
+// a short ring drivable from where it stands, preferring open sky over navigation-mesh standing.
+[never_inline]
+def private wto_cmd_pick_spaa_settle(army : int; filter : int; myPos : float3) : float3
+  var best = myPos
+  var bestKey = -1000000
+  for k in range(9)
+    var cand = myPos
+    if k > 0
+      let dir = float3(cos(float(k - 1) * 0.7853982), 0.0, sin(float(k - 1) * 0.7853982))
+      cand = float3(myPos.x + dir.x * WTO_AI_CMD_SPAA_SETTLE_RING_M, myPos.y, myPos.z + dir.z * WTO_AI_CMD_SPAA_SETTLE_RING_M)
+      if !wto_boundary_segment_allowed(army, myPos, cand) || wto_terrain_has_cliff_ahead(myPos, dir, WTO_AI_CMD_SPAA_SETTLE_RING_M)
+        continue
+      if wto_terrain_hard_ray(myPos + float3(0.0, 1.15, 0.0), dir, WTO_AI_CMD_SPAA_SETTLE_RING_M) < WTO_AI_CMD_SPAA_SETTLE_RING_M - 0.5
+        continue
+    if !wto_terrain_point_valid(army, cand)
+      continue
+    var groundY = 0.0
+    if !wto_terrain_drivable_y(myPos, cand.x, cand.z, groundY)
+      continue
+    var key = wto_cmd_spaa_post_reach(myPos, cand, filter)
+    if wto_cmd_has_open_sky(cand)
+      key += 10
+    if key > bestKey
+      best = cand
+      bestKey = key
+  return best
+
+[never_inline]
+def private wto_cmd_spaa_watch_reset(now : float; myPos : float3; var ord : WtoTaskOrder&)
+  ord.spaaWatchBestM = sqrt(wto_xz_dist_sq(myPos, ord.spaaAnchorPos))
+  ord.spaaWatchAt = now
+  ord.spaaWatchPos = myPos
+
+// En-route watchdog of a SPAA driving to its post, sampled on every commander pass. Reaching the
+// post zeroes it and re-arms the switch; so does anything but a stalled march (evading, repairing,
+// engaging aircraft, or still closing in).
+[never_inline]
+def private wto_cmd_spaa_watch(world : WtoWorldSnap const&; now : float; myPos, frontPt : float3;
+                               airActive : bool; filter, selfIdx : int; var bots : WtoBotSlot[64]&)
+  assume slot = bots[selfIdx]
+  assume ord = slot.order
+  let distSq = wto_xz_dist_sq(myPos, ord.spaaAnchorPos)
+  let arriveSq = wto_sq(ord.spaaSettleArrive ? WTO_ORDER_SPAA_ARRIVE_M : WTO_ORDER_SPAA_HOLD_RADIUS_M)
+  let marching = (slot.tactics.state == WTO_STATE_MARCH || slot.tactics.state == WTO_STATE_DISPERSE) && !slot.tactics.spaaYieldAir
+  if distSq <= arriveSq
+    ord.spaaSettleArrive = false
+    ord.spaaPostSwitched = false
+    wto_cmd_spaa_watch_reset(now, myPos, ord)
+    return
+  if !marching || sqrt(distSq) < ord.spaaWatchBestM - WTO_AI_CMD_SPAA_PROGRESS_M
+    wto_cmd_spaa_watch_reset(now, myPos, ord)
+    return
+  if (now - ord.spaaWatchAt) < WTO_AI_CMD_SPAA_SETTLE_AFTER_SEC || wto_xz_dist_sq(myPos, ord.spaaWatchPos) >= wto_sq(WTO_AI_CMD_SPAA_SETTLE_MOVE_M) || slot.crowd.clusterAllyCount >= 3
+    return
+  // No way forward. Switch once to another post ranked from where the vehicle stands; if that
+  // was already tried, take root right here instead of pressing the obstacle forever.
+  let failed = ord.spaaAnchorPos
+  var settled = true
+  if !ord.spaaPostSwitched
+    ord.spaaPostSwitched = true
+    let post = wto_cmd_pick_spaa_anchor(world, slot.army, slot.eid, 3, myPos, frontPt, airActive, filter, selfIdx, bots, wto_sq(WTO_AI_CMD_SPAA_POST_SPACING_M), failed)
+    if wto_xz_dist_sq(post, failed) > wto_sq(WTO_AI_CMD_SPAA_POST_SPACING_M)
+      ord.spaaAnchorPos = post
+      settled = false
+      if WTO_AI_DIAG_TELEMETRY
+        print("WTO_AI|SPAA_POST|t={now}|eid={uint(slot.eid)}|army={slot.army}|post={post}|why=switch\n")
+  if settled
+    ord.spaaAnchorPos = ord.spaaSettleArrive ? myPos : wto_cmd_pick_spaa_settle(slot.army, filter, myPos)
+    ord.spaaSettleArrive = true
+    if WTO_AI_DIAG_TELEMETRY
+      print("WTO_AI|SPAA_POST|t={now}|eid={uint(slot.eid)}|army={slot.army}|post={ord.spaaAnchorPos}|why=settle\n")
+  ord.spaaRelocateAt = now + max(15.0, WTO_AI_MACRO_SPAA_RELOCATE_SEC)
+  wto_cmd_spaa_watch_reset(now, myPos, ord)
 
 [never_inline]
 def public wto_cmd_assign_spaa(world : WtoWorldSnap const&; now : float; myPos, frontPt : float3;
-                               airActive : bool; var slot : WtoBotSlot&)
+                               airActive : bool; selfIdx : int; var bots : WtoBotSlot[64]&)
+  assume slot = bots[selfIdx]
   let army = slot.army
   assume ord = slot.order
-  let shotTriggered = slot.fire.lastShotAt > ord.spaaRelocateAt - WTO_AI_MACRO_SPAA_RELOCATE_SEC && (now - slot.fire.lastShotAt) > 3.0
-  if !ord.spaaAnchorValid || now >= ord.spaaRelocateAt || shotTriggered
-    ord.spaaAnchorPos = wto_cmd_pick_spaa_anchor(world, army, slot.eid, now, myPos, frontPt, airActive)
+  let filter = slot.spec.isTracked ? 0 : 1
+  // Pick one sky-clear air-defense post per SPAA and hold it steadily; only shift posts if the
+  // unit takes damage at its current anchor while not actively engaging aircraft.
+  let hitAtPost = ord.spaaAnchorValid && !slot.tactics.spaaYieldAir && slot.perceive.lastDamagedAt > 0.0 && (now - slot.perceive.lastDamagedAt) <= 4.0 && now >= ord.spaaRelocateAt && wto_xz_dist_sq(myPos, ord.spaaAnchorPos) <= 900.0
+  if !ord.spaaAnchorValid || hitAtPost
+    ord.spaaAnchorPos = wto_cmd_pick_spaa_anchor(world, army, slot.eid, hitAtPost ? 2 : 0, myPos, frontPt, airActive, filter, selfIdx, bots, hitAtPost ? wto_sq(WTO_AI_CMD_SPAA_POST_SPACING_M) : 0.0, ord.spaaAnchorPos)
     ord.spaaAnchorValid = true
-    ord.spaaRelocateAt = now + WTO_AI_MACRO_SPAA_RELOCATE_SEC
+    ord.spaaPostSwitched = false
+    ord.spaaSettleArrive = false
+    ord.spaaRelocateAt = now + max(15.0, WTO_AI_MACRO_SPAA_RELOCATE_SEC)
+    wto_cmd_spaa_watch_reset(now, myPos, ord)
+    if WTO_AI_DIAG_TELEMETRY
+      if hitAtPost
+        print("WTO_AI|SPAA_POST|t={now}|eid={uint(slot.eid)}|army={army}|post={ord.spaaAnchorPos}|why=hit\n")
+      else
+        print("WTO_AI|SPAA_POST|t={now}|eid={uint(slot.eid)}|army={army}|post={ord.spaaAnchorPos}|why=assign\n")
+  else
+    wto_cmd_spaa_watch(world, now, myPos, frontPt, airActive, filter, selfIdx, bots)
   ord.role = WTO_CMD_SPAA
   ord.capIndex = -1
   ord.laneId = 0

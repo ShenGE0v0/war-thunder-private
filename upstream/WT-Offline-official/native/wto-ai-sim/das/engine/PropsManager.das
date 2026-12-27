@@ -10,5 +10,11 @@ require strings
 [safe_when_uninitialized]
 struct PropsId
   valid : bool = false
+  spacked : int = -1
   getName : string = ""
   getType : string = ""
+
+def PropsId(packed : int) : PropsId
+  var p : PropsId
+  p.spacked = packed
+  return p

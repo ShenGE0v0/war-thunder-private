@@ -223,6 +223,10 @@ def private wto_bhv_scores(now : float; c : WtoBhvCtx const&; slot : WtoBotSlot 
     s[WTO_BHV_REPOSITION] = WTO_AI_BHV_UNSEEN_SEEK + 0.12 * max(0.0, c.temper)
   if c.holdReason != WTO_HOLD_NONE
     s[WTO_BHV_HOLD] = c.holdReason == WTO_HOLD_AMBUSH ? (WTO_AI_BHV_HOLD + 0.05) : WTO_AI_BHV_HOLD
+  let hardJam = slot.crowd.nearestAllyDistM < 7.0 && abs(slot.drive.lastVFwd) < 1.5
+  let pileup = slot.crowd.nearPersonalCount >= 2 && slot.crowd.nearestAllyDistM < 9.5
+  if c.crowded && !c.saclosGuiding && (!(c.selfDefense && c.hasTarget) || hardJam)
+    s[WTO_BHV_DISPERSE] = (hardJam || pileup) ? 0.84 : WTO_AI_BHV_DISPERSE
   wto_bhv_apply_transit(c, slot, s)
   for i in range(WTO_BHV_COUNT)
     s[i] = clamp(s[i], 0.0, 1.0)
@@ -257,7 +261,8 @@ def public wto_bhv_choose(now : float; c : WtoBhvCtx const&; force : bool; var s
   let emergency = slot.perceive.lastDamagedAt > tac.scoredDamageAt || (c.nearThreat && !tac.scoredNearThreat) || c.aimingCount >= 2
   let urgentHalt = !c.transitBypass && (((c.haltWanted || c.turnWanted) && c.stopRangeOk && now >= tac.shortHaltCooldownUntil && tac.behavior != WTO_BHV_HALT && tac.behavior != WTO_BHV_COVER) || (c.saclosGuiding && tac.behavior != WTO_BHV_HALT))
   let urgentLof = !c.transitBypass && c.clearLofActive && tac.behavior != WTO_BHV_REPOSITION
-  let due = force || emergency || urgentHalt || urgentLof || now >= tac.nextScoreAt || c.hasTarget != tac.scoredHasTarget || slot.fire.reloading != tac.scoredReloading || c.peekingOut || (transitSwitch && tac.behavior != WTO_BHV_ADVANCE)
+  let urgentDisperse = c.crowded && slot.crowd.nearestAllyDistM < 7.0 && abs(slot.drive.lastVFwd) < 1.5 && tac.behavior != WTO_BHV_DISPERSE
+  let due = force || emergency || urgentHalt || urgentLof || urgentDisperse || now >= tac.nextScoreAt || c.hasTarget != tac.scoredHasTarget || slot.fire.reloading != tac.scoredReloading || c.peekingOut || (transitSwitch && tac.behavior != WTO_BHV_ADVANCE)
   if !due
     return
   tac.nextScoreAt = now + WTO_AI_BHV_SCORE_SEC
@@ -277,7 +282,7 @@ def public wto_bhv_choose(now : float; c : WtoBhvCtx const&; force : bool; var s
   if best == cur || bestScore <= 0.0
     return
   let held = (now - tac.behaviorSince) < wto_bhv_hold_sec(cur)
-  let urgentSwitch = (urgentHalt && best == WTO_BHV_HALT) || (urgentLof && best == WTO_BHV_REPOSITION) || (transitSwitch && best == WTO_BHV_ADVANCE)
+  let urgentSwitch = (urgentHalt && best == WTO_BHV_HALT) || (urgentLof && best == WTO_BHV_REPOSITION) || (urgentDisperse && best == WTO_BHV_DISPERSE) || (transitSwitch && best == WTO_BHV_ADVANCE)
   if !force && !urgentSwitch && curScore > 0.0 && held && !emergency && bestScore < curScore + WTO_AI_BHV_SWITCH_MARGIN
     return
   if WTO_AI_DIAG_TELEMETRY

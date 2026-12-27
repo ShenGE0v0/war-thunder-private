@@ -255,7 +255,7 @@ def private wto_cmd_assign_army(world : WtoWorldSnap const&; army : int; now : f
   wto_lanes_cap_posture(world, army, pCap, now, lanes, postOff, postBias)
   let frontPt = wto_cmd_clamp_away_enemy_spawn(world, army, world.caps[pCap].center + wto_lanes_enemy_dir(world, army, pCap) * (postOff * 0.5))
   for si in range(spaaCount)
-    wto_cmd_assign_spaa(world, now, spaaPos[si], frontPt, lanes.enemyAirActive[army], bots[spaaIdx[si]])
+    wto_cmd_assign_spaa(world, now, spaaPos[si], frontPt, lanes.enemyAirActive[army], spaaIdx[si], bots)
 
 [never_inline]
 def public wto_commander_update_all(world : WtoWorldSnap const&; now : float;

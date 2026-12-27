@@ -18,6 +18,9 @@ export interface TankShellChoice {
   /** Estimated normal penetration at 500 m (mm) for deterministic ranking. */
   readonly pen500Mm: number;
   readonly guided: boolean;
+  /** Rounds per belt/pack in wpcost.blk (`ammoCount`); omitted when 1. */
+  readonly ammoCount?: number;
+  /** Max packs/belts allowed per spawn in wpcost.blk (`maxToRespawn`). */
   readonly maxToRespawn?: number;
   /** Transitive prerequisite modifications needed to unlock this shell. */
   readonly requires: readonly string[];
@@ -65,7 +68,7 @@ interface WeaponBulletMeta {
 
 export const tankBotAmmo: Dataset<TankBotAmmoData> = {
   id: 'tank-bot-ammo',
-  version: 4,
+  version: 6,
   extract(source: DatasetSource): TankBotAmmoData {
     const globalMods = readGlobalModInfo(source.readBlk('char.vromfs.bin', MODIFICATIONS_CONFIG));
     const wpcost = source.readBlk('char.vromfs.bin', VEHICLE_ECONOMY);
@@ -261,11 +264,13 @@ function collectSelectableShells(
       ?? mod.name;
     const meta = weaponMeta.sets.get(setName);
     if (!meta) continue;
-    const maxToRespawn = numberField(mod, 'maxToRespawn') ?? 0;
+    const ammoCount = Math.max(1, Math.trunc(numberField(mod, 'ammoCount') ?? 1));
+    const maxToRespawn = Math.trunc(numberField(mod, 'maxToRespawn') ?? 0);
     out.push({
       modName: mod.name,
       ...meta,
-      ...(maxToRespawn > 0 && { maxToRespawn: Math.trunc(maxToRespawn) }),
+      ...(ammoCount > 1 && { ammoCount }),
+      ...(maxToRespawn > 0 && { maxToRespawn }),
       requires: collectTransitiveReqs(mod.name, reqMap, globalMods),
     });
   }

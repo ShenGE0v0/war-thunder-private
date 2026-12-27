@@ -6,6 +6,8 @@ module ecs shared public
 
 typedef EntityId = uint
 typedef EidList = array<EntityId>
+typedef IntList = array<int>
+typedef StringList = array<string>
 
 let INVALID_ENTITY_ID : EntityId = 0u
 
@@ -22,6 +24,16 @@ def createEntity(tmpl : string; blk : block<(var init : ComponentsInitializer) :
 
 def using(blk : block<(var list : EidList) : void>)
   var list : EidList
+  invoke(blk, list)
+  delete list
+
+def using(blk : block<(var list : StringList) : void>)
+  var list : StringList
+  invoke(blk, list)
+  delete list
+
+def using(blk : block<(var list : IntList) : void>)
+  var list : IntList
   invoke(blk, list)
   delete list
 

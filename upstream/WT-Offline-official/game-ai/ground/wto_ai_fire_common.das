@@ -31,7 +31,29 @@ require %appGame.wtoai.wto_ai_fire_aux_common
 require %appGame.wtoai.wto_ai_fire_atgm_common
 require %appGame.wtoai.wto_ai_primary_weapon_common
 
-// SPAA vs aircraft only delegates to stock air-target fire control (never ground targets).
+// Prepares standalone SPAA/SAM units once on spawn: unfold search radar immediately, bypass the
+// flaky radar-bitmask visibility gate, and lower missile aimMinDist (e.g. FM-3000 2000 m,
+// 9M331 1500 m) while preserving native autocannon ranges on gun+SAM hybrids.
+[never_inline]
+def public wto_fire_prepare_spaa(var unit : Unit?; spec : WtoVehicleSpec const&)
+  if unit == null || spec.isSplitSam || spec.role != WTO_ROLE_SPAA
+    return
+  var gm = as_gm(unit)
+  if gm == null
+    return
+  *gm |> set_search_radar_enabled(true)
+  *gm |> set_check_visibility_target(false)
+  *gm |> set_ignore_stop_for_fire(true)
+  if length_sq(unit.vel) <= 2.25
+    *unit |> changeSensorPowerModeByCond(false)
+  if spec.hasAtgm || spec.isPureLauncher
+    let maxR = max(spec.maxWeaponRangeM, WTO_AI_SPLIT_SAM_MAX_RANGE_M)
+    *gm |> set_gun_properties_from_mission(int(WeaponTriggerGroups.TRIGGER_GROUP_SPECIAL_GUN), false, maxR, 400.0, maxR, -1.0, -1.0)
+    if spec.isPureLauncher || !spec.isAutocannon
+      *gm |> set_gun_properties_from_mission(int(WeaponTriggerGroups.TRIGGER_GROUP_PRIMARY), false, maxR, 400.0, maxR, -1.0, -1.0)
+
+// SPAA vs aircraft delegates to stock fire_at_will air-target fire control (never attack_target,
+// which only fires at mission-assigned target lists in aces.exe).
 [never_inline]
 def private wto_yield_air_fire(var unit : Unit?; var slot : WtoBotSlot&)
   wto_set_hull_aim(unit, "", false, 0.0, 0.0, unit.unitTm[0], slot)
@@ -40,9 +62,12 @@ def private wto_yield_air_fire(var unit : Unit?; var slot : WtoBotSlot&)
   wto_trig_set_target(INVALID_ENTITY_ID, slot.trigger)
   var gm = as_gm(unit)
   if gm != null
-    *gm |> set_check_visibility_target(true)
+    *gm |> set_search_radar_enabled(true)
+    *gm |> set_check_visibility_target(false)
     *gm |> set_ignore_stop_for_fire(true)
-  set_unit_attack_type(unit, "attack_target")
+  if length_sq(unit.vel) <= 2.25
+    *unit |> changeSensorPowerModeByCond(false)
+  set_unit_attack_type(unit, "fire_at_will")
 
 [never_inline]
 def private wto_fire_refresh_primary(world : WtoWorldSnap const&; var unit : Unit?; now : float; var slot : WtoBotSlot&)

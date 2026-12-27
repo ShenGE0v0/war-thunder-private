@@ -90,7 +90,6 @@ struct public WtoVehicleSpec
   primaryCartridge : int = 0
   // Split air-defence master vehicle metadata (from unit blk supportPlanes[isSlave=yes]).
   isSplitSam : bool = false
-  splitSamSlaveClass : string = ""
   splitSamSlaveCount : int = 0
   splitSamDeploySec : float = 3.0
 

@@ -39,6 +39,9 @@ def set_check_visibility_target(var gm : IGroundModel&; enable : bool)
 def set_ignore_stop_for_fire(var gm : IGroundModel&; enable : bool)
   pass
 
+def set_search_radar_enabled(var gm : IGroundModel&; enable : bool)
+  gm.useSearchRadar = enable
+
 def set_gun_properties_from_mission(var gm : IGroundModel&; group : int; reset : bool;
                                     aimMaxDist, aimMinDist, attackMaxDist, attackMinHeight, attackMaxHeight : float)
   pass

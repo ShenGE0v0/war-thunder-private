@@ -49,16 +49,14 @@ def private wto_sync_active_shell(gun : WTGun const?; spec : WtoVehicleSpec cons
 
 [never_inline]
 def private wto_select_next_shell(var gun : WTGun?; spec : WtoVehicleSpec const&; wantSoft : bool; fc : WtoFireState const&)
-  if gun == null || spec.isAutocannon
-    return
-  // Ground targets keep the shell the spawn loadout selected (APFSDS for tanks).
-  // The old auto-selection could overwrite that with a soft HEAT/HE round.
-  if !wantSoft
+  if gun == null || (spec.isAutocannon && !spec.hasApfsds)
     return
   let setCount = length(gun.properties.bulletSets)
   if setCount < 2
     return
   var bestSoft = -1
+  var bestApfsds = -1
+  var bestApfsdsPen = -1.0
   var bestMissile = -1
   var bestArmor = -1
   var bestArmorPen = -1.0
@@ -78,6 +76,9 @@ def private wto_select_next_shell(var gun : WTGun?; spec : WtoVehicleSpec const&
     for si in range(spec.shellCount)
       if spec.shells[si].nameHash != h
         continue
+      if spec.shells[si].isApfsds && spec.shells[si].penMm > bestApfsdsPen
+        bestApfsds = bsIdx
+        bestApfsdsPen = spec.shells[si].penMm
       if spec.shells[si].guidance != WTO_GUIDANCE_NONE && bestMissile < 0
         bestMissile = bsIdx
       if spec.shells[si].isSoftShell && bestSoft < 0
@@ -87,10 +88,8 @@ def private wto_select_next_shell(var gun : WTGun?; spec : WtoVehicleSpec const&
         bestArmor = bsIdx
         bestArmorPen = armorScore
       break
-  let conventional = wantSoft ? (bestSoft >= 0 ? bestSoft : bestArmor) : (bestArmor >= 0 ? bestArmor : firstAvail)
-  var wantIdx = bestMissile >= 0 ? bestMissile : conventional
-  if wantIdx < 0
-    wantIdx = firstAvail
+  // High-tier ground AI defaults to highest-pen APFSDS ("steel dart") over ATGM, HEAT-FS, APDS, and HE.
+  let wantIdx = wantSoft ? (bestSoft >= 0 ? bestSoft : (bestApfsds >= 0 ? bestApfsds : (bestArmor >= 0 ? bestArmor : firstAvail))) : (bestApfsds >= 0 ? bestApfsds : (bestMissile >= 0 ? bestMissile : (bestArmor >= 0 ? bestArmor : firstAvail)))
   if wantIdx >= 0 && int(gun.selectedBulletType) != wantIdx
     gun.selectedBulletType = uint8(wantIdx)
 

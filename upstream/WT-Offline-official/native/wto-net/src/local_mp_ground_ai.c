@@ -16,11 +16,13 @@
 #define NAV_ACTION "wtoNav"
 #define ATGM_LOCK_ACTION "wtoAtgmLock"
 #define AIM_ACTION "wtoGroundAiAim"
+#define AIR_DEF_PLAN_ACTION "wtoAirDefPlan"
 
 typedef void (__fastcall *MissionActionFn)(const char *name, const void *blk);
 typedef uint8_t *(__fastcall *AsGroundModelFn)(uint8_t *unit);
 typedef uint8_t (__fastcall *DriveToPosUpdateFn)(void *node, void *agent, float dt);
 typedef void (__fastcall *GroundAiBlkSetIntFn)(void *blk, const char *name, const int32_t *value);
+typedef void (__fastcall *GroundAiBlkSetStrFn)(void *blk, const char *name, const char *value);
 typedef void (__fastcall *GroundAiBlkToOwnedFn)(void *blk);
 
 static MissionActionFn orig_mission_action;
@@ -137,6 +139,44 @@ static void write_pve_mode_flag(void *blk)
         pve = (flag != NULL && strcmp(flag, "1") == 0) ? 1 : 0;
     }
     write_int_reply(blk, "pveMode", pve);
+}
+
+static void write_str_reply(void *blk, const char *name, const char *value)
+{
+    if (blk != NULL && g_lmp.blk_set_str != NULL && value != NULL)
+        ((GroundAiBlkSetStrFn)g_lmp.blk_set_str)(blk, name, value);
+}
+
+/* Integer param of the customBots block, which the server writes as text. */
+static int32_t custom_bots_int(const uint8_t *bots, const char *name, int32_t fallback)
+{
+    const char *text = g_lmp_datablock_get_str(bots, name, "");
+    char *end;
+    long value;
+
+    if (text == NULL || text[0] == '\0')
+        return fallback;
+    value = strtol(text, &end, 10);
+    return *end == '\0' && value >= 0 && value <= INT32_MAX ? (int32_t)value : fallback;
+}
+
+/*
+ * The server's air-defence plan (customBots wtoAirDef*): which vehicles each team fields and how
+ * many units open the battle with. The ground AI script spawns them as mission AI; only this
+ * module can read MissionSettings, so the plan is handed over on request.
+ */
+static void write_air_def_plan(void *blk)
+{
+    const uint8_t *bots;
+
+    if (blk == NULL || g_local_mp_mission_settings == NULL || g_lmp_datablock_get_str == NULL)
+        return;
+    bots = g_local_mp_mission_settings + LMP_MIS_OFF_CUSTOM_BOTS;
+    write_str_reply(blk, "namesA", g_lmp_datablock_get_str(bots, "wtoAirDefNamesA", ""));
+    write_str_reply(blk, "namesB", g_lmp_datablock_get_str(bots, "wtoAirDefNamesB", ""));
+    write_int_reply(blk, "countA", custom_bots_int(bots, "wtoAirDefCountA", 0));
+    write_int_reply(blk, "countB", custom_bots_int(bots, "wtoAirDefCountB", 0));
+    write_int_reply(blk, "ticketCost", custom_bots_int(bots, "wtoAirDefTicketCost", 0));
 }
 
 /* Maps WeaponTriggerGroups to WeaponController::guidanceLocks slot index (0..5). */
@@ -309,6 +349,10 @@ static void __fastcall hook_mission_action(const char *name, const void *blk)
     }
     if (name != NULL && strcmp(name, ATGM_LOCK_ACTION) == 0) {
         handle_atgm_lock((void *)blk);
+        return;
+    }
+    if (name != NULL && strcmp(name, AIR_DEF_PLAN_ACTION) == 0) {
+        write_air_def_plan((void *)blk);
         return;
     }
     if (name == NULL || strcmp(name, DRIVE_CONTROL_ACTION) != 0) {

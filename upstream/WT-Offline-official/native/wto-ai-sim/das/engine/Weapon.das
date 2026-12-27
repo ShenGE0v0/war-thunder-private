@@ -16,12 +16,21 @@ enum WeaponTriggerGroups
   TRIGGER_GROUP_MACHINE_GUN
 
 [safe_when_uninitialized]
+struct BaseShellProperties
+  shellPropsId : PropsId
+
+[safe_when_uninitialized]
+struct BulletProperties
+  getName : string = ""
+  getType : string = ""
+
+[safe_when_uninitialized]
 struct WTBulletSet
   bulletsCartridge : int = 0
   initialBulletsCount : int = 0
   bulletsCount : int = 0
   bulletsBorn : int = 0
-  bullet : array<PropsId?>
+  bullet : array<BulletProperties?>
   modificationId : int = 0
 
 [safe_when_uninitialized]
@@ -41,6 +50,7 @@ struct WTGun
 [safe_when_uninitialized]
 struct WeaponProps
   launcher : bool = false
+  shellProps : BaseShellProperties? = null
 
 [safe_when_uninitialized]
 struct Weapon
@@ -72,9 +82,6 @@ struct WeaponSystem
   Weapons : WeaponsHolder
   turret : array<WTTurret>
 
-def foreach_primary_gun(weapons : WeaponsHolder; blk : block<(var weapon : Weapon?) : void>)
-  pass
-
 def get_weapon(weapons : WeaponsHolder; triggerNo, weaponIndex : int) : Weapon?
   return null
 
@@ -87,9 +94,6 @@ def get_weapons_by_trigger_group(weapons : WeaponsHolder; group : WeaponTriggerG
 
 def as_gun(weapon) : WTGun?
   return null
-
-def weapon_calcShootTm(weapon; unitTm : float3x4 const&; var outTm : float3x4&)
-  outTm = unitTm
 
 def updateWeaponAnims(var ws : WeaponSystem&; frameTime, dtStep : float; var pos : float3&)
   pass

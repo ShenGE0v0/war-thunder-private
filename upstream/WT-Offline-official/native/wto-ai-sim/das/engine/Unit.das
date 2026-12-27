@@ -12,7 +12,6 @@ require CollRes
 require dm
 
 // Stowage lists the runtime's ammo-sample handler declares (AmmoStowage addresses them).
-typedef IntList = array<int>
 typedef UInt32List = array<uint>
 typedef IPoint2List = array<int2>
 typedef IPoint4List = array<int4>
@@ -59,6 +58,10 @@ def set_unit_attack_type(unit : Unit?; attackType : string)
   pass
 
 def changeSensorPowerModeByCond(var unit : Unit&; powerOff : bool)
+  pass
+
+// Stock unit_spawn_and_route.das puts a freshly created unit on its spawn point with it.
+def teleportToPos(var unit : Unit&; snap : bool; pos : float3)
   pass
 
 def unit_single_shot(unit : Unit?; group : int)

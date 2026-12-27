@@ -5,8 +5,8 @@
  * `BotSystem` (`aces.exe` `0x11af3f0`) reads `MissionSettings.customBots` using bare country
  * names (`"usa"`, `"germany"`, ...) and three sub-blocks: `allowedTanks` (`tank`),
  * `allowedAircrafts` (`aircraft`), and `allowedShips` (`ship`). The selected tank pool also keeps
- * its `exp_SPAA` vehicle names in `spaaTanks`, serialized as the custom `wtoBotSpaa` string for
- * the native last-respawn selector.
+ * its `exp_SPAA` vehicle names in `spaaTanks`: the custom `wtoBotSpaa` string for the native
+ * last-respawn selector, or the candidates of the script-deployed air defence.
  */
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { GameModeDeclaration, ModeDifficulty, UnitClass } from '../game-modes/catalogue/game-mode-declaration.ts';
@@ -15,6 +15,15 @@ import type { BotAircraftLoadout } from './bot-aircraft-loadouts.ts';
 import type { BotTankLoadout } from './bot-tank-loadouts.ts';
 
 const COUNTRY_PREFIX = 'country_';
+
+/** Modern air-defence systems start at mrank 34; lower ranks are Cold War / older SPAAs. */
+export const MODERN_AIR_DEFENCE_MIN_MRANK = 34;
+/** Top-tier Ground RB battles use the modern-only air-defence pool and the enemy guarantee. */
+export const TOP_TIER_AIR_DEFENCE_MIN_MRANK = 37;
+
+export function isTopTierAirDefenceBattle(playerMrank: number): boolean {
+  return playerMrank >= TOP_TIER_AIR_DEFENCE_MIN_MRANK;
+}
 
 export interface CraftRankEntry {
   readonly unitClass: UnitClass | undefined;
@@ -31,8 +40,17 @@ export interface BotPoolEntry {
 
 export interface CustomBotsPool {
   readonly tanks: readonly BotPoolEntry[];
-  /** `exp_SPAA` names from `tanks`, in pool order; the custom `wtoBotSpaa` list. */
+  /**
+   * `exp_SPAA` names of the tank pool, in pool order. For bots these feed the custom `wtoBotSpaa`
+   * list of the native last-respawn selector; with script-deployed air defence they are the
+   * candidates the in-game script fields as mission AI instead, and bots get none.
+   */
   readonly spaaTanks: readonly string[];
+  /**
+   * The same air-defence candidates with the country (and pool weight) they were drawn under;
+   * the script plan shuffles each country's own list and needs the country of every candidate.
+   */
+  readonly spaaPool: readonly BotPoolEntry[];
   readonly aircrafts: readonly BotPoolEntry[];
   readonly ships: readonly BotPoolEntry[];
   /** Infantry squads, filled only by a server mod script (config/bots.blk has no human list). */
@@ -93,6 +111,29 @@ export function vehicleMrank(vehicle: CatalogueVehicle, difficulty: ModeDifficul
 }
 
 /**
+ * Countries fielding at least one modern split-SAM radar master (mrank >= 34). Used to guarantee
+ * the enemy side of a top-tier Ground RB battle has a battery candidate. Slave launchers are
+ * excluded via the catalogue's `parts` references.
+ */
+export function modernSplitSamCountries(
+  vehicles: readonly CatalogueVehicle[],
+  difficulty: ModeDifficulty,
+  requiredClass: UnitClass,
+): Set<string> {
+  const slavePartNames = new Set(vehicles.flatMap((vehicle) => vehicle.parts));
+  const countries = new Set<string>();
+  for (const vehicle of vehicles) {
+    if (!(vehicle.inTechTree && !vehicle.onlyShownWhenOwned && !vehicle.premiumPack && !vehicle.gift
+      && !vehicle.event && vehicle.researchType === undefined && vehicle.unitClass === 'exp_SPAA'
+      && vehicle.parts.length > 0 && !slavePartNames.has(vehicle.name))) continue;
+    if (vehicleMrank(vehicle, difficulty, requiredClass) >= MODERN_AIR_DEFENCE_MIN_MRANK) {
+      countries.add(stripCountryPrefix(vehicle.country));
+    }
+  }
+  return countries;
+}
+
+/**
  * Maximum `mrank` among crafts allowed in the mode (`calcranks.nut` `filterCrafts` +
  * `specialShipsFilter`: in naval modes, aircraft above `maxShipMrank + 1` are ignored).
  */
@@ -145,6 +186,11 @@ function lineupVehicleMrank(
 
 /**
  * Without `tankWeights` every pool entry keeps the stock weight of 1.
+ *
+ * `scriptAirDefence` hands the air-defence vehicles to the in-game script: a bot is a human's
+ * vehicle without a human, and the engine never runs a player slot's sensors or AI fire control,
+ * so a SPAA bot can neither radiate nor launch. The script fields the same candidates as mission
+ * AI instead, and `tanks` keeps no `exp_SPAA` of its own.
  */
 export function selectCustomBots(
   vehicles: readonly CatalogueVehicle[],
@@ -154,28 +200,79 @@ export function selectCustomBots(
   tankLoadouts?: ReadonlyMap<string, BotTankLoadout>,
   supportVehicles?: ReadonlySet<string>,
   includeSplitSamMasters = true,
+  scriptAirDefence = false,
 ): CustomBotsPool {
   const allowed = new Set(query.allowedClasses);
   const orderedCountries = [...new Set(query.countries.map((c) => (c.startsWith(COUNTRY_PREFIX) ? c : `${COUNTRY_PREFIX}${c}`)))];
   const aircrafts = allowed.has('aircraft') ? pickCategoryPool(vehicles, orderedCountries, 'aircraft', query) : [];
   const rawTanks = allowed.has('tank')
-    ? pickCategoryPool(vehicles, orderedCountries, 'tank', query, tankWeights, supportVehicles, includeSplitSamMasters)
+    ? pickCategoryPool(vehicles, orderedCountries, 'tank', query, tankWeights, supportVehicles, includeSplitSamMasters, scriptAirDefence)
     : [];
   const tanks = tankLoadouts ? rawTanks.map((entry) => {
     const tankLoadout = tankLoadouts.get(entry.name);
     return tankLoadout === undefined ? entry : { ...entry, tankLoadout };
   }) : rawTanks;
   const spaaNames = new Set(vehicles.filter((vehicle) => vehicle.unitClass === 'exp_SPAA').map((vehicle) => vehicle.name));
-  const spaaTanks = tanks.filter((entry) => spaaNames.has(entry.name)).map((entry) => entry.name);
+  // With script-deployed air defence: top-tier battles draw every modern (mrank >= 34) SPAA of
+  // the battle countries, so top-tier SPAAs below the narrow +-3 window still fill the teams and
+  // no Cold War vehicle enters; other battles keep the same BR window, countries and order.
+  const spaaSource = scriptAirDefence && allowed.has('tank')
+    ? pickScriptAirDefenceSource(vehicles, orderedCountries, query, tankWeights, supportVehicles, includeSplitSamMasters)
+    : tanks;
+  const spaaPool = spaaSource.filter((entry) => spaaNames.has(entry.name));
+  const spaaTanks = spaaPool.map((entry) => entry.name);
   return {
     tanks,
     spaaTanks,
+    spaaPool,
     aircrafts: query.requiredClass === 'aircraft' && aircraftLoadouts ? aircrafts.map((entry) => {
       const aircraftLoadout = aircraftLoadouts.get(entry.name);
       return aircraftLoadout === undefined ? entry : { ...entry, aircraftLoadout };
     }) : aircrafts,
     ships: allowed.has('ship') ? pickCategoryPool(vehicles, orderedCountries, 'ship', query) : [],
   };
+}
+
+function pickScriptAirDefenceSource(
+  vehicles: readonly CatalogueVehicle[],
+  orderedCountries: readonly string[],
+  query: BotPoolQuery,
+  tankWeights: TankLineupWeights | undefined,
+  supportVehicles: ReadonlySet<string> | undefined,
+  includeSplitSamMasters: boolean,
+): BotPoolEntry[] {
+  if (isTopTierAirDefenceBattle(query.centerMrank)) {
+    const modern = pickModernAirDefenceSource(vehicles, orderedCountries, query, includeSplitSamMasters);
+    if (modern.length > 0) return modern;
+  }
+  return pickCategoryPool(vehicles, orderedCountries, 'tank', query, tankWeights, supportVehicles, includeSplitSamMasters, false);
+}
+
+/** Every modern standalone SPAA / split-SAM radar master of the battle countries, by closeness. */
+function pickModernAirDefenceSource(
+  vehicles: readonly CatalogueVehicle[],
+  orderedCountries: readonly string[],
+  query: BotPoolQuery,
+  includeSplitSamMasters: boolean,
+): BotPoolEntry[] {
+  const countrySet = new Set(orderedCountries);
+  const slavePartNames = new Set(vehicles.flatMap((vehicle) => vehicle.parts));
+  const eligible = vehicles.filter((vehicle) => {
+    if (!(vehicle.inTechTree && !vehicle.onlyShownWhenOwned && !vehicle.premiumPack && !vehicle.gift
+      && !vehicle.event && vehicle.researchType === undefined && countrySet.has(vehicle.country)
+      && vehicle.unitClass === 'exp_SPAA')) return false;
+    if (slavePartNames.has(vehicle.name)) return false;
+    if (vehicle.parts.length > 0 && !includeSplitSamMasters) return false;
+    const mrank = vehicleMrank(vehicle, query.difficulty, query.requiredClass);
+    return mrank >= MODERN_AIR_DEFENCE_MIN_MRANK && mrank <= query.maxMrank;
+  });
+  if (eligible.length === 0) return [];
+  const sorted = [...eligible].sort((a, b) => {
+    const distA = Math.abs(vehicleMrank(a, query.difficulty, query.requiredClass) - query.centerMrank);
+    const distB = Math.abs(vehicleMrank(b, query.difficulty, query.requiredClass) - query.centerMrank);
+    return distA !== distB ? distA - distB : a.name.localeCompare(b.name);
+  });
+  return roundRobinByCountry(sorted, orderedCountries, eligible.length, () => 1);
 }
 
 function pickCategoryPool(
@@ -186,6 +283,7 @@ function pickCategoryPool(
   tankWeights?: TankLineupWeights,
   supportVehicles?: ReadonlySet<string>,
   includeSplitSamMasters = true,
+  withoutSpaa = false,
 ): BotPoolEntry[] {
   const countrySet = new Set(orderedCountries);
   const slavePartNames = new Set(vehicles.flatMap((vehicle) => vehicle.parts));
@@ -199,8 +297,9 @@ function pickCategoryPool(
   };
   for (const vehicle of vehicles) {
     if (!(vehicle.inTechTree && !vehicle.onlyShownWhenOwned && !vehicle.premiumPack && !vehicle.gift && !vehicle.event
-      && vehicle.researchType === undefined && countrySet.has(vehicle.country)
-      && unitClassOfExpClass(vehicle.unitClass) === category)) continue;
+    && vehicle.researchType === undefined && countrySet.has(vehicle.country)
+    && unitClassOfExpClass(vehicle.unitClass) === category)) continue;
+    if (withoutSpaa && vehicle.unitClass === 'exp_SPAA') continue;
     if (slavePartNames.has(vehicle.name)) continue;
     if (vehicle.parts.length === 0) {
       add(vehicle);

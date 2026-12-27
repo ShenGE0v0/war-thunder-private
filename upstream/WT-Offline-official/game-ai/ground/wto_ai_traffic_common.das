@@ -15,6 +15,9 @@ require %appGame.wtoai.wto_ai_types_common
 require %appGame.wtoai.wto_ai_nav_types_common
 require %appGame.wtoai.wto_ai_navquery_common
 require %appGame.wtoai.wto_ai_navmesh_common
+require %appGame.wtoai.wto_ai_terrain_common
+require %appGame.wtoai.wto_ai_boundary_common
+require %appGame.wtoai.wto_ai_world_common
 
 require %appGame.wtoai.wto_ai_traffic_geometry_common
 require %appGame.wtoai.wto_ai_math_common
@@ -82,7 +85,8 @@ def private wto_traffic_moving(world : WtoWorldSnap const&; myPos, dir : float3;
     let ahead = dot(flatVel, dir)
     if ahead > 0.7 * speed
       if wto_traffic_in_lane(body, slot.spec, lookM)
-        let room = max(0.0, wto_traffic_gap(body, slot.spec) - WTO_AI_PF_BUMPER_STOP_M)
+        let followStop = ahead < 4.5 ? max(WTO_AI_PF_BUMPER_STOP_M + 2.5, 4.0) : WTO_AI_PF_BUMPER_STOP_M
+        let room = max(0.0, wto_traffic_gap(body, slot.spec) - followStop)
         slot.nav.avoidSpeedCap = min(slot.nav.avoidSpeedCap, ahead + sqrt(2.0 * WTO_AI_PF_BRAKE_DECEL * room))
       continue
     if body.along > 0.0 && body.along < nearest && wto_traffic_meets(dir, speedMps, body, slot.spec)
@@ -91,21 +95,43 @@ def private wto_traffic_moving(world : WtoWorldSnap const&; myPos, dir : float3;
       oncoming = body
   return nearest < 99990.0
 
-// Side room for the hull: the mesh must allow the straight line to the passing point.
+// Side room for the hull: boundary, occupied destination check, mesh raycast or fallback terrain/wall rays.
 [never_inline]
 def private wto_traffic_room(world : WtoWorldSnap const&; navState : int; fromPos, toPos : float3; slot : WtoBotSlot const&) : bool
+  if !wto_boundary_segment_allowed(slot.army, fromPos, toPos)
+    return false
   let delta = toPos - fromPos
   let dist = wto_xz_len(delta)
   if dist <= 0.1
     return true
+  for i in range(world.unitCount)
+    assume u = world.units[i]
+    if !u.isAlive || !u.isGround || u.eid == slot.eid
+      continue
+    let minSep = slot.spec.halfWid + u.halfWid + WTO_AI_PF_PASS_MARGIN_M
+    if wto_xz_dist_sq(toPos, u.pos) < wto_sq(minSep)
+      return false
   let dir = wto_xz_normalize(delta, float3(1.0, 0.0, 0.0))
   var body = WtoTrafficBody()
   if wto_traffic_find_standing(world, fromPos, dir, dist, slot, body)
     return false
-  if navState != WTO_NAVMESH_LOADED || slot.route.tier < 0
-    return true
-  var frac = 0.0
-  return wto_navq_raycast(slot.route.tier, slot.route.filter, fromPos, toPos, frac) != 0
+  if navState == WTO_NAVMESH_LOADED && slot.route.tier >= 0
+    var frac = 0.0
+    return wto_navq_raycast(slot.route.tier, slot.route.filter, fromPos, toPos, frac) != 0
+  var destY = fromPos.y
+  if !wto_terrain_drivable_y(fromPos, toPos.x, toPos.z, destY)
+    return false
+  if wto_terrain_has_cliff_ahead(fromPos, dir, min(dist, 18.0))
+    return false
+  let left = float3(-dir.z, 0.0, dir.x)
+  let side = max(0.4, slot.spec.halfWid - 0.15)
+  let rayBase = fromPos + float3(0.0, 1.0, 0.0)
+  let minClear = max(0.5, dist - 0.3)
+  if wto_terrain_hard_ray(rayBase + left * side, dir, dist) < minClear
+    return false
+  if wto_terrain_hard_ray(rayBase - left * side, dir, dist) < minClear
+    return false
+  return true
 
 // A stationary obstruction must be passed in two legs: get to its side before the near end,
 // then drive past its far end. Keeping those points prevents a premature return to the path.
@@ -163,9 +189,10 @@ def private wto_traffic_follow_pass(now : float; myPos, routeDir : float3; var s
 // No way past: stop short; after blockWaitSec block the body's place for path searches (they go
 // around it, crossing only when there is no other way) and plan again.
 [never_inline]
-def private wto_traffic_blocked(navState : int; now : float; body : WtoTrafficBody const&; var slot : WtoBotSlot&)
+def private wto_traffic_blocked(var world : WtoWorldSnap&; navState : int; now : float; body : WtoTrafficBody const&; var slot : WtoBotSlot&)
   assume nav = slot.nav
-  nav.avoidSpeedCap = min(nav.avoidSpeedCap, max(0.0, wto_traffic_gap(body, slot.spec) - WTO_AI_PF_CONTACT_GAP_M))
+  let standOff = max(WTO_AI_PF_BUMPER_STOP_M + 2.5, 4.0)
+  nav.avoidSpeedCap = min(nav.avoidSpeedCap, max(0.0, wto_traffic_gap(body, slot.spec) - standOff))
   if nav.blockedSince < -50.0
     nav.blockedSince = now
     return
@@ -173,6 +200,7 @@ def private wto_traffic_blocked(navState : int; now : float; body : WtoTrafficBo
     return
   nav.blockedSince = -100.0
   nav.blockEvents++
+  wto_world_record_jam(world, body.pos, now)
   if navState == WTO_NAVMESH_LOADED
     wto_navq_add_dynamic(body.pos, wto_traffic_need(body, slot.spec), WTO_AI_PF_BLOCK_COST_MUL, now + WTO_AI_PF_BLOCK_TTL_SEC)
   slot.route.replanRequested = true
@@ -202,7 +230,8 @@ def private wto_traffic_yield(now : float; var nav : WtoNavState&)
 [never_inline]
 def private wto_traffic_contact(now, speedMps : float; body : WtoTrafficBody const&; var slot : WtoBotSlot&)
   assume nav = slot.nav
-  if wto_traffic_gap(body, slot.spec) >= WTO_AI_PF_CONTACT_GAP_M || speedMps >= WTO_AI_PF_STATIONARY_MPS
+  let contactGap = max(WTO_AI_PF_CONTACT_GAP_M, 1.35)
+  if wto_traffic_gap(body, slot.spec) >= contactGap || speedMps >= WTO_AI_PF_STATIONARY_MPS
     nav.contactSince = -100.0
     return
   if nav.contactSince < -50.0
@@ -218,7 +247,7 @@ def public wto_traffic_in_contact(now : float; nav : WtoNavState const&) : bool
 // Per nav tick: sets slot.nav.avoidActive / avoidTarget (a point beside an obstacle to steer at)
 // and avoidSpeedCap for the bot heading along `dir` on its path.
 [never_inline]
-def public wto_traffic_update(world : WtoWorldSnap const&; navState : int; now : float; myPos, dir : float3;
+def public wto_traffic_update(var world : WtoWorldSnap&; navState : int; now : float; myPos, dir : float3;
                               speedMps : float; narrow : bool; var slot : WtoBotSlot&)
   assume nav = slot.nav
   nav.avoidActive = false
@@ -236,7 +265,7 @@ def public wto_traffic_update(world : WtoWorldSnap const&; navState : int; now :
     return
   if blockedAhead
     if !wto_traffic_pass(world, navState, now, myPos, dir, standing, true, slot)
-      wto_traffic_blocked(navState, now, standing, slot)
+      wto_traffic_blocked(world, navState, now, standing, slot)
     return
   nav.blockedSince = -100.0
   if !meets

@@ -19,6 +19,7 @@ require %appGame.wtoai.wto_ai_duel_common
 require %appGame.wtoai.wto_ai_tactics_actions_common
 require %appGame.wtoai.wto_ai_behavior_common
 require %appGame.wtoai.wto_ai_facing_common
+require %appGame.wtoai.wto_ai_crowd_common
 
 [never_inline]
 def private wto_sm_sync_engagement_counters(dt : float; var slot : WtoBotSlot&)
@@ -236,9 +237,26 @@ def private wto_tac_advance(now : float; myPos : float3; c : WtoBhvCtx const&; v
   return true
 
 [never_inline]
+def private wto_tac_disperse(world : WtoWorldSnap const&; now : float; myPos : float3;
+                             c : WtoBhvCtx const&; var slot : WtoBotSlot&) : bool
+  if !slot.crowd.isCrowded
+    return false
+  let dispSpeed = min(slot.spec.vMaxFwd * 0.65, 7.0)
+  if slot.tactics.state == WTO_STATE_DISPERSE && (now - slot.tactics.stateEnteredAt) < WTO_AI_CROWD_DISPERSE_HOLD_SEC && wto_xz_dist_sq(myPos, slot.tactics.moveGoal) > 12.25
+    slot.tactics.desiredSpeedMps = dispSpeed
+    return true
+  let dispGoal = wto_crowd_pick_disperse_pos(world, slot.army, slot.eid, myPos, c.threatDir, slot.crowd)
+  if wto_xz_dist_sq(myPos, dispGoal) <= 9.0
+    return false
+  wto_sm_set_state(now, WTO_STATE_DISPERSE, dispGoal, dispSpeed, "crowd_disperse", c.distTarget, slot)
+  return true
+
+[never_inline]
 def private wto_tac_run(world : WtoWorldSnap const&; now : float; myPos, hullFwd : float3; c : WtoBhvCtx const&;
                         var slot : WtoBotSlot&) : bool
   let bhv = slot.tactics.behavior
+  if bhv == WTO_BHV_DISPERSE
+    return wto_tac_disperse(world, now, myPos, c, slot)
   if bhv == WTO_BHV_ENGAGE
     return (c.hasTarget || (slot.fire.reloading && c.wantCoverAdv)) && wto_tac_engage(world, now, myPos, hullFwd, c, slot)
   if bhv == WTO_BHV_HALT
@@ -274,7 +292,10 @@ def public wto_tactics_update(world : WtoWorldSnap const&; now, dt : float;
   if wto_sm_handle_disabled_and_repair(world, now, myPos, c.threatPos, c.threatDir, isBurn, repairRemainingSec, c.distTarget, slot)
     wto_bhv_take_over(now, WTO_BHV_REPAIR, slot)
   elif wto_sm_handle_spaa(world, now, myPos, c.threatDir, c.distTarget, slot)
-    wto_bhv_take_over(now, slot.tactics.spaaYieldAir ? WTO_BHV_HOLD : WTO_BHV_WITHDRAW, slot)
+    // A SPAA always owns its hull here: evade -> withdraw, unjam step -> disperse, march -> advance,
+    // otherwise (post, aircraft) it holds.
+    let st = slot.tactics.state
+    wto_bhv_take_over(now, st == WTO_STATE_DISABLED ? WTO_BHV_WITHDRAW : (st == WTO_STATE_DISPERSE ? WTO_BHV_DISPERSE : (slot.tactics.desiredSpeedMps > 0.05 ? WTO_BHV_ADVANCE : WTO_BHV_HOLD)), slot)
   elif wto_sm_handle_ridge(world, now, myPos, c.threatDir, c.distTarget, slot)
     wto_bhv_take_over(now, WTO_BHV_WITHDRAW, slot)
   else

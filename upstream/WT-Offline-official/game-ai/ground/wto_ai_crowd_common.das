@@ -11,6 +11,7 @@ require %appGame.wtoai.wto_ai_config_common
 require %appGame.wtoai.wto_ai_math_common
 require %appGame.wtoai.wto_ai_types_common
 require %appGame.wtoai.wto_ai_terrain_common
+require %appGame.wtoai.wto_ai_boundary_common
 require %appGame.wtoai.wto_ai_world_common
 
 [never_inline]
@@ -64,9 +65,11 @@ def private wto_eval_bot_crowd(world : WtoWorldSnap const&; myPos : float3; mySp
   let fallbackDir = float3(cos(hashYaw), 0.0, sin(hashYaw))
   outInfo.repulseDirXZ = wto_xz_normalize(repulse, fallbackDir)
   // Trigger dispersion when personal space is violated (yielding to human or lower-eid leader,
-  // or whenever both tanks are nearly parked) OR when local cluster exceeds max allies.
+  // or whenever both tanks are nearly parked), when 2+ allies crowd inside personal space,
+  // when a bot is nearly touching another tank while stopped, or when cluster exceeds max allies.
   let yieldPair = higherPriorityAllies > 0 || (mySpeed < 1.5 && nearestSpeed < 1.5)
-  if outInfo.nearPersonalCount > 0 && yieldPair
+  let hardPileup = outInfo.nearPersonalCount >= 2 || (outInfo.nearestAllyDistM < 7.0 && mySpeed < 1.5)
+  if (outInfo.nearPersonalCount > 0 && yieldPair) || hardPileup
     outInfo.isCrowded = true
   elif outInfo.clusterAllyCount >= WTO_AI_CROWD_CLUSTER_MAX_ALLIES && higherPriorityAllies >= 1
     outInfo.isCrowded = true
@@ -102,27 +105,40 @@ def public wto_crowd_pick_disperse_pos(world : WtoWorldSnap const&; army : int; 
   let rep = wto_xz_normalize(crowd.repulseDirXZ, lat)
   let baseYaw = atan2(rep.z, rep.x)
   let stepM = WTO_AI_CROWD_DISPERSE_STEP_M
+  let shortStepM = min(stepM * 0.5, 12.0)
   let sideBias = (uint(selfEid) & 1u) == 0u ? 1.0 : -1.0
-  var bestPos = myPos + rep * stepM
+  var bestPos = myPos
   var bestScore = -1.0e9
-  for k in range(8)
-    let angOff = float(k - 3) * 0.52 * sideBias
-    let candYaw = baseYaw + angOff
-    let dir = float3(cos(candYaw), 0.0, sin(candYaw))
-    var cand = float3(myPos.x + dir.x * stepM, myPos.y, myPos.z + dir.z * stepM)
-    cand = wto_clamp_battle_xz(cand, world.battleCenter, world.battleRadius, 35.0)
-    if !wto_terrain_point_valid(army, cand)
-      continue
-    if wto_terrain_has_cliff_ahead(myPos, dir, min(stepM, 18.0))
-      continue
-    if wto_terrain_hard_ray(myPos + float3(0.0, 1.3, 0.0), dir, min(stepM, 16.0)) < 9.0
-      continue
-    // Prefer lateral dispersion over pushing blindly forward into enemy guns.
-    let fwdProj = dot(dir, fwd)
-    let repAlign = dot(dir, rep) * 14.0
-    let latBonus = (1.0 - abs(fwdProj)) * 12.0 - max(0.0, fwdProj) * 8.0
-    let score = repAlign + latBonus - wto_crowd_point_penalty(world, army, selfEid, cand)
-    if score > bestScore
-      bestScore = score
-      bestPos = cand
-  return bestPos
+  var found = false
+  for passIdx in range(2)
+    let curStep = passIdx == 0 ? stepM : shortStepM
+    let rayLen = min(curStep, 16.0)
+    for k in range(8)
+      let angOff = float(k - 3) * 0.52 * sideBias
+      let candYaw = baseYaw + angOff
+      let dir = float3(cos(candYaw), 0.0, sin(candYaw))
+      var cand = float3(myPos.x + dir.x * curStep, myPos.y, myPos.z + dir.z * curStep)
+      cand = wto_clamp_battle_xz(cand, world.battleCenter, world.battleRadius, 35.0)
+      if !wto_boundary_segment_allowed(army, myPos, cand)
+        continue
+      if !wto_terrain_point_valid(army, cand)
+        continue
+      var dy = myPos.y
+      if !wto_terrain_drivable_y(myPos, cand.x, cand.z, dy)
+        continue
+      if wto_terrain_has_cliff_ahead(myPos, dir, min(curStep, 18.0))
+        continue
+      if wto_terrain_hard_ray(myPos + float3(0.0, 1.15, 0.0), dir, rayLen) < rayLen - 0.5
+        continue
+      // Prefer lateral dispersion over pushing blindly forward into enemy guns.
+      let fwdProj = dot(dir, fwd)
+      let repAlign = dot(dir, rep) * 14.0
+      let latBonus = (1.0 - abs(fwdProj)) * 12.0 - max(0.0, fwdProj) * 8.0
+      let score = repAlign + latBonus - wto_crowd_point_penalty(world, army, selfEid, cand) - wto_world_jam_penalty(world, cand, world.time)
+      if score > bestScore
+        bestScore = score
+        bestPos = cand
+        found = true
+    if found
+      return bestPos
+  return myPos

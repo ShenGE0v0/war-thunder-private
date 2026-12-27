@@ -2,10 +2,12 @@
  * Offline AI tank spawn ammunition selector:
  * - Total carried rounds follow the vehicle's first-stage / autoloader ready rack, topped up
  *   when below the configured threshold (clamped to main gun capacity).
- * - Primary shell prefers legal APFSDS, otherwise ranks anti-armor shells by 500 m penetration.
- * - Secondary shell carries a small share of HE / HEAT / HESH when available for soft targets.
- * - Automatic cannons (belt fed, or cannons firing at least `automaticMinShotsPerSec`) keep the
- *   stock full load: a ready-rack sized load would empty them in a couple of bursts.
+ * - Primary shell prefers legal APFSDS (100% APFSDS for APFSDS-capable cannons; full belt for
+ *   APFSDS-capable non-SPAA autocannons/IFVs, topped up with the best non-APFSDS anti-armor belt
+ *   only when capped by maxToRespawn).
+ * - Secondary shell carries a small share of HE / HEAT / HESH only for non-APFSDS cannons.
+ * - Non-APFSDS automatic cannons keep the stock full load: a ready-rack sized load would empty
+ *   them in a couple of bursts.
  */
 import type { GroundAiLoadoutConfig } from '@wto/patcher';
 import type { TankAmmoProfile, TankBotAmmoData, TankShellChoice } from '../game-data/datasets/tank-bot-ammo.ts';
@@ -47,8 +49,11 @@ export function selectBotTankLoadouts(
     const rfMods = collectRangefinderMods(equipment?.vehicle(vehicle.name)?.modifications);
     const ammo = vehicle.unitClass === 'exp_SPAA' ? undefined : ammoData[vehicle.name];
     const profile = ammo?.primary;
-    const primary = profile && !isAutomaticGun(profile, automaticMinShotsPerSec)
-      ? chooseTankLoadout(profile, config, computeCarriedRounds(profile, config)) : undefined;
+    const primary = profile
+      ? (isAutomaticGun(profile, automaticMinShotsPerSec)
+        ? chooseAutocannonApfsdsLoadout(profile)
+        : chooseTankLoadout(profile, config, computeCarriedRounds(profile, config)))
+      : undefined;
     const secondary = ammo?.secondaryMissile;
     const secondaryMissile = secondary ? chooseTankLoadout(secondary, config, secondary.maxBullets) : undefined;
     const modifications = [...new Set([
@@ -64,7 +69,8 @@ export function selectBotTankLoadouts(
 }
 
 function isAutomaticGun(profile: TankAmmoProfile, minShotsPerSec: number): boolean {
-  return profile.isBelt || (profile.isCannon && profile.shotsPerSec >= minShotsPerSec);
+  // Many 20-30mm autocannon mounts are WTMachineGun (cannon=false); rate of fire is the reliable signal.
+  return profile.isBelt || profile.shotsPerSec >= minShotsPerSec;
 }
 
 function chooseTankLoadout(
@@ -82,19 +88,70 @@ function chooseTankLoadout(
   if (!primary) return undefined;
   if (totalRounds <= 0) return undefined;
 
+  if (isApfsdsShell(primary.bulletType)) {
+    return buildApfsdsLoadout(profile.weaponName, combatShells, primary, totalRounds);
+  }
+
   const secondary = primary.guided
     ? pickPrimaryShell(combatShells.filter((shell) => !shell.guided))
     : pickSecondaryShell(combatShells, primary);
   const bullets = primary.guided
     ? splitMissileRounds(primary, secondary, totalRounds, config)
     : splitRounds(primary, secondary, totalRounds, config);
+  return finalizeWeaponAmmo(profile.weaponName, bullets, combatShells);
+}
+
+function chooseAutocannonApfsdsLoadout(profile: TankAmmoProfile): SelectedWeaponAmmo | undefined {
+  const apfsdsShells = profile.shells.filter((shell) => !isNonCombatShell(shell.bulletType) && isApfsdsShell(shell.bulletType));
+  if (apfsdsShells.length === 0 || profile.maxBullets <= 0) return undefined;
+  const combatShells = profile.shells.filter((shell) => !isNonCombatShell(shell.bulletType));
+  const primary = pickPrimaryShell(apfsdsShells);
+  if (!primary) return undefined;
+  return buildApfsdsLoadout(profile.weaponName, combatShells, primary, profile.maxBullets);
+}
+
+function roundsToPacks(rounds: number, shell: TankShellChoice): number {
+  const perPack = Math.max(1, shell.ammoCount ?? 1);
+  const packs = Math.max(1, Math.floor(rounds / perPack));
+  return shell.maxToRespawn !== undefined ? Math.min(packs, shell.maxToRespawn) : packs;
+}
+
+function buildApfsdsLoadout(
+  weaponName: string,
+  combatShells: readonly TankShellChoice[],
+  primary: TankShellChoice,
+  totalRounds: number,
+): SelectedWeaponAmmo {
+  const primaryPerPack = Math.max(1, primary.ammoCount ?? 1);
+  const primaryCount = roundsToPacks(totalRounds, primary);
+  const bullets: BotTankBulletSlot[] = [{ modName: primary.modName, count: primaryCount }];
+  const remainingRounds = totalRounds - primaryCount * primaryPerPack;
+  if (remainingRounds > 0) {
+    const fallback = pickPrimaryShell(combatShells.filter((shell) => shell.modName !== primary.modName && !shell.guided));
+    if (fallback && remainingRounds >= Math.max(1, fallback.ammoCount ?? 1)) {
+      const fallbackCount = roundsToPacks(remainingRounds, fallback);
+      if (fallbackCount > 0) {
+        bullets.push({ modName: fallback.modName, count: fallbackCount });
+      }
+    }
+  }
+  return finalizeWeaponAmmo(weaponName, bullets, combatShells);
+}
+
+function finalizeWeaponAmmo(
+  weaponName: string,
+  bullets: readonly BotTankBulletSlot[],
+  combatShells: readonly TankShellChoice[],
+): SelectedWeaponAmmo {
   const modSet = new Set<string>();
-  for (const chosen of [primary, ...(bullets.length > 1 && secondary ? [secondary] : [])]) {
+  for (const slot of bullets) {
+    const chosen = combatShells.find((shell) => shell.modName === slot.modName);
+    if (!chosen) continue;
     if (chosen.modName) modSet.add(chosen.modName);
     for (const req of chosen.requires) modSet.add(req);
   }
   return {
-    weaponName: profile.weaponName,
+    weaponName,
     bullets,
     modifications: [...modSet].sort(),
   };
@@ -107,9 +164,11 @@ function splitMissileRounds(
   config: GroundAiLoadoutConfig,
 ): BotTankBulletSlot[] {
   const preferred = splitRounds(missile, fallback, totalRounds, config)[0]!.count;
-  const missileCount = Math.min(preferred, missile.maxToRespawn ?? totalRounds);
-  const remaining = totalRounds - missileCount;
-  const fallbackCount = Math.min(remaining, fallback?.maxToRespawn ?? remaining);
+  const missileCount = roundsToPacks(preferred, missile);
+  const remainingRounds = totalRounds - missileCount * Math.max(1, missile.ammoCount ?? 1);
+  const fallbackCount = fallback && remainingRounds >= Math.max(1, fallback.ammoCount ?? 1)
+    ? roundsToPacks(remainingRounds, fallback)
+    : 0;
   return [
     { modName: missile.modName, count: missileCount },
     ...(fallback && fallbackCount > 0 ? [{ modName: fallback.modName, count: fallbackCount }] : []),
@@ -207,6 +266,10 @@ function splitRounds(
     { modName: primary.modName, count: priCount },
     { modName: secondary.modName, count: secCount },
   ];
+}
+
+function isApfsdsShell(bulletType: string): boolean {
+  return bulletType.includes('apds_fs');
 }
 
 function isNonCombatShell(bulletType: string): boolean {

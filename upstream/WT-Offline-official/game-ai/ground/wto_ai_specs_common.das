@@ -251,9 +251,13 @@ def private wto_parse_unit_blk(className : string; isLightTag : bool; var spec :
             slaveCount += max(1, datablock_getInt(planeBlk, "count", 1))
       if !empty(slaveClass) && slaveCount > 0
         spec.isSplitSam = true
-        spec.splitSamSlaveClass = slaveClass
         spec.splitSamSlaveCount = clamp(slaveCount, 1, 4)
         spec.splitSamDeploySec = clamp(mBlk |> datablock_getReal("radarDeployTime", 3.0), 0.5, 10.0)
+      if WTO_AI_DIAG_TELEMETRY
+        let recognized = !empty(slaveClass) && slaveCount > 0
+        print("WTO_AI|SPLIT_SAM_SPEC|class={className}|support=1|slave={slaveClass}|desired={slaveCount}|deploy={spec.splitSamDeploySec}|splitSam={recognized ? 1 : 0}\n")
+    elif WTO_AI_DIAG_TELEMETRY && find(className, "_fcs") >= 0
+      print("WTO_AI|SPLIT_SAM_SPEC|class={className}|support=0|slave=|desired=0|deploy=0|splitSam=0\n")
   return loaded
 
 [never_inline]
@@ -314,3 +318,78 @@ def public wto_specs_load(eid : EntityId; className : string; unit : Unit const?
   wto_finalize_best_shell(spec)
   wto_calc_spec_ranges(spec)
   spec.ready = true
+
+// Mission-AI ammo arming for script-spawned gun+missile "hybrid" SPAAGs. Stock tank units
+// spawned with setting__bullets/setting__bulletsCount left empty only get their default
+// primary gun ammo; special missile groups (and WeaponPilons slots, e.g. Pantsir SM-SV)
+// stay at zero rounds. Mirror the stock airfield SAM loadouts: choose an HE belt for the
+// autocannon and one missile type for the special/pilon group, with positive counts.
+[never_inline]
+def public wto_specs_hybrid_arming(className : string; var names : StringList&; var counts : IntList&) : bool
+  if empty(className)
+    return false
+  var heMod = ""
+  var hasPrimary = false
+  var hasSpecial = false
+  var specialBullets = 0
+  var pilonPreset = ""
+  var pilonBullets = 0
+  var pilonScore = -1
+  var loaded = false
+  datablock_load_cached(wto_unit_model_path(className), DataBlockReadFlag.ROBUST) <| $(mBlk)
+    if mBlk.paramCount == 0u && mBlk.blockCount == 0u
+      return
+    loaded = true
+    let commonBlk = mBlk |> datablock_get_block_by_name("commonWeapons")
+    if commonBlk != null
+      datablock_for_each_block(*commonBlk, "Weapon") <| $(weapBlk)
+        let trig = weapBlk |> datablock_getStr("triggerGroup", "primary")
+        let wPath = weapBlk |> datablock_getStr("blk", "")
+        if empty(wPath) || find(wPath, "dummy_weapon") >= 0 || find(wPath, "machinegun") >= 0
+          return
+        if trig == "primary"
+          hasPrimary = true
+        elif trig == "special"
+          hasSpecial = true
+          specialBullets = max(specialBullets, weapBlk |> datablock_getInt("bullets", 0))
+    let pilonsBlk = mBlk |> datablock_get_block_by_name("WeaponPilons")
+    if pilonsBlk != null
+      datablock_for_each_block(*pilonsBlk) <| $(slotBlk)
+        datablock_for_each_block(slotBlk) <| $(presetBlk)
+          let pName = presetBlk |> datablock_getStr("name", "")
+          if empty(pName)
+            return
+          datablock_for_each_block(presetBlk, "Weapon") <| $(pwBlk)
+            let pPath = pwBlk |> datablock_getStr("blk", "")
+            if empty(pPath) || find(pPath, "dummy_weapon") >= 0
+              return
+            let pBullets = pwBlk |> datablock_getInt("bullets", 0)
+            var score = 0
+            if find(pName, "57e6m") >= 0
+              score = 3
+            elif find(pName, "57e6") >= 0
+              score = 2
+            elif find(pName, "tkb") >= 0
+              score = 1
+            if score > pilonScore
+              pilonScore = score
+              pilonPreset = pName
+              pilonBullets = pBullets
+    let modsBlk = mBlk |> datablock_get_block_by_name("modifications")
+    if modsBlk != null
+      datablock_for_each_block(*modsBlk) <| $(modBlk)
+        let mName = modBlk |> datablock_getBlockName()
+        if empty(heMod) && find(mName, "_HE") >= 0 && find(mName, "_ammo_pack") < 0
+          heMod = mName
+  if !loaded || !hasPrimary || (!hasSpecial && empty(pilonPreset))
+    return false
+  if !empty(heMod)
+    names |> push(heMod)
+    counts |> push(9999)
+  if hasSpecial
+    names |> push("")
+    counts |> push(specialBullets > 0 ? specialBullets : 9999)
+  elif !empty(pilonPreset)
+    names |> push(pilonPreset)
+    counts |> push(pilonBullets > 0 ? pilonBullets : 9999)
+  return length(names) > 0
