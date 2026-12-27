@@ -4,7 +4,7 @@
     "upstream": "upstream/WT-Offline-official",
     "patches": "compat/patches-263",
     "stockGame": "E:\\SteamLibrary\\steamapps\\common\\War Thunder",
-    "gameCopy": "<GAME_COPY>",
+    "gameCopy": "E:\\WarThunder-PrivateRuntime\\game-copy",
     "dataDir": "runtime/data",
     "backupsDir": "runtime/backups",
     "stateDir": "runtime/state",

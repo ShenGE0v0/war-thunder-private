@@ -1,12 +1,40 @@
 # 本地运行数据、账号存档、备份与日志（不入库）
 /runtime/
+/runtime-*/
+/saves/
+/tls/
+/accounts.json
+/research/environment.md
 # 本地工具环境与构建产物
 /.venv/
 /build/
 /upstream/*/node_modules/
 /upstream/*/build/
+node_modules/
+coverage/
 # 通用缓存与临时文件
 __pycache__/
 *.pyc
 *.log
 *.tmp
+*.jsonl
+*.bak
+*.orig
+*.old
+*.clog
+*.dmp
+*.pdb
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.db
+*.sqlite
+*.sqlite3
+*.sav
+*.save
+.env
+.env.*
+!.env.example
