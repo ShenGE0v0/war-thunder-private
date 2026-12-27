@@ -22,6 +22,9 @@ def createEntity(tmpl : string; blk : block<(var init : ComponentsInitializer) :
   invoke(blk, init)
   return INVALID_ENTITY_ID
 
+def destroyEntity(eid : EntityId)
+  pass
+
 def using(blk : block<(var list : EidList) : void>)
   var list : EidList
   invoke(blk, list)

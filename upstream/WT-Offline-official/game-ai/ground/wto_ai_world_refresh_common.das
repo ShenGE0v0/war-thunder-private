@@ -6,8 +6,11 @@ options no_global_heap = true
 module wto_ai_world_refresh_common shared
 
 require ecs
+require app
 require math
+require strings
 require DagorMath
+require DagorDataBlock
 require Unit
 require IGroundModel
 require HeavyVehicleModel
@@ -86,7 +89,7 @@ def private wto_refresh_units(var snap : WtoWorldSnap&; sampleGuns : bool)
     let pIdx = wto_prev_unit_idx(prev, prevCount, idx, eid)
     let pHas = pIdx >= 0 ? prevHas[pIdx] : false
     let pGun = pIdx >= 0 ? prevGun[pIdx] : float3(0.0, 0.0, 0.0)
-    wto_add_unit(snap, eid, u, gm, army, isGround, sampleGuns, pHas, pGun)
+    wto_add_unit(snap, eid, u, gm, army, isGround, sampleGuns, pHas, pGun, unit__className)
     if isGround && pIdx < 0
       wto_trace_unit(snap.time, eid, army, unit__className, snap.units[idx].halfLen, snap.units[idx].halfWid, u.isHumanPlayer)
   for i in range(snap.unitCount)
@@ -94,8 +97,25 @@ def private wto_refresh_units(var snap : WtoWorldSnap&; sampleGuns : bool)
       snap.units[i].isLightTag = has(snap.units[i].eid, "unit_tag__light_vehicle")
 
 // A live unit at the end of the snapshot's unit list.
+// Fighter/attacker/bomber models report a non-helicopter `fightAiBehaviour`; rotary-wing models
+// report `helicopter`. Class names are flight-model names, optionally behind a folder prefix.
+def private wto_refresh_air_is_fixed_wing(className : string) : bool
+  var bare = className
+  var sep = find(bare, "/", 0)
+  while sep >= 0
+    bare = slice(bare, sep + 1)
+    sep = find(bare, "/", 0)
+  if empty(bare)
+    return false
+  var fixedWing = false
+  datablock_load_cached("gameData/flightModels/{bare}.blk", DataBlockReadFlag.ROBUST) <| $(fmBlk)
+    let behaviour = datablock_getStr(fmBlk, "fightAiBehaviour", "")
+    if !empty(behaviour) && behaviour != "helicopter"
+      fixedWing = true
+  return fixedWing
+
 def private wto_add_unit(var snap : WtoWorldSnap&; eid : EntityId; u : Unit const?; gm : IGroundModel const?;
-                         army : int; isGround, sampleGuns, prevHas : bool; prevGun : float3)
+                         army : int; isGround, sampleGuns, prevHas : bool; prevGun : float3; className : string)
   let isAir = u.isFlightModelWrap
   var halfLen = 3.4
   var halfWid = 1.75
@@ -113,6 +133,7 @@ def private wto_add_unit(var snap : WtoWorldSnap&; eid : EntityId; u : Unit cons
   snap.units[idx].isAlive = true
   snap.units[idx].isGround = isGround
   snap.units[idx].isAir = isAir
+  snap.units[idx].isFixedWing = isAir && wto_refresh_air_is_fixed_wing(className)
   snap.units[idx].isLightTag = false
   snap.units[idx].isShooting = gm != null && (gm.isShooting || gm.hasMissilesInFlight)
   snap.units[idx].isBurn = u.isBurn

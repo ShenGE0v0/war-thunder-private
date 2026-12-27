@@ -52,12 +52,14 @@ require %appGame.wtoai.wto_ai_trace_common
 require %appGame.wtoai.wto_ai_weak_point_live
 require %appGame.wtoai.wto_ai_split_sam_common
 require %appGame.wtoai.wto_ai_air_defence_common
+require %appGame.wtoai.wto_ai_interceptor_common
 
 var private @safe_when_uninitialized g_world : WtoWorldSnap
 var private @safe_when_uninitialized g_lanes : WtoTeamLanes
 var private @safe_when_uninitialized g_bots : WtoBotSlot[64]
 var private @safe_when_uninitialized g_split_sam : WtoSplitSamState
 var private @safe_when_uninitialized g_airdef : WtoAirDefState
+var private @safe_when_uninitialized g_intercept : WtoInterceptorState
 var private g_next_sam_sites_at : float = 0.0
 var private @safe_when_uninitialized g_crowd : WtoCrowdSummary
 var private g_last_world_frame : float = -1.0
@@ -107,6 +109,7 @@ def private wto_reset_runtime()
   wto_drive_reset_bots(g_bots)
   wto_split_sam_reset(g_split_sam)
   g_airdef = WtoAirDefState()
+  g_intercept = WtoInterceptorState()
   g_next_sam_sites_at = 0.0
 
 [es(tag=server, on_event=(EventMissionUnload, EventEntityManagerBeforeClear, EventEcsMissionLoaded))]
@@ -199,6 +202,7 @@ def wto_ai_world_tick_es(act : UpdateStageInfoAct)
     g_next_sam_sites_at = now + WTO_AI_TACTICS_TICK_SEC
     wto_split_sam_tick_sites(g_world, now, g_split_sam)
   wto_airdef_tick(g_world, now, g_airdef, g_split_sam)
+  wto_intercept_tick(g_world, now, g_airdef, g_split_sam, g_intercept)
   let zoneChanged = g_world.zoneVersion != g_last_zone_ver
   if zoneChanged
     g_last_zone_ver = g_world.zoneVersion

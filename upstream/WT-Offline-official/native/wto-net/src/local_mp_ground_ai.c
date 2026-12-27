@@ -17,6 +17,7 @@
 #define ATGM_LOCK_ACTION "wtoAtgmLock"
 #define AIM_ACTION "wtoGroundAiAim"
 #define AIR_DEF_PLAN_ACTION "wtoAirDefPlan"
+#define INTERCEPT_PLAN_ACTION "wtoInterceptPlan"
 
 typedef void (__fastcall *MissionActionFn)(const char *name, const void *blk);
 typedef uint8_t *(__fastcall *AsGroundModelFn)(uint8_t *unit);
@@ -177,6 +178,32 @@ static void write_air_def_plan(void *blk)
     write_int_reply(blk, "countA", custom_bots_int(bots, "wtoAirDefCountA", 0));
     write_int_reply(blk, "countB", custom_bots_int(bots, "wtoAirDefCountB", 0));
     write_int_reply(blk, "ticketCost", custom_bots_int(bots, "wtoAirDefTicketCost", 0));
+}
+
+/*
+ * The server's ground-interceptor plans (customBots wtoInterceptCountA/B & wtoInterceptEntriesA/B,
+ * plus legacy single-side wtoInterceptCount / wtoInterceptEntries): per-team fighter candidates and
+ * their stock loadout presets, encoded as `name|preset|mod1,mod2;...`. Native only forwards them.
+ */
+static void write_intercept_plan(void *blk)
+{
+    const uint8_t *bots;
+
+    if (blk == NULL || g_local_mp_mission_settings == NULL || g_lmp_datablock_get_str == NULL)
+        return;
+    bots = g_local_mp_mission_settings + LMP_MIS_OFF_CUSTOM_BOTS;
+    write_int_reply(blk, "countA", custom_bots_int(bots, "wtoInterceptCountA", 0));
+    write_str_reply(blk, "entriesA", g_lmp_datablock_get_str(bots, "wtoInterceptEntriesA", ""));
+    write_int_reply(blk, "countB", custom_bots_int(bots, "wtoInterceptCountB", 0));
+    write_str_reply(blk, "entriesB", g_lmp_datablock_get_str(bots, "wtoInterceptEntriesB", ""));
+    write_int_reply(blk, "seadCountA", custom_bots_int(bots, "wtoSeadCountA", 0));
+    write_str_reply(blk, "seadEntriesA", g_lmp_datablock_get_str(bots, "wtoSeadEntriesA", ""));
+    write_int_reply(blk, "seadCountB", custom_bots_int(bots, "wtoSeadCountB", 0));
+    write_str_reply(blk, "seadEntriesB", g_lmp_datablock_get_str(bots, "wtoSeadEntriesB", ""));
+    write_int_reply(blk, "count", custom_bots_int(bots, "wtoInterceptCount", 0));
+    write_str_reply(blk, "entries", g_lmp_datablock_get_str(bots, "wtoInterceptEntries", ""));
+    // Level mapCoord rectangle `minX|maxX|minZ|maxZ`; empty means no explicit bounds were supplied.
+    write_str_reply(blk, "airBounds", g_lmp_datablock_get_str(bots, "wtoAirBounds", ""));
 }
 
 /* Maps WeaponTriggerGroups to WeaponController::guidanceLocks slot index (0..5). */
@@ -353,6 +380,10 @@ static void __fastcall hook_mission_action(const char *name, const void *blk)
     }
     if (name != NULL && strcmp(name, AIR_DEF_PLAN_ACTION) == 0) {
         write_air_def_plan((void *)blk);
+        return;
+    }
+    if (name != NULL && strcmp(name, INTERCEPT_PLAN_ACTION) == 0) {
+        write_intercept_plan((void *)blk);
         return;
     }
     if (name == NULL || strcmp(name, DRIVE_CONTROL_ACTION) != 0) {

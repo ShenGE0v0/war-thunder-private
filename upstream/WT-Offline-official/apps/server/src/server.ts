@@ -9,7 +9,7 @@ import { RegistrationService } from './accounts/registration-service.ts';
 import { BattleEconomy } from './battle/battle-economy.ts';
 import { BattleMatchmaker } from './battle/battle-matchmaker.ts';
 import { BattleSessionStore } from './battle/battle-session-store.ts';
-import { selectBotAircraftLoadouts } from './battle/bot-aircraft-loadouts.ts';
+import { selectBotAircraftLoadouts, selectGroundInterceptorLoadouts, selectGroundSeadLoadouts } from './battle/bot-aircraft-loadouts.ts';
 import { selectBotTankLoadouts } from './battle/bot-tank-loadouts.ts';
 import { selectSupportVehicles } from './battle/bot-support-roles.ts';
 import { actionTable } from './char/actions/action-table.ts';
@@ -178,7 +178,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     listings: catalogues.inventory.marketplaceListings(),
   }, report);
   const webUi = new WebUiService(datasets.load(webIcons), labels, options.dataFolder, artwork);
-  const botAircraftLoadouts = selectBotAircraftLoadouts(vehicles, datasets.load(flightModelPresets), equipment);
+  const loadedFlightModelPresets = datasets.load(flightModelPresets);
+  const botAircraftLoadouts = selectBotAircraftLoadouts(vehicles, loadedFlightModelPresets, equipment);
+  const groundInterceptorLoadouts = selectGroundInterceptorLoadouts(vehicles, loadedFlightModelPresets, equipment);
+  const groundSeadLoadouts = selectGroundSeadLoadouts(vehicles, loadedFlightModelPresets, equipment);
   const botTankLoadouts = tuning.groundAi.mode === 'stock'
     ? undefined
     : selectBotTankLoadouts(vehicles, datasets.load(tankBotAmmo), tuning.groundAi.loadout,
@@ -206,6 +209,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     (ctx) => modRuntime.runBattleFilterMissions(ctx),
     botSupportVehicles,
     tuning.groundAi.mode !== 'stock' && tuning.groundAi.splitSam.enabled,
+    groundInterceptorLoadouts,
+    groundSeadLoadouts,
   );
   const economy = new BattleEconomy(
     economyData,

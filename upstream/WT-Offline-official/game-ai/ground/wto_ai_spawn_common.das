@@ -142,8 +142,20 @@ def private wto_spawn_apply_arm(var init : ComponentsInitializer; className : st
         init |> set("setting__bullets", names)
         init |> set("setting__bulletsCount", counts)
 
+// Stock nuclear_escalation airfield SPAAs pass these two universal mods so the normal tank
+// repair system has a toolkit (field repair of radar/weapons/fire control) and an extinguisher
+// (fire stops repair until put out). Without them a static SPAA can only fix no-toolkit walking
+// parts and sits crippled on its post for the rest of the battle.
 [never_inline]
-def public wto_spawn_unit(className : string; army : int; pos, fwd : float3; ticketCost : int) : EntityId
+def private wto_spawn_apply_mods(var init : ComponentsInitializer)
+  using() <| $(var mods : StringList)
+    mods |> push("tank_tool_kit")
+    mods |> push("manual_extinguisher")
+    init |> set("unit_params__modList", mods)
+
+[never_inline]
+def public wto_spawn_unit(className : string; army : int; pos, fwd : float3; ticketCost : int;
+                          missionName : string = "") : EntityId
   var tm : float3x4
   let f = wto_xz_normalize(fwd, float3(1.0, 0.0, 0.0))
   let up = float3(0.0, 1.0, 0.0)
@@ -155,6 +167,8 @@ def public wto_spawn_unit(className : string; army : int; pos, fwd : float3; tic
   if ticketCost <= 0
     return createEntity("tank+unit_init_params") <| $(init)
       init |> set("unit__className", bare)
+      if !empty(missionName)
+        init |> set("unit__missionName", missionName)
       init |> set("transform", tm)
       init |> set("team", army)
       init |> set("unit__ownsUnitId", true)
@@ -164,8 +178,11 @@ def public wto_spawn_unit(className : string; army : int; pos, fwd : float3; tic
       init |> set("setting__targetGnd", false)
       init |> set("setting__targetAAA", false)
       wto_spawn_apply_arm(init, bare)
+      wto_spawn_apply_mods(init)
   return createEntity("tank+unit_death_substract_team_tickets+unit_init_params") <| $(init)
     init |> set("unit__className", bare)
+    if !empty(missionName)
+      init |> set("unit__missionName", missionName)
     init |> set("transform", tm)
     init |> set("team", army)
     init |> set("unit__ownsUnitId", true)
@@ -175,6 +192,7 @@ def public wto_spawn_unit(className : string; army : int; pos, fwd : float3; tic
     init |> set("setting__targetGnd", false)
     init |> set("setting__targetAAA", false)
     wto_spawn_apply_arm(init, bare)
+    wto_spawn_apply_mods(init)
     init |> set("on_death_substract_team_tickets_num", ticketCost)
 
 // Rounds left in the primary and the special (missile) trigger groups of a unit.

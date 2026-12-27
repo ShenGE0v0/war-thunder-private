@@ -17,8 +17,9 @@
 //   DEPLOYING  -> Halt, face the battle area, keep radar enabled, spawn full launcher complement
 //                 via createEntity("tank+unit_init_params"), configure moderate-gameplay gun/rearm
 //                 limits, and bind the battery through the engine's native set_sam_site().
-//   ACTIVE     -> Hold position (no ground retreat), apply reaction delay and relaunch cooldown
-//                 without cutting off mid-course datalink of missiles in flight.
+//   ACTIVE     -> Hold position (no ground retreat). Launchers stay fire_at_will so the stock
+//                 air-target fire control can also engage incoming missiles and bombs
+//                 (targetMsl/targetPriority); never cut off mid-course datalink of missiles.
 //   DEGRADED   -> If all launchers are destroyed, the FCS stays alive in place without fire.
 //                 If the FCS is destroyed, surviving launchers are immediately unbound and set to
 //                 dont_aim (silenced in place).
@@ -60,6 +61,7 @@ struct public WtoSplitSamBattery
   fcsAlive : bool = false
   // The radar vehicle: a bot's, or the mission AI of a deployed site.
   fcsEid : EntityId = INVALID_ENTITY_ID
+  fcsTagSeq : int = 0
   // True for a battery created by wto_split_sam_deploy_site (ticked by wto_split_sam_tick_sites).
   site : bool = false
   army : int = 0
@@ -77,6 +79,7 @@ struct public WtoSplitSamBattery
   bound : bool = false
   launcherCount : int = 0
   launcherEids : EntityId[4]
+  launcherTagSeq : int[4]
   launcherConfigured : bool[4]
   launcherAlive : bool[4]
   airContactSince : float = -100.0
@@ -87,12 +90,14 @@ struct public WtoSplitSamBattery
 
 [safe_when_uninitialized]
 struct public WtoSplitSamState
+  nextTagSeq : int = 0
   batteries : WtoSplitSamBattery[16]
 
 def private wto_ssam_reset_battery(var b : WtoSplitSamBattery&)
   b.used = false
   b.fcsAlive = false
   b.fcsEid = INVALID_ENTITY_ID
+  b.fcsTagSeq = 0
   b.site = false
   b.army = 0
   b.state = WTO_SSAM_SEEK_SITE
@@ -110,6 +115,7 @@ def private wto_ssam_reset_battery(var b : WtoSplitSamBattery&)
   b.launcherCount = 0
   for i in range(WTO_SPLIT_SAM_MAX_LAUNCHERS)
     b.launcherEids[i] = INVALID_ENTITY_ID
+    b.launcherTagSeq[i] = 0
     b.launcherConfigured[i] = false
     b.launcherAlive[i] = false
   b.airContactSince = -100.0
@@ -349,7 +355,8 @@ def private wto_ssam_with_slave_class(fcsClassName : string; blk : block<(slaveC
 
 [never_inline]
 def private wto_ssam_spawn_launchers(world : WtoWorldSnap const&; now : float; fcsPos : float3;
-                                     fcsClassName : string; var bat : WtoSplitSamBattery&)
+                                     fcsClassName : string; var bat : WtoSplitSamBattery&;
+                                     var tagCounter : int&)
   var placed : float3[4]
   for i in range(4)
     placed[i] = float3(0.0, 0.0, 0.0)
@@ -370,16 +377,19 @@ def private wto_ssam_spawn_launchers(world : WtoWorldSnap const&; now : float; f
         if WTO_AI_DIAG_TELEMETRY
           print("WTO_AI|SPLIT_SAM_SPAWN_SPOT_SKIP|t={now}|fcs={uint(bat.fcsEid)}|army={bat.army}|idx={i}\n")
         continue
-      let lEid = wto_spawn_unit(slaveClass, bat.army, spot, bat.faceDir, 0)
+      tagCounter++
+      let lSeq = tagCounter
+      let lEid = wto_spawn_unit(slaveClass, bat.army, spot, bat.faceDir, 0, "wto_aa_{bat.army}_l_{lSeq}")
       if !!lEid
         let idx = bat.launcherCount
         bat.launcherEids[idx] = lEid
+        bat.launcherTagSeq[idx] = lSeq
         bat.launcherConfigured[idx] = false
         bat.launcherAlive[idx] = true
         bat.launcherCount++
         placed[placedCount++] = spot
         if WTO_AI_DIAG_TELEMETRY
-          print("WTO_AI|SPLIT_SAM_SPAWN_UNIT|t={now}|fcs={uint(bat.fcsEid)}|idx={idx}|eid={uint(lEid)}|x={spot.x}|y={spot.y}|z={spot.z}\n")
+          print("WTO_AI|SPLIT_SAM_SPAWN_UNIT|t={now}|fcs={uint(bat.fcsEid)}|idx={idx}|eid={uint(lEid)}|name=wto_aa_{bat.army}_l_{lSeq}|x={spot.x}|y={spot.y}|z={spot.z}\n")
       elif WTO_AI_DIAG_TELEMETRY
         print("WTO_AI|SPLIT_SAM_SPAWN_FAIL|t={now}|fcs={uint(bat.fcsEid)}|army={bat.army}|idx={i}|slave={slaveClass}|reason=create_failed\n")
   if WTO_AI_DIAG_TELEMETRY
@@ -400,7 +410,7 @@ def private wto_ssam_configure_launcher(var unit : Unit?; bat : WtoSplitSamBatte
   // Match stock sam_site_sampt / sam_site_buk_m3 / sam_site_s300 (sam_site__max_attackers_per_target = 0):
   // setting maxNumAttackersPerTarget > 0 triggers a conservative target-rejection fallback in
   // findBestAirTargetB_filter whenever UnitManager::maxUnits mismatches the attack-counter table.
-  // Fire rate is governed by set_sam_site channel limits and WTO_AI_SPLIT_SAM_RELAUNCH_CD_SEC.
+  // Fire rate is governed by set_sam_site channel limits and native weapon reload.
   gm.maxNumAttackersPerTargetGroupIdx = -1
   gm.maxNumAttackersPerTarget = 0
   let maxR = WTO_AI_SPLIT_SAM_MAX_RANGE_M
@@ -567,9 +577,12 @@ def private wto_ssam_tick_active(world : WtoWorldSnap const&; var fcsUnit : Unit
   else
     bat.airContactSince = -100.0
 
+  // These two stay diagnostic only: launchers must not be held at dont_aim waiting for a
+  // script-visible aircraft, or incoming missiles/bombs (which are not Units in world.units)
+  // can never be engaged by the stock fire control.
   let reacted = airInRange && (now - bat.airContactSince) >= WTO_AI_SPLIT_SAM_REACTION_SEC
   let cooled = (now - bat.lastLaunchAt) >= WTO_AI_SPLIT_SAM_RELAUNCH_CD_SEC
-  let allowNewShot = reacted && cooled
+  let allowNewShot = true
 
   if WTO_AI_DIAG_TELEMETRY && now >= bat.diagNextAt
     bat.diagNextAt = now + WTO_SPLIT_SAM_DIAG_INTERVAL_SEC
@@ -592,10 +605,9 @@ def private wto_ssam_tick_active(world : WtoWorldSnap const&; var fcsUnit : Unit
     var lu = get_unit_by_eid(bat.launcherEids[i])
     if lu == null || !lu.isAlive
       continue
-    let gm = as_gm(lu)
-    let guiding = gm != null && gm.hasMissilesInFlight
-    // Never switch a launcher with a missile in flight to dont_aim (preserves mid-course datalink).
-    set_unit_attack_type(lu, (allowNewShot || guiding) ? "fire_at_will" : "dont_aim")
+    // Keep the launcher open for the stock aimer: its targetMsl/targetPriority picks aircraft,
+    // missiles and bombs, and set_sam_site channels bound the launch rate.
+    set_unit_attack_type(lu, "fire_at_will")
 
 // Main per-tactics-tick entry for a split SAM radar FCS bot. Returns true when handled.
 [never_inline]
@@ -672,7 +684,7 @@ def public wto_split_sam_tick(world : WtoWorldSnap const&; var unit : Unit?; cla
         bat.diagNextAt = now + WTO_SPLIT_SAM_DIAG_INTERVAL_SEC
         print("WTO_AI|SPLIT_SAM_DEPLOY_WAIT|t={now}|fcs={uint(slot.eid)}|army={slot.army}|halted={halted ? 1 : 0}|speed={sqrt(speedSq)}|deployReadyIn={max(0.0, bat.deployReadyAt - now)}|fcsClass={className}|desired={bat.desiredLaunchers}\n")
       if halted && now >= bat.deployReadyAt
-        wto_ssam_spawn_launchers(world, now, unit.pos, className, bat)
+        wto_ssam_spawn_launchers(world, now, unit.pos, className, bat, st.nextTagSeq)
       return true
     if !bat.bound
       if wto_ssam_bind_site(unit, now, bat)
@@ -728,7 +740,9 @@ def public wto_split_sam_deploy_site(world : WtoWorldSnap const&; now : float; a
   let idx = wto_ssam_take_free_slot(st)
   if idx < 0
     return -1
-  let rEid = wto_spawn_unit(fcsClassName, army, sitePos, faceDir, ticketCost)
+  st.nextTagSeq++
+  let fcsSeq = st.nextTagSeq
+  let rEid = wto_spawn_unit(fcsClassName, army, sitePos, faceDir, ticketCost, "wto_aa_{army}_fcs_{fcsSeq}")
   if !rEid
     return -1
   assume bat = st.batteries[idx]
@@ -737,6 +751,7 @@ def public wto_split_sam_deploy_site(world : WtoWorldSnap const&; now : float; a
   bat.site = true
   bat.fcsAlive = true
   bat.fcsEid = rEid
+  bat.fcsTagSeq = fcsSeq
   bat.army = army
   bat.state = WTO_SSAM_DEPLOYING
   bat.enteredAt = now
@@ -746,7 +761,7 @@ def public wto_split_sam_deploy_site(world : WtoWorldSnap const&; now : float; a
   bat.desiredLaunchers = clamp(launchers, 1, WTO_SPLIT_SAM_MAX_LAUNCHERS)
   bat.deploySec = deploySec
   bat.attackGroupIdx = 100 + clamp(army, 0, 4)
-  wto_ssam_spawn_launchers(world, now, sitePos, fcsClassName, bat)
+  wto_ssam_spawn_launchers(world, now, sitePos, fcsClassName, bat, st.nextTagSeq)
   if WTO_AI_DIAG_TELEMETRY
     print("WTO_AI|SPLIT_SAM_SITE_DEPLOY|t={now}|fcs={uint(bat.fcsEid)}|army={army}|cls={fcsClassName}|launchers={bat.launcherCount}|desired={bat.desiredLaunchers}|x={sitePos.x}|y={sitePos.y}|z={sitePos.z}\n")
   return idx

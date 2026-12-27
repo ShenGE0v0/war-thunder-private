@@ -57,6 +57,16 @@ let private WTO_AIRDEF_DIAG_SEC = 5.0
 let private WTO_AIRDEF_BATTERY_GAP_M = 250.0
 let private WTO_AIRDEF_BATTERY_SINGLE_GAP_M = 120.0
 let private WTO_AIRDEF_SINGLE_GAP_M = 150.0
+// Single SPAA is fielded on the rear perimeter around its own spawn instead of a forward-depth
+// fraction: on a small map the old 400 m minimum put it well in front of the spawn before a
+// ground push, where it was overrun without ever firing. Batteries keep their own rear line.
+let private WTO_AIRDEF_SINGLE_REAR_RINGS = 4
+let private WTO_AIRDEF_SINGLE_REAR_ANGLES = 24
+// Last-resort ring search around the battery's own spawn when the normal forward post has no
+// legal candidate. Six rings with 24 angles give the fallback enough room to clear buildings,
+// terrain and the other posts while still keeping 160 m to the own spawn.
+let private WTO_AIRDEF_FALLBACK_RINGS = 6
+let private WTO_AIRDEF_FALLBACK_ANGLES = 24
 let private WTO_AIRDEF_SPAWN_CLEAR_M = 160.0
 let private WTO_AIRDEF_BATTERY_CAP_CLEAR_M = 200.0
 let private WTO_AIRDEF_SINGLE_CAP_CLEAR_M = 80.0
@@ -74,6 +84,7 @@ struct public WtoAirDefUnit
   ord : int = 0
   battery : int = -1
   eid : EntityId = INVALID_ENTITY_ID
+  tagSeq : int = 0
   pos : float3 = float3(0.0, 0.0, 0.0)
   alive : bool = false
   verified : bool = false
@@ -95,6 +106,7 @@ struct public WtoAirDefState
   ready : bool = false
   ticketCost : int = 0
   count : int = 0
+  nextTagSeq : int = 0
   nextTickAt : float = -100.0
   teams : WtoAirDefTeam[3]
   units : WtoAirDefUnit[16]
@@ -241,6 +253,10 @@ def private wto_airdef_nominal(world : WtoWorldSnap const&; army, kind, ord, pla
   outFace = fwd
   return true
 
+// Rings of the single-SPAA rear perimeter (metres from the own spawn centre).
+def private wto_airdef_rear_radius(ri : int) : float
+  return ri == 0 ? 180.0 : (ri == 1 ? 260.0 : (ri == 2 ? 360.0 : 500.0))
+
 // A candidate post has to be on ground a hull rests on, clear of the capture zones, of both
 // spawn points and of every live post, and not too close to the enemy. `cand` gets its ground
 // height here.
@@ -275,10 +291,127 @@ def private wto_airdef_post_allowed(world : WtoWorldSnap const&; army, kind : in
       return false
   return true
 
+// The most rearward legal post for a single SPAA around its own spawn. The search starts with
+// the direction pointing directly away from the enemy and covers every ring angle, so terrain,
+// the boundary or an existing post only move it to the next most rearward feasible spot.
+// Replacements rotate the start yaw and avoid the lost post so they do not return to an overrun
+// spot. Open sky only breaks equal-depth ties; depth itself dominates the score.
+[never_inline]
+def private wto_airdef_find_rear_post(world : WtoWorldSnap const&; army, place : int;
+                                      st : WtoAirDefState const&; avoidPos : float3; avoidM : float;
+                                      var outPos : float3&) : bool
+  if army < 1 || army > 2 || !world.teamSpawnValid[army]
+    return false
+  let own = world.teamSpawnCenter[army]
+  let enemy = army == 1 ? 2 : 1
+  var ref = world.battleCenter
+  if world.teamSpawnValid[enemy]
+    ref = world.teamSpawnCenter[enemy]
+  var toEnemy = float3(ref.x - own.x, 0.0, ref.z - own.z)
+  if length_sq(toEnemy) < 250.0 * 250.0
+    return false
+  let dist = sqrt(length_sq(toEnemy))
+  let fwd = toEnemy / dist
+  let baseYaw = atan2(-fwd.z, -fwd.x) + float(place & 3) * (WTO_PI / 12.0)
+  var bestScore = -1.0e9
+  var found = false
+  for ri in range(WTO_AIRDEF_SINGLE_REAR_RINGS)
+    let rad = wto_airdef_rear_radius(ri)
+    for ai in range(WTO_AIRDEF_SINGLE_REAR_ANGLES)
+      let ang = baseYaw + (float(ai) / float(WTO_AIRDEF_SINGLE_REAR_ANGLES)) * (2.0 * WTO_PI)
+      var cand = float3(own.x + cos(ang) * rad, own.y, own.z + sin(ang) * rad)
+      if avoidM > 0.0 && wto_xz_dist_sq(cand, avoidPos) < wto_sq(avoidM)
+        continue
+      if !wto_airdef_post_allowed(world, army, WTO_AIRDEF_SINGLE, cand, st)
+        continue
+      let skyScore = wto_spawn_sky_score(cand, 8.0, 24.0)
+      if skyScore < 0.0
+        continue
+      let depth = (cand.x - own.x) * fwd.x + (cand.z - own.z) * fwd.z
+      // Depth dominates; for equal depth prefer the nearer ring, then open sky.
+      let score = -depth * 100.0 - rad * 0.1 + skyScore
+      if score > bestScore
+        bestScore = score
+        outPos = cand
+        found = true
+  return found
+
+def private wto_airdef_fallback_radius(ri : int) : float
+  if ri <= 0
+    return 180.0
+  if ri == 1
+    return 260.0
+  if ri == 2
+    return 360.0
+  if ri == 3
+    return 500.0
+  if ri == 4
+    return 680.0
+  return 880.0
+
+// Last-resort post for a split battery: normal candidate selection can reject every point on a
+// compact map (the 1200 m enemy-spawn clearance dominates), so field the battery around its own
+// spawn instead. The enemy-spawn rule is intentionally omitted here. Pass 0 keeps capture
+// clearance, post/live-unit spacing and the open-sky check; pass 1 keeps only dry level ground
+// and own-spawn clearance so the planned battery is still created when terrain refuses pass 0.
+[never_inline]
+def private wto_airdef_find_spawn_post(world : WtoWorldSnap const&; army, kind : int;
+                                       st : WtoAirDefState const&; faceDir : float3; place : int;
+                                       avoidPos : float3; avoidM : float;
+                                       var outPos : float3&) : bool
+  if army < 1 || army > 2 || !world.teamSpawnValid[army]
+    return false
+  let own = world.teamSpawnCenter[army]
+  let baseYaw = atan2(-faceDir.z, -faceDir.x) + float(place & 3) * (WTO_PI / 12.0)
+  for relax in range(2)
+    for ri in range(WTO_AIRDEF_FALLBACK_RINGS)
+      let rad = wto_airdef_fallback_radius(ri)
+      for ai in range(WTO_AIRDEF_FALLBACK_ANGLES)
+        let ang = baseYaw + (float(ai) / float(WTO_AIRDEF_FALLBACK_ANGLES)) * (2.0 * WTO_PI)
+        var cand = float3(own.x + cos(ang) * rad, own.y, own.z + sin(ang) * rad)
+        if avoidM > 0.0 && wto_xz_dist_sq(cand, avoidPos) < wto_sq(avoidM)
+          continue
+        if !wto_spawn_ground_ok(army, cand, 3.4, 2.0)
+          continue
+        if wto_xz_dist_sq(cand, own) < wto_sq(WTO_AIRDEF_SPAWN_CLEAR_M)
+          continue
+        if relax == 0
+          var blocked = false
+          for c in range(world.capCount)
+            if wto_xz_dist_sq(cand, world.caps[c].center) < wto_sq(kind == WTO_AIRDEF_BATTERY ? WTO_AIRDEF_BATTERY_CAP_CLEAR_M : WTO_AIRDEF_SINGLE_CAP_CLEAR_M)
+              blocked = true
+          for i in range(st.count)
+            assume u = st.units[i]
+            if !u.used || !u.alive
+              continue
+            var gap = WTO_AIRDEF_SINGLE_GAP_M
+            if kind == WTO_AIRDEF_BATTERY && u.kind == WTO_AIRDEF_BATTERY
+              gap = WTO_AIRDEF_BATTERY_GAP_M
+            elif kind == WTO_AIRDEF_BATTERY || u.kind == WTO_AIRDEF_BATTERY
+              gap = WTO_AIRDEF_BATTERY_SINGLE_GAP_M
+            if wto_xz_dist_sq(cand, u.pos) < wto_sq(gap)
+              blocked = true
+          for ui in range(world.unitCount)
+            assume wu = world.units[ui]
+            if wu.isAlive && !wu.isAir && wto_xz_dist_sq(cand, wu.pos) < 12.0 * 12.0
+              blocked = true
+          if blocked
+            continue
+          let skyScore = kind == WTO_AIRDEF_BATTERY ? wto_spawn_sky_score(cand, 12.0, 45.0) : wto_spawn_sky_score(cand, 8.0, 24.0)
+          if skyScore < 0.0
+            continue
+        outPos = cand
+        return true
+  return false
+
 // Free post around the nominal one (the point itself, then two rings), best open sky first.
 [never_inline]
 def private wto_airdef_find_post(world : WtoWorldSnap const&; army, kind : int; nominal : float3;
-                                 st : WtoAirDefState const&; var outPos : float3&) : bool
+                                 st : WtoAirDefState const&; place : int; avoidPos : float3; avoidM : float;
+                                 var outPos : float3&) : bool
+  if kind == WTO_AIRDEF_SINGLE
+    if wto_airdef_find_rear_post(world, army, place, st, avoidPos, avoidM, outPos)
+      return true
   var bestScore = -1.0e9
   var found = false
   for ri in range(3)
@@ -287,6 +420,8 @@ def private wto_airdef_find_post(world : WtoWorldSnap const&; army, kind : int; 
     for ai in range(steps)
       let ang = (float(ai) / float(steps)) * (2.0 * WTO_PI)
       var cand = float3(nominal.x + cos(ang) * rad, nominal.y, nominal.z + sin(ang) * rad)
+      if avoidM > 0.0 && wto_xz_dist_sq(cand, avoidPos) < wto_sq(avoidM)
+        continue
       if !wto_airdef_post_allowed(world, army, kind, cand, st)
         continue
       let skyScore = kind == WTO_AIRDEF_BATTERY ? wto_spawn_sky_score(cand, 12.0, 45.0) : wto_spawn_sky_score(cand, 8.0, 24.0)
@@ -319,6 +454,7 @@ def private wto_airdef_record(var st : WtoAirDefState&; slot, army, kind, ord, b
   u.ord = ord
   u.battery = battery
   u.eid = eid
+  u.tagSeq = 0
   u.pos = pos
   u.alive = true
   u.verified = false
@@ -332,6 +468,7 @@ def private wto_airdef_record(var st : WtoAirDefState&; slot, army, kind, ord, b
 // True once its vehicles were created; they are configured and checked on the following ticks.
 [never_inline]
 def private wto_airdef_deploy(world : WtoWorldSnap const&; now : float; army, kind, ord, place : int;
+                              avoidPos : float3; avoidM : float;
                               var st : WtoAirDefState&; var sam : WtoSplitSamState&) : bool
   let slot = wto_airdef_free_slot(st)
   if slot < 0
@@ -344,10 +481,16 @@ def private wto_airdef_deploy(world : WtoWorldSnap const&; now : float; army, ki
       if !wto_airdef_nominal(world, army, kind, ord, place, nominal, faceDir)
         return
       var pos = nominal
-      if !wto_airdef_find_post(world, army, kind, nominal, st, pos)
-        if WTO_AI_DIAG_TELEMETRY
-          print("WTO_AI|AIRDEF_NO_POST|t={now}|army={army}|kind={kind}|cls={cls}|ord={ord}\n")
-        return
+      if !wto_airdef_find_post(world, army, kind, nominal, st, place, avoidPos, avoidM, pos)
+        var fallbackPlaced = false
+        if kind == WTO_AIRDEF_BATTERY
+          fallbackPlaced = wto_airdef_find_spawn_post(world, army, kind, st, faceDir, place, avoidPos, avoidM, pos)
+          if fallbackPlaced && WTO_AI_DIAG_TELEMETRY
+            print("WTO_AI|AIRDEF_FALLBACK|t={now}|army={army}|cls={cls}|ord={ord}|x={pos.x}|y={pos.y}|z={pos.z}\n")
+        if !fallbackPlaced
+          if WTO_AI_DIAG_TELEMETRY
+            print("WTO_AI|AIRDEF_NO_POST|t={now}|army={army}|kind={kind}|cls={cls}|ord={ord}\n")
+          return
       if kind == WTO_AIRDEF_BATTERY
         var launchers = 2
         var deploySec = 3.0
@@ -360,12 +503,15 @@ def private wto_airdef_deploy(world : WtoWorldSnap const&; now : float; army, ki
           return
         wto_airdef_record(st, slot, army, kind, ord, bIdx, sam.batteries[bIdx].fcsEid, pos, now)
       else
-        let eid = wto_spawn_unit(cls, army, pos, faceDir, ticketCost)
+        st.nextTagSeq++
+        let seq = st.nextTagSeq
+        let eid = wto_spawn_unit(cls, army, pos, faceDir, ticketCost, "wto_aa_{army}_{seq}")
         if !eid
           if WTO_AI_DIAG_TELEMETRY
             print("WTO_AI|AIRDEF_DEPLOY_FAIL|t={now}|army={army}|kind={kind}|cls={cls}|reason=create_failed\n")
           return
         wto_airdef_record(st, slot, army, kind, ord, -1, eid, pos, now)
+        st.units[slot].tagSeq = seq
       deployed = true
       if WTO_AI_DIAG_TELEMETRY
         print("WTO_AI|AIRDEF_DEPLOY|t={now}|army={army}|kind={kind}|cls={cls}|ord={ord}|eid={uint(st.units[slot].eid)}|x={pos.x}|y={pos.y}|z={pos.z}\n")
@@ -445,10 +591,10 @@ def private wto_airdef_open(world : WtoWorldSnap const&; now : float; var st : W
         team.batteries = batteries
         team.reinforceLeft = WTO_AIRDEF_REINFORCE_MAX
         for k in range(batteries)
-          if wto_airdef_deploy(world, now, army, WTO_AIRDEF_BATTERY, k, 0, st, sam)
+          if wto_airdef_deploy(world, now, army, WTO_AIRDEF_BATTERY, k, 0, float3(0.0, 0.0, 0.0), 0.0, st, sam)
             team.planned++
         for k in range(singles)
-          if wto_airdef_deploy(world, now, army, WTO_AIRDEF_SINGLE, k, 0, st, sam)
+          if wto_airdef_deploy(world, now, army, WTO_AIRDEF_SINGLE, k, 0, float3(0.0, 0.0, 0.0), 0.0, st, sam)
             team.planned++
         if WTO_AI_DIAG_TELEMETRY
           print("WTO_AI|AIRDEF_PLAN|t={now}|army={army}|count={count}|batteries={batteries}|singles={singles}|deployed={team.planned}|names={names}\n")
@@ -500,7 +646,8 @@ def private wto_airdef_team_tick(world : WtoWorldSnap const&; now : float; army 
       firstLost = i
   if team.reinforceLeft > 0 && firstLost >= 0 && alive < team.planned && now >= team.reinforceAt
     assume lost = st.units[firstLost]
-    if wto_airdef_deploy(world, now, army, lost.kind, lost.ord, team.reinforcements + 1, st, sam)
+    let avoidM = lost.kind == WTO_AIRDEF_BATTERY ? WTO_AIRDEF_BATTERY_GAP_M : WTO_AIRDEF_SINGLE_GAP_M
+    if wto_airdef_deploy(world, now, army, lost.kind, lost.ord, team.reinforcements + 1, lost.pos, avoidM, st, sam)
       team.reinforceLeft--
       team.reinforcements++
       lost.replaced = true

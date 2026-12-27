@@ -29,6 +29,8 @@ struct public WtoUnitSnap
   isAlive : bool = false
   isGround : bool = false
   isAir : bool = false
+  // Fixed-wing aircraft (not a helicopter): a flight-model unit whose model behaviour is not `helicopter`.
+  isFixedWing : bool = false
   isLightTag : bool = false
   isShooting : bool = false
   isBurn : bool = false

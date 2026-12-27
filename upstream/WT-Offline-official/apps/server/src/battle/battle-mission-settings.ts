@@ -12,6 +12,7 @@ import { randomInt } from 'node:crypto';
 import { UNLIMITED_RESPAWNS } from '../game-modes/mode-definition.ts';
 import type { ExtraBattleSlot } from './battle-extra-slots.ts';
 import type { BattleLaunchPlan } from './battle-matchmaker.ts';
+import { encodeGroundInterceptorEntries } from './ground-interceptors.ts';
 import { stripCountryPrefix, type CustomBotsPool } from './battle-ranks.ts';
 
 /** Mission localization keys the client reads from MissionSettings (missionsText.nut). */
@@ -151,6 +152,10 @@ function customBotsBlock(plan: BattleLaunchPlan, pick: (maxExclusive: number) =>
   if (plan.mission.groundMode !== undefined) setParam(bots, 'wtoGroundMode', text(plan.mission.groundMode));
   // The battle's level, mission and variant: the ground AI loads its navigation and vantage packs by these names (native local_mp_nav.c).
   if (plan.level !== undefined) setParam(bots, 'wtoLevel', text(plan.level));
+  if (plan.airMapBounds) {
+    const b = plan.airMapBounds;
+    setParam(bots, 'wtoAirBounds', text(`${b.minX}|${b.maxX}|${b.minZ}|${b.maxZ}`));
+  }
   if (plan.missionName !== '') setParam(bots, 'wtoMission', text(plan.missionName));
   setParam(bots, 'wtoVariant', text(vantageVariant(plan.difficulty)));
   if (plan.isPve) setParam(bots, 'wtoPveMode', text('1'));
@@ -171,6 +176,37 @@ function customBotsBlock(plan: BattleLaunchPlan, pick: (maxExclusive: number) =>
     setParam(bots, 'wtoAirDefNamesA', text(names.teamA));
     setParam(bots, 'wtoAirDefNamesB', text(names.teamB));
     setParam(bots, 'wtoAirDefTicketCost', text(String(AIR_DEF_TICKET_COST)));
+  }
+  // Ground RB air waves: per-team fighter candidates and their stock loadout presets. Kept out of
+  // allowedAircrafts so only the script's autonomous air waves use them.
+  if (plan.groundInterceptors !== undefined) {
+    const teamA = plan.groundInterceptors.teamA.entries;
+    const teamB = plan.groundInterceptors.teamB.entries;
+    if (teamA.length > 0) {
+      setParam(bots, 'wtoInterceptCountA', text(String(teamA.length)));
+      setParam(bots, 'wtoInterceptEntriesA', text(encodeGroundInterceptorEntries(teamA)));
+    }
+    if (teamB.length > 0) {
+      setParam(bots, 'wtoInterceptCountB', text(String(teamB.length)));
+      setParam(bots, 'wtoInterceptEntriesB', text(encodeGroundInterceptorEntries(teamB)));
+    }
+    const enemy = plan.playerTeam === 1 ? teamB : teamA;
+    if (enemy.length > 0) {
+      setParam(bots, 'wtoInterceptCount', text(String(enemy.length)));
+      setParam(bots, 'wtoInterceptEntries', text(encodeGroundInterceptorEntries(enemy)));
+    }
+  }
+  if (plan.groundSead !== undefined) {
+    const seadA = plan.groundSead.teamA.entries;
+    const seadB = plan.groundSead.teamB.entries;
+    if (seadA.length > 0) {
+      setParam(bots, 'wtoSeadCountA', text(String(seadA.length)));
+      setParam(bots, 'wtoSeadEntriesA', text(encodeGroundInterceptorEntries(seadA)));
+    }
+    if (seadB.length > 0) {
+      setParam(bots, 'wtoSeadCountB', text(String(seadB.length)));
+      setParam(bots, 'wtoSeadEntriesB', text(encodeGroundInterceptorEntries(seadB)));
+    }
   }
   setParam(bots, 'numBotRespawnsInMultiSlot', integer(plan.airBotRespawns));
   setParam(bots, 'numTankBotRespawnsInMultiSlot', integer(plan.tankBotRespawns));

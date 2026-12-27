@@ -42,6 +42,10 @@ def add(var blk : DataBlock; name, value : string)
   blk.names |> push(name)
   blk.values |> push(value)
 
+def add(var blk : DataBlock; name : string; value : bool)
+  blk.names |> push(name)
+  blk.values |> push(value ? "1" : "0")
+
 // Replaces the first value called `name`, or adds it.
 def sim_datablock_set(var blk : DataBlock; name, value : string)
   let at = datablock_find(blk, name)

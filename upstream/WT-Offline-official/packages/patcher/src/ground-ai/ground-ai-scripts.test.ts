@@ -267,6 +267,14 @@ describe('ground AI split SAM and anti-stacking invariants', () => {
     assert.match(cfgBody, /maxNumAttackersPerTargetGroupIdx\s*=\s*-1\b/);
     assert.doesNotMatch(cfgBody, /register_attack_counter\s*\(/);
     assert.doesNotMatch(cfgBody, /set_gun_properties_from_mission\([^)]*maxR,\s*-1\.0/);
+
+    // Bound launchers stay fire_at_will even with no script-visible aircraft: incoming missiles
+    // and bombs are not Units in world.units, so stock targetMsl/targetPriority must be allowed
+    // to intercept them instead of the script holding launchers at dont_aim.
+    const active = sliceDef(ssam, 'def private wto_ssam_tick_active', 'def public wto_split_sam_tick');
+    assert.match(active, /set_unit_attack_type\(lu, "fire_at_will"\)/);
+    assert.doesNotMatch(active, /set_unit_attack_type\(lu, [^\n]*"dont_aim"\)/);
+    assert.doesNotMatch(active, /allowNewShot \|\| guiding/);
   });
 
   it('fields air defence as mission AI on probed posts, capped and replaced only on loss', () => {
@@ -293,7 +301,14 @@ describe('ground AI split SAM and anti-stacking invariants', () => {
     assert.match(spawn, /set\("setting__targetGnd", false\)/);
     assert.match(spawn, /set\("setting__targetAAA", false\)/);
     assert.match(spawn, /set\("setting__toGround", true\)/);
+    assert.match(spawn, /wto_spawn_apply_mods\(init\)/);
     assert.doesNotMatch(spawn, /"attack_target"/);
+    // The same toolkit and extinguisher the stock nuclear_escalation airfield SPAAs carry, so
+    // the stock repair system can repair key modules and put out fire while staying on post.
+    const mods = sliceDef(spawnMod, 'def private wto_spawn_apply_mods', 'def public wto_spawn_unit');
+    assert.match(mods, /unit_params__modList/);
+    assert.match(mods, /"tank_tool_kit"/);
+    assert.match(mods, /"manual_extinguisher"/);
     for (const source of [airdef, spawnMod]) {
       // The radar is only ever powered up: split SAM radar BLKs park it for good on power off.
       assert.doesNotMatch(source, /set_search_radar_enabled\s*\(\s*false\s*\)/);
@@ -328,7 +343,7 @@ describe('ground AI split SAM and anti-stacking invariants', () => {
     // vehicle. Both go through the probed spawn path.
     const deploy = sliceDef(airdef, 'def private wto_airdef_deploy', 'def private wto_airdef_apply_single');
     assert.match(deploy, /wto_split_sam_deploy_site\(world, now, army, cls, pos, faceDir, launchers, deploySec, ticketCost, sam\)/);
-    assert.match(deploy, /wto_spawn_unit\(cls, army, pos, faceDir, ticketCost\)/);
+    assert.match(deploy, /wto_spawn_unit\(cls, army, pos, faceDir, ticketCost, "wto_aa_\{army\}_\{seq\}"\)/);
     assert.doesNotMatch(deploy, /createEntity\(/);
 
     // The team never fields more units than it opened with, and only a loss triggers a
@@ -349,6 +364,29 @@ describe('ground AI split SAM and anti-stacking invariants', () => {
     const update = sliceDef(airdef, 'def private wto_airdef_update_units', 'def private wto_airdef_team_tick');
     assert.match(update, /teleportToPos\(false, u\.pos\)/);
 
+    // Single SPAA posts are chosen on a rear perimeter around the own spawn, most rearward
+    // feasible point first; open sky only breaks equal-depth ties. Replacements rotate and
+    // avoid the lost post instead of keeping the old forward-depth fraction.
+    const rear = sliceDef(airdef, 'def private wto_airdef_find_rear_post', 'def private wto_airdef_find_post');
+    assert.match(rear, /world\.teamSpawnCenter\[army\]/);
+    assert.match(rear, /atan2\(-fwd\.z, -fwd\.x\)/);
+    assert.match(rear, /-depth \* 100\.0 - rad \* 0\.1 \+ skyScore/);
+    assert.match(rear, /wto_airdef_post_allowed\(world, army, WTO_AIRDEF_SINGLE, cand, st\)/);
+    const findPost = sliceDef(airdef, 'def private wto_airdef_find_post', 'def private wto_airdef_free_slot');
+    assert.match(findPost, /if kind == WTO_AIRDEF_SINGLE[\s\S]*wto_airdef_find_rear_post\(/);
+    assert.match(teamTick, /lost\.pos, avoidM/);
+    // Compact maps can reject every forward battery candidate on the 1200 m enemy-spawn rule;
+    // the battery must then fall back to a ring around its own spawn instead of leaving the slot empty.
+    const spawnFallback = sliceDef(airdef, 'def private wto_airdef_find_spawn_post', 'def private wto_airdef_find_post');
+    assert.match(spawnFallback, /world\.teamSpawnCenter\[army\]/);
+    assert.match(spawnFallback, /WTO_AIRDEF_FALLBACK_RINGS/);
+    assert.match(spawnFallback, /wto_spawn_ground_ok\(army, cand, 3\.4, 2\.0\)/);
+    assert.match(spawnFallback, /for relax in range\(2\)/);
+    assert.match(spawnFallback, /outPos = cand[\s\S]*return true/);
+    assert.doesNotMatch(spawnFallback, /teamSpawnCenter\[enemy\]/);
+    assert.match(deploy, /if kind == WTO_AIRDEF_BATTERY[\s\S]*wto_airdef_find_spawn_post\(/);
+    assert.match(deploy, /WTO_AI\|AIRDEF_FALLBACK\|/);
+
     // Mission AI only: nothing the ground AI spawned enters the bot pipeline, in either tick.
     const pipeline = sliceDef(runtime, 'def wto_ai_pipeline_es', 'def wto_ai_phys_tick_es');
     const physTick = runtime.slice(runtime.indexOf('def wto_ai_phys_tick_es'));
@@ -367,8 +405,8 @@ describe('ground AI split SAM and anti-stacking invariants', () => {
     const managed = sliceDef(ssam, 'def public wto_split_sam_is_managed_launcher', 'def private wto_ssam_find_by_fcs');
     assert.match(managed, /if b\.site && b\.fcsEid == eid/);
     const site = sliceDef(ssam, 'def public wto_split_sam_deploy_site', 'def public wto_split_sam_site_dead');
-    assert.match(site, /wto_spawn_unit\(fcsClassName, army, sitePos, faceDir, ticketCost\)/);
-    assert.match(site, /wto_ssam_spawn_launchers\(world, now, sitePos, fcsClassName, bat\)/);
+    assert.match(site, /wto_spawn_unit\(fcsClassName, army, sitePos, faceDir, ticketCost, "wto_aa_\{army\}_fcs_\{fcsSeq\}"\)/);
+    assert.match(site, /wto_ssam_spawn_launchers\(world, now, sitePos, fcsClassName, bat, st\.nextTagSeq\)/);
     const sites = ssam.slice(ssam.indexOf('def public wto_split_sam_tick_sites'));
     assert.match(sites, /wto_ssam_bind_site\(fcsUnit, now, bat\)/);
     assert.match(sites, /wto_ssam_tick_active\(world, fcsUnit, now, bat\)/);
@@ -591,5 +629,163 @@ describe('daslang.exe compile check and negative engine-stub traps', () => {
       ].join('\n'),
     );
     assert.notEqual(fieldRes.status, 0, 'reading bs.bullet[0].shellPropsId must fail to compile');
+  });
+});
+describe('ground AI autonomous air wave invariants', () => {
+  it('fields unlimited staggered dual-team fighters and SEAD waves with wtoInterceptorBot, wtoSeadBot, RTB, and no string state fields', () => {
+    const mod = readScript('wto_ai_interceptor_common.das');
+    const runtime = readScript('wto_ai_runtime.das');
+
+    // Dual-team fighter & SEAD plans arrive through the native mission action; strings never persist in state.
+    assert.match(mod, /call_mission_action\("wtoInterceptPlan", blk\)/);
+    assert.match(mod, /datablock_getStr\(blk, "entriesA", ""\)/);
+    assert.match(mod, /datablock_getInt\(blk, "countA", 0\)/);
+    assert.match(mod, /datablock_getStr\(blk, "entriesB", ""\)/);
+    assert.match(mod, /datablock_getInt\(blk, "countB", 0\)/);
+    assert.match(mod, /datablock_getStr\(blk, "seadEntriesA", ""\)/);
+    assert.match(mod, /datablock_getInt\(blk, "seadCountA", 0\)/);
+    assert.match(mod, /datablock_getStr\(blk, "seadEntriesB", ""\)/);
+    assert.match(mod, /datablock_getInt\(blk, "seadCountB", 0\)/);
+
+    const stateStruct = mod.slice(mod.indexOf('struct public WtoInterceptorState'), mod.indexOf('def private wto_intercept_with_team_plan'));
+    assert.doesNotMatch(stateStruct, /:\s*string\b/, 'state struct must not store string fields under no_global_heap');
+
+    // Unlimited waves with 40 s reinforce: 10 fighters/team at 50 s / 3 s stagger, SEAD 65 s / 12 s stagger.
+    assert.doesNotMatch(mod, /WTO_INTERCEPT_MAX_TOTAL|INTERCEPT_CAP/, 'per-match total cap must be removed');
+    assert.match(mod, /WTO_INTERCEPT_OPEN_SEC\s*=\s*50\.0/);
+    assert.match(mod, /WTO_INTERCEPT_SLOT_STAGGER_SEC\s*=\s*3\.0/);
+    assert.match(mod, /WTO_INTERCEPT_MAX_ACTIVE\s*=\s*10/);
+    assert.match(mod, /WTO_INTERCEPT_TOTAL_SLOTS\s*=\s*20/);
+    assert.match(mod, /activeEid\s*:\s*EntityId\[20\]/);
+    assert.match(mod, /nextSpawnAt\s*:\s*float\[20\]/);
+    assert.match(mod, /st\.nextSpawnAt\[idx\] = now \+ WTO_INTERCEPT_OPEN_SEC \+ \(army == 2 \? WTO_INTERCEPT_TEAM2_STAGGER_SEC : 0\.0\) \+ float\(slot\) \* WTO_INTERCEPT_SLOT_STAGGER_SEC/);
+    assert.match(mod, /WTO_INTERCEPT_REINFORCE_SEC\s*=\s*40\.0/);
+    assert.match(mod, /WTO_INTERCEPT_BOOST_SPEED\s*=\s*260\.0/);
+    assert.match(mod, /WTO_INTERCEPT_BEHTREE\s*=\s*"wtoInterceptorBot"/);
+    assert.match(mod, /WTO_INTERCEPT_BEHTREE_RTB\s*=\s*"wtoInterceptorRtbBot"/);
+    assert.match(mod, /WTO_SEAD_OPEN_SEC\s*=\s*65\.0/);
+    assert.match(mod, /WTO_SEAD_SLOT_STAGGER_SEC\s*=\s*12\.0/);
+    assert.match(mod, /WTO_SEAD_MAX_ACTIVE\s*=\s*2/);
+    // Attack aircraft (SEAD) are temporarily hidden until unit AI integration is fixed.
+    assert.match(mod, /WTO_SEAD_ENABLED\s*:\s*bool\s*=\s*false/);
+    assert.match(mod, /if !WTO_SEAD_ENABLED\s*\n\s*return/);
+    assert.match(mod, /seadEnabled=\{WTO_SEAD_ENABLED \? 1 : 0\}/);
+    assert.match(mod, /WTO_SEAD_REINFORCE_SEC\s*=\s*40\.0/);
+    assert.match(mod, /WTO_SEAD_BOOST_SPEED\s*=\s*250\.0/);
+    assert.match(mod, /WTO_SEAD_BEHTREE\s*=\s*"wtoSeadBot"/);
+    assert.match(mod, /WTO_TRIG_ROCKETS\s*=\s*3\b/);
+    assert.match(mod, /WTO_TRIG_BOMBS\s*=\s*4\b/);
+    assert.match(mod, /WTO_TRIG_ATGM\s*=\s*7\b/);
+    assert.match(mod, /WTO_TRIG_AAM\s*=\s*8\b/);
+    assert.match(mod, /WTO_TRIG_GBU\s*=\s*9\b/);
+    assert.match(mod, /WTO_TRIG_COUNTERMEASURES\s*=\s*14\b/);
+    assert.match(mod, /WTO_INTERCEPT_RTB_MIN_AGE_SEC\s*=\s*5\.0/);
+    assert.match(mod, /WTO_SEAD_RTB_MIN_AGE_SEC\s*=\s*8\.0/);
+    assert.match(mod, /WTO_INTERCEPT_RELAUNCH_AGL_M\s*=\s*120\.0/);
+    assert.match(mod, /WTO_INTERCEPT_RELAUNCH_SPD_MPS\s*=\s*100\.0/);
+    assert.match(mod, /get_weapons_by_trigger\(trigger\)/);
+    assert.match(mod, /call_mission_action\("unitLoadBehTree", blk\)/);
+    assert.match(mod, /call_mission_action\("unitAttackTarget", blk\)/);
+    assert.match(mod, /tracedown_normalized\(pos, dist, ETF_LMESH \| ETF_HEIGHTMAP\)/);
+    assert.match(mod, /def private wto_intercept_nearest_rp_dist\(army : int; x, z : float\) : float/);
+    assert.match(mod, /WTO_AI\|INTERCEPT_STATE\|[\s\S]*\|rtb=\{st\.rtbPhase\[idx\]\}\|rpDist=\{rpDist\}/);
+    assert.match(mod, /WTO_AI\|SEAD_STATE\|[\s\S]*\|rtb=\{st\.seadRtbPhase\[idx\]\}\|rpDist=\{rpDist\}/);
+
+    // Independent of player sorties: never filters on isHuman/isFixedWing or despawns on player death.
+    assert.doesNotMatch(mod, /isHuman|isFixedWing|INTERCEPT_SORTIE_START|INTERCEPT_DESPAWN|destroyEntity\(/);
+
+    // Asymmetric flank BVR corridor spawn well outside the SAM umbrella with low/high slot layering.
+    // Bug #1: prefer original aircraft respawn points, probe real terrain height and contract the
+    // 20 km synthetic ring toward 12.5 km instead of spawning blind over high ground / off-map.
+    assert.match(mod, /WTO_INTERCEPT_MIN_AIR_SPAWN_DIST_M\s*=\s*12500\.0/);
+    assert.match(mod, /WTO_INTERCEPT_SYNTH_DIST_M\s*=\s*20000\.0/);
+    assert.match(mod, /WTO_INTERCEPT_SYNTH_SLOT_DIST_M\s*=\s*0\.0/);
+    assert.match(mod, /WTO_INTERCEPT_SYNTH_MIN_DIST_M\s*=\s*12500\.0/);
+    assert.match(mod, /WTO_INTERCEPT_SYNTH_STEP_M\s*=\s*1000\.0/);
+    assert.match(mod, /WTO_SEAD_SYNTH_DIST_M\s*=\s*20000\.0/);
+    assert.match(mod, /WTO_SEAD_SYNTH_MIN_DIST_M\s*=\s*12500\.0/);
+    assert.match(mod, /WTO_SEAD_SYNTH_STEP_M\s*=\s*1000\.0/);
+    assert.match(mod, /WTO_AIR_SPAWN_GROUND_CLEAR_M\s*=\s*1400\.0/);
+    assert.match(mod, /WTO_AIR_SPAWN_PROBE_TOP_M\s*=\s*9000\.0/);
+    assert.match(mod, /WTO_AIR_SPAWN_PROBE_DROP_M\s*=\s*14000\.0/);
+    assert.match(mod, /WTO_AIR_SPAWN_MAP_MARGIN_M\s*=\s*500\.0/);
+    assert.match(mod, /WTO_INTERCEPT_FLANK_TEAM1_M\s*=\s*10500\.0/);
+    assert.match(mod, /WTO_INTERCEPT_FLANK_TEAM2_M\s*=\s*13000\.0/);
+    assert.match(mod, /WTO_INTERCEPT_SLOT0_ALT_M\s*=\s*1600\.0/);
+    assert.match(mod, /WTO_INTERCEPT_SLOT1_ALT_M\s*=\s*2600\.0/);
+    assert.match(mod, /WTO_INTERCEPT_AIR_SPAWN_BASE_ALT_M\s*=\s*1600\.0/);
+    const airProbe = sliceDef(mod, 'def private wto_air_spawn_ground_y', 'def private wto_air_engine_spawn');
+    assert.match(airProbe, /tracedown_normalized\(float3\(x, topY, z\), drop, norm, ETF_LMESH \| ETF_HEIGHTMAP\)/, 'spawn probe must ray-cast the terrain mesh');
+    assert.match(airProbe, /outGndY = topY - drop/, 'spawn probe must return the hit ground height');
+    const planBounds = sliceDef(mod, 'def private wto_air_plan_bounds', 'def private wto_air_bounds_ok');
+    assert.match(planBounds, /call_mission_action\("wtoInterceptPlan", blk\)/, 'spawn bounds must come from the intercept plan reply');
+    assert.match(planBounds, /datablock_getStr\(blk, "airBounds", ""\)/, 'spawn bounds must read the native airBounds string');
+    assert.match(planBounds, /idx == 4[\s\S]*minX = vals\[0\][\s\S]*maxX = vals\[1\][\s\S]*minZ = vals\[2\][\s\S]*maxZ = vals\[3\]/, 'all four map rectangle edges must be parsed');
+    const boundsOk = sliceDef(mod, 'def private wto_air_bounds_ok', 'def private wto_air_spawn_ground_y');
+    assert.match(boundsOk, /WTO_AIR_SPAWN_MAP_MARGIN_M/, 'bounds checks must keep an inset margin');
+    assert.match(boundsOk, /x >= minX \+ margin && x <= maxX - margin && z >= minZ \+ margin && z <= maxZ - margin/, 'candidates must lie inside the playable map rectangle');
+    const engineSpawn = sliceDef(mod, 'def private wto_air_engine_spawn', 'def private wto_air_synth_ring');
+    assert.match(engineSpawn, /get_respawn_points\(\)/, 'engine spawn points must be consulted first');
+    assert.match(engineSpawn, /wto_air_spawn_ground_y\(world, gx, gz, gy\)/, 'engine points must also be terrain-probed');
+    assert.match(engineSpawn, /WTO_INTERCEPT_MIN_AIR_SPAWN_DIST_M/, 'engine points below the BVR standoff gate must be rejected');
+    assert.match(engineSpawn, /let rawD2[\s\S]*if rawD2 < WTO_INTERCEPT_MIN_AIR_SPAWN_DIST_M[\s\S]*rawD2 <= bestDistSq[\s\S]*var gx = p\.x \+ offX/, 'the original engine point distance must gate and rank candidates before lateral offset');
+    assert.match(engineSpawn, /wto_air_bounds_ok\(gx, gz, minX, maxX, minZ, maxZ, hasBounds\)/, 'engine spawn candidates must be inside the playable map rectangle');
+    const synthRing = sliceDef(mod, 'def private wto_air_synth_ring', 'def private wto_air_home_spawn');
+    assert.match(synthRing, /while dist >= minDist - 0\.5/, 'synthetic candidates must contract until the minimum radius');
+    assert.match(synthRing, /wto_air_bounds_ok\(px, pz, minX, maxX, minZ, maxZ, hasBounds\)/, 'synthetic candidates must be inside the playable map rectangle before terrain acceptance');
+    assert.match(synthRing, /wto_air_spawn_ground_y\(world, px, pz, gy\)/, 'synthetic candidates must be terrain-probed');
+    assert.match(synthRing, /gy \+ WTO_AIR_SPAWN_GROUND_CLEAR_M/, 'synthetic altitude must clear probed ground by the configured margin');
+    assert.match(synthRing, /dist = max\(minDist, dist - stepM\)/, 'synthetic ring must shrink by the configured step');
+    const homeSpawn = sliceDef(mod, 'def private wto_air_home_spawn', 'def private wto_intercept_spawn_pose');
+    assert.match(homeSpawn, /: bool/, 'home fallback must report probe success');
+    assert.match(homeSpawn, /if !wto_air_spawn_ground_y\(world, base\.x, base\.z, gy\)[\s\S]*return false/, 'home fallback must reject a failed terrain probe');
+    const interceptorPose = sliceDef(mod, 'def private wto_intercept_spawn_pose', 'def private wto_sead_spawn_pose');
+    assert.match(interceptorPose, /wto_air_plan_bounds\(/, 'fighter spawn must read playable map bounds');
+    assert.match(interceptorPose, /wto_air_engine_spawn\(/, 'fighter spawn must try engine aircraft points first');
+    assert.match(interceptorPose, /wto_air_synth_ring\(/, 'fighter spawn must fall back to the terrain-probed synthetic ring');
+    assert.match(interceptorPose, /wto_air_home_spawn\(/, 'fighter spawn must end in an in-map fallback');
+    assert.match(interceptorPose, /outGndY = engineGnd/, 'fighter spawn must report probed ground height');
+    const seadPose = sliceDef(mod, 'def private wto_sead_spawn_pose', 'def private wto_intercept_create');
+    assert.match(seadPose, /wto_air_plan_bounds\(/, 'SEAD spawn must read playable map bounds');
+    assert.match(seadPose, /wto_air_engine_spawn\(/, 'SEAD spawn must try engine aircraft points first');
+    assert.match(seadPose, /wto_air_synth_ring\(/, 'SEAD spawn must fall back to the terrain-probed synthetic ring');
+    assert.match(seadPose, /wto_air_home_spawn\(/, 'SEAD spawn must end in an in-map fallback');
+    assert.match(seadPose, /outGndY = engineGnd/, 'SEAD spawn must report probed ground height');
+    assert.match(seadPose, /outSrc = WTO_AIR_SRC_ENGINE/, 'SEAD spawn must report the engine spawn source');
+    const create = sliceDef(mod, 'def private wto_intercept_create', 'def private wto_sead_create');
+    assert.equal((create.match(/createEntity\(/g) ?? []).length, 1, 'exactly one createEntity call in wto_intercept_create');
+    assert.match(create, /createEntity\("aircraft\+unit_init_params"\)/);
+    assert.match(create, /set\("unit__className", cls\)/);
+    assert.match(create, /set\("unit__missionName", missionName\)/);
+    assert.match(create, /set\("setting__attack_type", "fire_at_will"\)/);
+    assert.match(create, /set\("unit_params__behTreeName", WTO_INTERCEPT_BEHTREE\)/);
+    assert.match(create, /set\("setting__weapons", preset\)/);
+    assert.match(create, /wto_intercept_apply_mods\(init, modsCsv\)/);
+    assert.match(create, /gndY=\{gndY\}/, 'INTERCEPT_SPAWN log must expose probed ground height');
+    assert.match(create, /src=\{src == WTO_AIR_SRC_ENGINE \? "engine" : \(src == WTO_AIR_SRC_SYNTH \? "synth" : "home"\)\}/, 'INTERCEPT_SPAWN log must expose the spawn source');
+    assert.match(create, /if !wto_intercept_spawn_pose\([\s\S]*reason=no_spawn_post[\s\S]*return[\s\S]*createEntity\(/, 'fighter must skip creation when no safe spawn post exists');
+    assert.doesNotMatch(create, /extra|lobby|allowedAircrafts/i);
+
+    const seadCreate = sliceDef(mod, 'def private wto_sead_create', 'def private wto_sead_assign_targets');
+    assert.equal((seadCreate.match(/createEntity\(/g) ?? []).length, 1, 'exactly one createEntity call in wto_sead_create');
+    assert.match(seadCreate, /set\("unit_params__behTreeName", WTO_SEAD_BEHTREE\)/);
+    assert.match(seadCreate, /set\("setting__targetAir", false\)/);
+    assert.match(seadCreate, /set\("setting__targetGnd", true\)/);
+    assert.match(seadCreate, /set\("setting__targetAAA", true\)/);
+    assert.match(seadCreate, /gndY=\{gndY\}/, 'SEAD_SPAWN log must expose probed ground height');
+    assert.match(seadCreate, /src=\{src == WTO_AIR_SRC_ENGINE \? "engine" : \(src == WTO_AIR_SRC_SYNTH \? "synth" : "home"\)\}/, 'SEAD_SPAWN log must expose the spawn source');
+    assert.match(seadCreate, /if !wto_sead_spawn_pose\([\s\S]*reason=no_spawn_post[\s\S]*return[\s\S]*createEntity\(/, 'SEAD must skip creation when no safe spawn post exists');
+
+    const seadTarget = sliceDef(mod, 'def private wto_sead_assign_targets', 'def public wto_intercept_tick');
+    assert.match(seadTarget, /wto_aa_\{enemyArmy\}_\{u\.tagSeq\}/);
+    assert.match(seadTarget, /wto_aa_\{enemyArmy\}_fcs_\{b\.fcsTagSeq\}/);
+    assert.match(seadTarget, /wto_aa_\{enemyArmy\}_l_\{b\.launcherTagSeq\[j\]\}/);
+    assert.match(seadTarget, /add\(blk, "keepDeadUnitsInTargetList", false\)/);
+
+    // Runtime wiring: required, state reset on runtime reset, ticked after the world snapshot.
+    assert.match(runtime, /require %appGame\.wtoai\.wto_ai_interceptor_common/);
+    assert.match(runtime, /g_intercept = WtoInterceptorState\(\)/);
+    const worldTick = sliceDef(runtime, 'def wto_ai_world_tick_es', '[es(tag=server, before=wto_ai_pipeline_es)]');
+    assert.match(worldTick, /wto_world_refresh\(now, wto_trace_is_due\(now, g_next_trace_at\), g_world\)[\s\S]*wto_intercept_tick\(g_world, now, g_airdef, g_split_sam, g_intercept\)/);
   });
 });

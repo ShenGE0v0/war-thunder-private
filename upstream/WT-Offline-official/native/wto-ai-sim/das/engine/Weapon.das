@@ -88,6 +88,10 @@ def get_weapon(weapons : WeaponsHolder; triggerNo, weaponIndex : int) : Weapon?
 def get_weapon(weapons : WeaponsHolder; index : int) : Weapon?
   return null
 
+def get_weapons_by_trigger(weapons : WeaponsHolder; trigger : int) : array<Weapon const? const>
+  var empty : array<Weapon const? const>
+  return <- empty
+
 def get_weapons_by_trigger_group(weapons : WeaponsHolder; group : WeaponTriggerGroups;
                                  blk : block<(weapons : array<Weapon const? const> const#) : void>)
   pass

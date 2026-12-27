@@ -49,6 +49,13 @@ export interface MissionRankBand {
   readonly maxMRank: number;
 }
 
+export interface MapAirBounds {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
 export interface MissionHeader extends AirfieldLayoutData {
   readonly name: string;
   readonly path: string;
@@ -57,6 +64,8 @@ export interface MissionHeader extends AirfieldLayoutData {
   /** Ground mission tactical layout derived from mislist category (or suffix fallback for events). */
   readonly groundMode?: GroundBattleMode;
   readonly level?: string;
+  /** Playable level rectangle (aces.vromfs.bin levels/<level>.blk mapCoord0..1). */
+  readonly mapBounds?: MapAirBounds;
   readonly type?: string;
   readonly environment?: string;
   readonly weather?: string;
@@ -84,7 +93,7 @@ export interface MultiplayerMissions {
 
 export const multiplayerMissions: Dataset<MultiplayerMissions> = {
   id: 'multiplayer-missions',
-  version: 6,
+  version: 7,
   extract(source: DatasetSource): MultiplayerMissions {
     const section = blockAt(source.readBlk('char.vromfs.bin', MISSION_LIST), MULTIPLAYER_SECTION);
     if (!section) throw new Error(`${MISSION_LIST} has no "${MULTIPLAYER_SECTION}" block`);
@@ -99,6 +108,7 @@ export const multiplayerMissions: Dataset<MultiplayerMissions> = {
     const pathByName = missionPathsByLowerName(paths);
     const knownPaths = new Set(paths);
     const airfieldsByPath = new Map<string, AirfieldLayoutData>();
+    const boundsByLevel = new Map<string, MapAirBounds | null>();
     const missions: Record<string, MissionHeader> = {};
     for (const name of categories.flatMap((category) => category.missions)) {
       if (name in missions) continue;
@@ -108,11 +118,42 @@ export const multiplayerMissions: Dataset<MultiplayerMissions> = {
       const airfields = path.startsWith(AIR_HISTORICAL_MISSION_FOLDER)
         ? readAirfieldLayouts(source, document, knownPaths, airfieldsByPath) : { airfieldLayouts: [] };
       const groundMode = groundModeByMission.get(name) ?? groundModeFromName(name);
-      missions[name] = readHeader(name, path, document, airfields, groundMode);
+      const header = readHeader(name, path, document, airfields, groundMode);
+      const mapBounds = readMapBounds(source, header.level, boundsByLevel);
+      missions[name] = mapBounds ? { ...header, mapBounds } : header;
     }
     return { categories, missions };
   },
 };
+
+function readMapBounds(
+  source: DatasetSource,
+  level: string | undefined,
+  cache: Map<string, MapAirBounds | null>,
+): MapAirBounds | undefined {
+  if (!level) return undefined;
+  const base = level.replace(/^levels\//i, '').replace(/\.(bin|blk)$/i, '').toLowerCase();
+  if (!base) return undefined;
+  if (cache.has(base)) return cache.get(base) ?? undefined;
+  let bounds: MapAirBounds | undefined;
+  try {
+    const levelBlk = source.readBlk('aces.vromfs.bin', `levels/${base}.blk`);
+    const lo = findParam(levelBlk, 'mapCoord0')?.value;
+    const hi = findParam(levelBlk, 'mapCoord1')?.value;
+    if (lo?.type === 'point2' && hi?.type === 'point2') {
+      bounds = {
+        minX: Math.min(lo.value[0], hi.value[0]),
+        maxX: Math.max(lo.value[0], hi.value[0]),
+        minZ: Math.min(lo.value[1], hi.value[1]),
+        maxZ: Math.max(lo.value[1], hi.value[1]),
+      };
+    }
+  } catch {
+    // Custom or unpacked levels may not have a levels/<level>.blk entry; leave bounds absent.
+  }
+  cache.set(base, bounds ?? null);
+  return bounds;
+}
 
 function indexGroundModes(categories: readonly MissionCategory[]): Map<string, GroundBattleMode> {
   const byName = new Map<string, GroundBattleMode>();

@@ -7,7 +7,7 @@
  */
 import { randomInt } from 'node:crypto';
 import type { BattleSpawnRulesData } from '../game-data/datasets/battle-spawn-rules.ts';
-import type { MissionHeader } from '../game-data/datasets/multiplayer-missions.ts';
+import type { MapAirBounds, MissionHeader } from '../game-data/datasets/multiplayer-missions.ts';
 import type { CatalogueVehicle } from '../game-data/datasets/vehicle-catalogue.ts';
 import type { GameModes, OfferedGameMode } from '../game-modes/game-modes.ts';
 import { MISSION_DIFFICULTY, SINGLE_SPAWN, UNLIMITED_RESPAWNS, modeMaxRespawns } from '../game-modes/mode-definition.ts';
@@ -37,9 +37,10 @@ import {
 } from './battle-ranks.ts';
 import type { BattleSessionStore } from './battle-session-store.ts';
 import { battleSpawnScore, type BattleSpawnScore } from './battle-spawn-score.ts';
-import type { BotAircraftLoadout } from './bot-aircraft-loadouts.ts';
+import type { BotAircraftLoadout, GroundInterceptorLoadouts, GroundSeadLoadouts } from './bot-aircraft-loadouts.ts';
 import type { BotTankLoadout } from './bot-tank-loadouts.ts';
 import type { BattleTuning } from './battle-tuning.ts';
+import { selectGroundInterceptors, selectGroundSead, type GroundInterceptorTeamsPlan } from './ground-interceptors.ts';
 
 /** BotSystem (`aces.exe 2.61.0.37 0x11b27b1`) treats -1 as unlimited bot respawns. */
 const BOT_UNLIMITED_RESPAWNS = -1;
@@ -110,6 +111,8 @@ export interface BattleLaunchPlan {
   readonly missionFile: string;
   readonly missionType: string;
   readonly level?: string;
+  /** Playable level rectangle from the level BLK, used by scripted air-wave spawn checks. */
+  readonly airMapBounds?: MapAirBounds;
   readonly environment?: string;
   readonly weather?: string;
   readonly difficulty: string;
@@ -139,6 +142,10 @@ export interface BattleLaunchPlan {
    * the in-game script fields the air defence as mission AI and `customBots.tanks` has no SPAA.
    */
   readonly initialSpaa?: InitialSpaa;
+  /** Ground RB only: per-team fighters the scripted air waves can spawn independently of player sorties. */
+  readonly groundInterceptors?: GroundInterceptorTeamsPlan;
+  /** Ground RB only: per-team SEAD / strike aircraft suppressing enemy air defence. */
+  readonly groundSead?: GroundInterceptorTeamsPlan;
   readonly selectedSlot?: BattleCrewSlot;
   readonly extraBattleSlots: readonly ExtraBattleSlot[];
 }
@@ -165,6 +172,8 @@ export class BattleMatchmaker {
   readonly #tuning: BattleTuning;
   readonly #spawnRules: BattleSpawnRulesData;
   readonly #aircraftLoadouts: ReadonlyMap<string, BotAircraftLoadout>;
+  readonly #groundInterceptorLoadouts: GroundInterceptorLoadouts | undefined;
+  readonly #groundSeadLoadouts: GroundSeadLoadouts | undefined;
   readonly #tankWeights: TankLineupWeights | undefined;
   readonly #tankLoadouts: ReadonlyMap<string, BotTankLoadout> | undefined;
   readonly #filterMissions: MissionPoolFilter | undefined;
@@ -183,6 +192,8 @@ export class BattleMatchmaker {
     filterMissions?: MissionPoolFilter,
     supportVehicles?: ReadonlySet<string>,
     includeSplitSamMasters = true,
+    groundInterceptorLoadouts?: GroundInterceptorLoadouts,
+    groundSeadLoadouts?: GroundSeadLoadouts,
   ) {
     this.#gameModes = gameModes;
     this.#vehicles = vehicles;
@@ -191,6 +202,8 @@ export class BattleMatchmaker {
     this.#tuning = tuning;
     this.#spawnRules = spawnRules;
     this.#aircraftLoadouts = aircraftLoadouts;
+    this.#groundInterceptorLoadouts = groundInterceptorLoadouts;
+    this.#groundSeadLoadouts = groundSeadLoadouts;
     this.#tankWeights = tankWeights;
     this.#tankLoadouts = tankLoadouts;
     this.#filterMissions = filterMissions;
@@ -266,9 +279,53 @@ export class BattleMatchmaker {
       limitPerType: this.#tuning.botPoolLimitPerType,
     }, declaration.allowBotAircraftLoadouts === false ? undefined : this.#aircraftLoadouts, this.#tankWeights, this.#tankLoadouts,
     this.#supportVehicles, this.#includeSplitSamMasters, isInitialSpaaBattle(declaration, mission, isPve));
+    const groundInterceptors: GroundInterceptorTeamsPlan | undefined = isInitialSpaaBattle(declaration, mission, isPve) && this.#groundInterceptorLoadouts !== undefined
+      ? {
+          teamA: selectGroundInterceptors(this.#vehicles, {
+            difficulty: declaration.difficulty,
+            requiredClass: declaration.requiredClass,
+            countries: plannedCoalitions.countriesAllies,
+            centerMrank: playerMrank,
+            minMrank,
+            maxMrank,
+            limitPerType: this.#tuning.botPoolLimitPerType,
+          }, this.#groundInterceptorLoadouts),
+          teamB: selectGroundInterceptors(this.#vehicles, {
+            difficulty: declaration.difficulty,
+            requiredClass: declaration.requiredClass,
+            countries: plannedCoalitions.countriesAxis,
+            centerMrank: playerMrank,
+            minMrank,
+            maxMrank,
+            limitPerType: this.#tuning.botPoolLimitPerType,
+          }, this.#groundInterceptorLoadouts),
+        }
+      : undefined;
+    const groundSead: GroundInterceptorTeamsPlan | undefined = isInitialSpaaBattle(declaration, mission, isPve) && this.#groundSeadLoadouts !== undefined
+      ? {
+          teamA: selectGroundSead(this.#vehicles, {
+            difficulty: declaration.difficulty,
+            requiredClass: declaration.requiredClass,
+            countries: plannedCoalitions.countriesAllies,
+            centerMrank: playerMrank,
+            minMrank,
+            maxMrank,
+            limitPerType: this.#tuning.botPoolLimitPerType,
+          }, this.#groundSeadLoadouts),
+          teamB: selectGroundSead(this.#vehicles, {
+            difficulty: declaration.difficulty,
+            requiredClass: declaration.requiredClass,
+            countries: plannedCoalitions.countriesAxis,
+            centerMrank: playerMrank,
+            minMrank,
+            maxMrank,
+            limitPerType: this.#tuning.botPoolLimitPerType,
+          }, this.#groundSeadLoadouts),
+        }
+      : undefined;
     return {
       ok: true,
-      launch: this.#buildLaunchPlan(input, chosenMode, mission, plannedCoalitions, playerMrank, minMrank, maxMrank, customBots, isPve),
+      launch: this.#buildLaunchPlan(input, chosenMode, mission, plannedCoalitions, playerMrank, minMrank, maxMrank, customBots, isPve, groundInterceptors, groundSead),
     };
   }
 
@@ -297,6 +354,8 @@ export class BattleMatchmaker {
     maxMrank: number,
     customBots: CustomBotsPool,
     isPve: boolean,
+    groundInterceptors: GroundInterceptorTeamsPlan | undefined,
+    groundSead: GroundInterceptorTeamsPlan | undefined,
   ): BattleLaunchPlan {
     const { declaration } = chosenMode;
     const desiredPlayers = isPve
@@ -355,6 +414,7 @@ export class BattleMatchmaker {
       missionFile: mission.path,
       missionType: mission.type ?? 'domination',
       ...(mission.level !== undefined ? { level: mission.level } : {}),
+      ...(mission.mapBounds ? { airMapBounds: mission.mapBounds } : {}),
       ...(environment !== undefined ? { environment } : {}),
       ...(mission.weather !== undefined ? { weather: mission.weather } : {}),
       difficulty: MISSION_DIFFICULTY[declaration.difficulty],
@@ -392,6 +452,8 @@ export class BattleMatchmaker {
       } : {}),
       customBots,
       ...(initialSpaa !== undefined ? { initialSpaa } : {}),
+      ...(groundInterceptors !== undefined && (groundInterceptors.teamA.entries.length > 0 || groundInterceptors.teamB.entries.length > 0) ? { groundInterceptors } : {}),
+      ...(groundSead !== undefined && (groundSead.teamA.entries.length > 0 || groundSead.teamB.entries.length > 0) ? { groundSead } : {}),
       ...(declaration.multiSlot === false && input.selectedSlot ? { selectedSlot: input.selectedSlot } : {}),
       extraBattleSlots,
     };
