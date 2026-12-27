@@ -10,6 +10,7 @@ import {
   recordName,
   type ModificationRecord,
 } from '../profile/profile-modifications.ts';
+import { readModuleResearchPoints } from '../profile/profile-module-research.ts';
 import type { WeaponRecord } from '../profile/profile-weapons.ts';
 
 const HANGAR = 'hangar';
@@ -17,7 +18,6 @@ const MODIFICATIONS = 'modifications';
 const WEAPONS = 'weapons';
 const MODS_RESEARCH = 'modsResearch';
 const STATUS = 'modStatus';
-const RESEARCH_POINTS = 'exp';
 
 export class ProfileEquipmentIndex {
   readonly #profile: BlkBlock;
@@ -164,10 +164,7 @@ export class ProfileEquipmentIndex {
   moduleResearchPoints(vehicle: string, modification: string): number {
     const key = recordName(vehicle, modification);
     if (this.#removedResearch.has(key)) return 0;
-    const entry = this.#modsResearch.get(key);
-    const value = entry && findParam(entry, RESEARCH_POINTS)?.value;
-    if (value?.type === 'int64') return Number(value.value);
-    return value?.type === 'int' ? value.value : 0;
+    return readModuleResearchPoints(this.#modsResearch.get(key), key);
   }
 
   setModuleStatus(vehicle: string, modification: string, status: number): void {
@@ -182,7 +179,7 @@ export class ProfileEquipmentIndex {
       this.#modsResearch.set(key, entry);
     }
     const params: BlkParam[] = [];
-    if (points) params.push({ name: RESEARCH_POINTS, value: { type: 'int64', value: BigInt(points) } });
+    if (points) params.push({ name: key, value: { type: 'int64', value: BigInt(points) } });
     params.push({ name: STATUS, value: { type: 'int', value: status } });
     entry.params = params;
   }
